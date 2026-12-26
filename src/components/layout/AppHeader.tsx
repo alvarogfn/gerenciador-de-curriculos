@@ -1,0 +1,180 @@
+import {
+  Download,
+  FileCode2,
+  FolderCheck,
+  FolderOpen,
+  FolderSync,
+  Settings,
+  Upload,
+} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
+import { exportLibraryJson, importLibraryJson } from '@/services/storage/jobRepository';
+import {
+  connectLocalFolder,
+  downloadBlob,
+  getStoredFolderStatus,
+  reconnectStoredFolder,
+  type FolderStatus,
+} from '@/services/storage/localFolderSync';
+import { useSettingsStore } from '@/stores/settingsStore';
+import { SettingsDialog } from './SettingsDialog';
+
+export function AppHeader() {
+  const apiKey = useSettingsStore((s) => s.apiKey);
+  const transportMode = useSettingsStore((s) => s.transportMode);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [folderStatus, setFolderStatus] = useState<FolderStatus>({
+    supported: false,
+    permission: 'none',
+    folderName: null,
+  });
+  const [backupMsg, setBackupMsg] = useState<string | null>(null);
+  const importRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    void getStoredFolderStatus().then(setFolderStatus);
+  }, []);
+
+  const handleFolderAction = async () => {
+    if (folderStatus.permission === 'prompt') {
+      const updated = await reconnectStoredFolder();
+      setFolderStatus(updated);
+      return;
+    }
+    const updated = await connectLocalFolder();
+    setFolderStatus(updated);
+  };
+
+  const handleExportBackup = async () => {
+    const json = await exportLibraryJson();
+    downloadBlob(
+      new Blob([json], { type: 'application/json' }),
+      `backup-curriculos-${new Date().toISOString().slice(0, 10)}.json`,
+    );
+    setBackupMsg('Backup exportado.');
+    setTimeout(() => setBackupMsg(null), 2500);
+  };
+
+  const handleImportBackup = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const stats = await importLibraryJson(text);
+      setBackupMsg(`Importado: ${stats.resumes} currículo(s), ${stats.jobs} vaga(s).`);
+      setTimeout(() => setBackupMsg(null), 3500);
+    } catch (err) {
+      setBackupMsg(err instanceof Error ? err.message : 'Erro ao importar backup.');
+      setTimeout(() => setBackupMsg(null), 4000);
+    }
+  };
+
+  return (
+    <>
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 py-2.5 backdrop-blur-sm">
+        <div className="flex items-center gap-2.5">
+          <Link to="/" className="flex items-center gap-2.5 text-slate-900 no-underline">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-700 text-white shadow-sm">
+              <FileCode2 className="h-4.5 w-4.5" />
+            </div>
+            <div>
+              <div className="text-sm font-semibold leading-tight tracking-tight">CurriculoTypst</div>
+              <div className="text-[11px] text-slate-500 leading-tight">
+                Local-first · IndexedDB + Typst WASM
+              </div>
+            </div>
+          </Link>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {backupMsg && (
+            <span className="badge-base bg-emerald-50 text-emerald-800 border border-emerald-200">
+              {backupMsg}
+            </span>
+          )}
+
+          {folderStatus.supported ? (
+            <button
+              type="button"
+              onClick={handleFolderAction}
+              className={`btn-secondary text-xs py-1.5 ${
+                folderStatus.permission === 'granted'
+                  ? 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100'
+                  : folderStatus.permission === 'prompt'
+                    ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
+                    : ''
+              }`}
+              title="Conectar pasta local para salvar .typ e .pdf diretamente no disco"
+            >
+              {folderStatus.permission === 'granted' ? (
+                <>
+                  <FolderCheck className="h-3.5 w-3.5" />
+                  {folderStatus.folderName}
+                </>
+              ) : folderStatus.permission === 'prompt' ? (
+                <>
+                  <FolderSync className="h-3.5 w-3.5" />
+                  Reconectar Pasta
+                </>
+              ) : (
+                <>
+                  <FolderOpen className="h-3.5 w-3.5" />
+                  Conectar Pasta
+                </>
+              )}
+            </button>
+          ) : (
+            <span
+              className="badge-base bg-slate-100 text-slate-600 border border-slate-200"
+              title="Navegador sem File System Access API: salvamento via IndexedDB + download Blob"
+            >
+              Modo Download Local
+            </span>
+          )}
+
+          <button
+            type="button"
+            onClick={handleExportBackup}
+            className="btn-ghost text-xs py-1.5"
+            title="Exportar backup JSON da biblioteca"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Backup
+          </button>
+
+          <button
+            type="button"
+            onClick={() => importRef.current?.click()}
+            className="btn-ghost text-xs py-1.5"
+            title="Importar backup JSON"
+          >
+            <Upload className="h-3.5 w-3.5" />
+            Restaurar
+          </button>
+          <input
+            ref={importRef}
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            onChange={handleImportBackup}
+          />
+
+          <button
+            type="button"
+            onClick={() => setSettingsOpen(true)}
+            className={`btn-secondary text-xs py-1.5 ${
+              apiKey ? 'border-teal-300 bg-teal-50/60 text-teal-900' : ''
+            }`}
+          >
+            <Settings className="h-3.5 w-3.5" />
+            {apiKey ? `OpenCode (${transportMode})` : 'Configurar OpenCode'}
+          </button>
+        </div>
+      </header>
+
+      <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+    </>
+  );
+}

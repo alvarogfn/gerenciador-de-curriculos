@@ -1,0 +1,295 @@
+import {
+  FileCode2,
+  FileText,
+  Plus,
+  Search,
+  Sparkles,
+  Trash2,
+  UploadCloud,
+} from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
+import {
+  createResumeFromTemplate,
+  deleteResume,
+  importResumeFiles,
+} from '@/services/storage/resumeRepository';
+import { STARTER_TEMPLATES } from '@/services/typst/templates/accessibleStarter';
+import type { JobPosting, MatchEvaluation, ResumeDocument } from '@/types/domain';
+import { CloneFromDraftDialog } from '../resumes/CloneFromDraftDialog';
+
+export interface ResumeColumnProps {
+  resumes: ResumeDocument[];
+  matches: MatchEvaluation[];
+  focusedJob: JobPosting | null;
+}
+
+function getScoreBadgeClass(score: number): string {
+  if (score >= 80) return 'bg-emerald-50 text-emerald-800 border border-emerald-200';
+  if (score >= 60) return 'bg-amber-50 text-amber-800 border border-amber-200';
+  return 'bg-rose-50 text-rose-800 border border-rose-200';
+}
+
+export function ResumeColumn({ resumes, matches, focusedJob }: ResumeColumnProps) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [query, setQuery] = useState('');
+  const [isDragging, setIsDragging] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [cloneOpen, setCloneOpen] = useState(false);
+
+  const matchByResumeId = useMemo(() => {
+    const map = new Map<string, MatchEvaluation>();
+    if (!focusedJob) return map;
+    for (const m of matches) {
+      if (m.jobId === focusedJob.id) {
+        map.set(m.resumeId, m);
+      }
+    }
+    return map;
+  }, [matches, focusedJob]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = q
+      ? resumes.filter(
+          (r) =>
+            r.title.toLowerCase().includes(q) ||
+            r.fileName.toLowerCase().includes(q) ||
+            r.tags.some((t) => t.toLowerCase().includes(q)),
+        )
+      : resumes;
+    if (!focusedJob) return list;
+    return [...list].sort((a, b) => {
+      const sa = matchByResumeId.get(a.id)?.scorePercent ?? -1;
+      const sb = matchByResumeId.get(b.id)?.scorePercent ?? -1;
+      if (sb !== sa) return sb - sa;
+      return b.updatedAt - a.updatedAt;
+    });
+  }, [resumes, query, focusedJob, matchByResumeId]);
+
+  const handleFiles = async (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
+    setUploading(true);
+    setUploadError(null);
+    try {
+      await importResumeFiles(Array.from(fileList));
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Erro ao importar arquivo(s).');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleNewStarter = async () => {
+    const created = await createResumeFromTemplate({
+      title: `Novo Currículo ${resumes.length + 1}`,
+      typstCode: STARTER_TEMPLATES[0].code,
+      tags: ['typst'],
+    });
+    navigate(`/resumes/${created.id}`, { state: { backgroundLocation: location } });
+  };
+
+  return (
+    <section className="flex h-full flex-col bg-[#F6F5F1] overflow-hidden" aria-label="Currículos">
+      <div className="border-b border-slate-200 bg-white px-4 py-3 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-semibold text-slate-900">
+              Currículos
+              <span className="ml-2 badge-base bg-slate-100 text-slate-700">
+                {resumes.length}
+              </span>
+            </h2>
+            {focusedJob && (
+              <p className="text-[11px] text-teal-700 mt-0.5 truncate max-w-xs">
+                Exibindo aderência para: <strong>{focusedJob.title}</strong>
+              </p>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              className="btn-secondary text-xs py-1 px-2.5"
+              onClick={() => setCloneOpen(true)}
+            >
+              <Sparkles className="h-3.5 w-3.5 text-teal-700" />
+              Montar de Esboço
+            </button>
+            <button type="button" className="btn-primary text-xs py-1 px-2.5" onClick={handleNewStarter}>
+              <Plus className="h-3.5 w-3.5" />
+              Novo
+            </button>
+          </div>
+        </div>
+
+        {/* Search */}
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
+          <input
+            type="search"
+            className="input-base pl-8 py-1.5 text-xs"
+            placeholder="Buscar currículo por título, arquivo ou tag…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
+
+        {/* Multi-upload dropzone (RF-1) */}
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setIsDragging(false);
+            void handleFiles(e.dataTransfer.files);
+          }}
+          onClick={() => fileInputRef.current?.click()}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              fileInputRef.current?.click();
+            }
+          }}
+          className={`flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed px-3 py-2 text-xs transition-colors ${
+            isDragging
+              ? 'border-teal-600 bg-teal-50 text-teal-800'
+              : 'border-slate-300 bg-slate-50/70 text-slate-600 hover:border-teal-500 hover:bg-teal-50/40'
+          }`}
+        >
+          <UploadCloud className="h-4 w-4 shrink-0" />
+          <span>
+            {uploading
+              ? 'Extraindo texto dos arquivos…'
+              : 'Arraste ou clique para enviar (.typ, .pdf, .docx, .md, .txt)'}
+          </span>
+          <input
+            ref={fileInputRef}
+            type="file"
+            multiple
+            accept=".typ,.typst,.pdf,.docx,.md,.txt"
+            className="hidden"
+            onChange={(e) => {
+              void handleFiles(e.target.files);
+              e.target.value = '';
+            }}
+          />
+        </div>
+
+        {uploadError && (
+          <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-md px-2.5 py-1.5">
+            {uploadError}
+          </p>
+        )}
+      </div>
+
+      {/* List */}
+      <div className="flex-1 overflow-auto p-3 space-y-2.5">
+        {filtered.length === 0 ? (
+          <div className="card-surface p-6 text-center text-sm text-slate-500">
+            Nenhum currículo ainda. Envie arquivos acima ou clique em <strong>Novo</strong> para
+            começar com um template Typst acessível.
+          </div>
+        ) : (
+          filtered.map((resume) => {
+            const match = matchByResumeId.get(resume.id);
+            return (
+              <article
+                key={resume.id}
+                onClick={() =>
+                  navigate(`/resumes/${resume.id}`, { state: { backgroundLocation: location } })
+                }
+                className="card-surface group cursor-pointer p-3.5 transition-all hover:border-teal-400 hover:shadow-sm"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex min-w-0 items-start gap-2.5">
+                    <div
+                      className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                        resume.isDraftOnly
+                          ? 'bg-amber-50 text-amber-700'
+                          : 'bg-teal-50 text-teal-700'
+                      }`}
+                    >
+                      {resume.isDraftOnly ? (
+                        <FileText className="h-4 w-4" />
+                      ) : (
+                        <FileCode2 className="h-4 w-4" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="truncate text-sm font-semibold text-slate-900 group-hover:text-teal-800">
+                        {resume.title}
+                      </h3>
+                      <p className="truncate text-xs text-slate-500 font-mono">{resume.fileName}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {match && (
+                      <span
+                        className={`badge-base font-semibold ${getScoreBadgeClass(match.scorePercent)}`}
+                        title={`Aderência calculada para ${focusedJob?.title}`}
+                      >
+                        {match.scorePercent}% match
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      className="btn-ghost p-1 opacity-60 hover:opacity-100 hover:text-rose-700"
+                      aria-label={`Excluir ${resume.title}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void deleteResume(resume.id);
+                      }}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                  <span className="badge-base bg-slate-100 text-slate-600 uppercase text-[10px]">
+                    {resume.sourceFormat}
+                  </span>
+                  {resume.isDraftOnly && (
+                    <span className="badge-base bg-amber-50 text-amber-800 border border-amber-200">
+                      Esboço
+                    </span>
+                  )}
+                  {!resume.isDraftOnly && (
+                    <span
+                      className={`badge-base ${
+                        resume.accessibilityIssuesCount > 0
+                          ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                          : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                      }`}
+                    >
+                      {resume.accessibilityIssuesCount > 0
+                        ? `${resume.accessibilityIssuesCount} alerta(s) A11y`
+                        : 'PDF/UA-1 OK'}
+                    </span>
+                  )}
+                  {resume.targetJobId && (
+                    <span className="badge-base bg-indigo-50 text-indigo-800 border border-indigo-200">
+                      Sob medida
+                    </span>
+                  )}
+                </div>
+              </article>
+            );
+          })
+        )}
+      </div>
+
+      <CloneFromDraftDialog open={cloneOpen} onClose={() => setCloneOpen(false)} resumes={resumes} />
+    </section>
+  );
+}
