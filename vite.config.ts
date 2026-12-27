@@ -14,6 +14,7 @@ const opencodeProxy = {
 };
 
 export default defineConfig({
+  base: process.env.GITHUB_PAGES === 'true' ? '/gerenciador-de-curriculos/' : '/',
   plugins: [react(), UnoCSS(), wasm()],
   resolve: {
     alias: {

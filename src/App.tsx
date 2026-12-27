@@ -1,11 +1,11 @@
-import { BrowserRouter } from 'react-router';
+import { HashRouter } from 'react-router';
 import { AppRoutes } from './routes/AppRoutes';
 
 export function App() {
   return (
-    <BrowserRouter>
+    <HashRouter>
       <AppRoutes />
-    </BrowserRouter>
+    </HashRouter>
   );
 }
 
