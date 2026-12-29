@@ -39,7 +39,7 @@ interface PersistedSettings {
 
 const DEFAULT_SETTINGS: PersistedSettings = {
   apiKeyStorageMode: 'session',
-  transportMode: 'vite-proxy',
+  transportMode: 'server-proxy',
   customProxyUrl: '',
   directBaseUrl: 'https://opencode.ai',
   decisionModel: 'jev-1.16',

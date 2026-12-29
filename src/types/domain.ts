@@ -145,5 +145,5 @@ export interface StoredHandle {
   updatedAt: number;
 }
 
-export type OpencodeTransportMode = 'vite-proxy' | 'custom-proxy' | 'direct';
+export type OpencodeTransportMode = 'server-proxy' | 'vite-proxy' | 'custom-proxy' | 'direct';
 export type ApiKeyStorageMode = 'session' | 'local';

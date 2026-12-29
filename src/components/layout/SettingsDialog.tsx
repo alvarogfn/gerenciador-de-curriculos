@@ -93,7 +93,8 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
             value={settings.transportMode}
             onChange={(e) => settings.setTransportMode(e.target.value as OpencodeTransportMode)}
           >
-            <option value="vite-proxy">vite-proxy (Padrão local: /__opencode → opencode.ai)</option>
+            <option value="server-proxy">server-proxy (Padrão SSR: /api/opencode → opencode.ai, sem CORS)</option>
+            <option value="vite-proxy">vite-proxy (Legado dev local: /__opencode → opencode.ai)</option>
             <option value="custom-proxy">custom-proxy (Micro-proxy stateless próprio)</option>
             <option value="direct">direct (https://opencode.ai ou gateway local)</option>
           </select>

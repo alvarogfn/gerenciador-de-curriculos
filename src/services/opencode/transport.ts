@@ -24,6 +24,9 @@ export function resolveOpencodeBaseUrl(
   customProxyUrl: string,
   directBaseUrl: string,
 ): string {
+  if (mode === 'server-proxy') {
+    return '/api/opencode';
+  }
   if (mode === 'vite-proxy') {
     return '/__opencode';
   }
@@ -60,7 +63,7 @@ export async function opencodeFetch(
   }
 
   const requireAuth = options.requireAuth !== false;
-  if (requireAuth && !settings.apiKey.trim()) {
+  if (requireAuth && settings.transportMode !== 'server-proxy' && !settings.apiKey.trim()) {
     throw new OpencodeError(
       'Configure sua chave OpenCode (oc_sk_...) nas Configurações antes de executar ações de IA.',
       'missing-key',

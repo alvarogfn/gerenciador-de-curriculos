@@ -6,7 +6,8 @@ import {
 import { extractJsonFromText, resolveOpencodeBaseUrl } from '@/services/opencode/transport';
 
 describe('OpenCode transport & parsing helpers', () => {
-  it('resolves base URL for all 3 anti-CORS transport modes', () => {
+  it('resolves base URL for all anti-CORS transport modes', () => {
+    expect(resolveOpencodeBaseUrl('server-proxy', '', 'https://opencode.ai')).toBe('/api/opencode');
     expect(resolveOpencodeBaseUrl('vite-proxy', '', 'https://opencode.ai')).toBe('/__opencode');
     expect(
       resolveOpencodeBaseUrl('custom-proxy', 'https://my-proxy.example.com///', 'https://opencode.ai'),

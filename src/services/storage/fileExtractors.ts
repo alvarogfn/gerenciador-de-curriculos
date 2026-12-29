@@ -1,9 +1,5 @@
 import DOMPurify from 'dompurify';
 import mammoth from 'mammoth';
-import * as pdfjsLib from 'pdfjs-dist';
-import pdfWorkerSrc from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
-
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerSrc;
 
 export type SupportedFormat = 'typst' | 'pdf' | 'docx' | 'markdown' | 'text';
 
@@ -78,6 +74,12 @@ export function groupPdfItemsIntoLines(items: TextItemLike[]): string {
 }
 
 async function extractPdfText(file: File): Promise<string> {
+  const [pdfjsLib, workerMod] = await Promise.all([
+    import('pdfjs-dist'),
+    import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+  ]);
+  pdfjsLib.GlobalWorkerOptions.workerSrc = workerMod.default;
+
   const buffer = await file.arrayBuffer();
   const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer) });
   const pdf = await loadingTask.promise;
