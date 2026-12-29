@@ -22,7 +22,6 @@ import { SettingsDialog } from './SettingsDialog';
 
 export function AppHeader() {
   const apiKey = useSettingsStore((s) => s.apiKey);
-  const transportMode = useSettingsStore((s) => s.transportMode);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [folderStatus, setFolderStatus] = useState<FolderStatus>({
     supported: false,
@@ -82,7 +81,7 @@ export function AppHeader() {
             <div>
               <div className="text-sm font-semibold leading-tight tracking-tight">CurriculoTypst</div>
               <div className="text-[11px] text-slate-500 leading-tight">
-                SSR · IndexedDB + Typst WASM
+                Currículos em Typst &amp; gestão de vagas
               </div>
             </div>
           </Link>
@@ -128,9 +127,9 @@ export function AppHeader() {
           ) : (
             <span
               className="badge-base bg-slate-100 text-slate-600 border border-slate-200"
-              title="Navegador sem File System Access API: salvamento via IndexedDB + download Blob"
+              title="Salvamento via download direto no navegador"
             >
-              Modo Download Local
+              Modo Download
             </span>
           )}
 
@@ -165,19 +164,11 @@ export function AppHeader() {
             type="button"
             onClick={() => setSettingsOpen(true)}
             className={`btn-secondary text-xs py-1.5 ${
-              apiKey || transportMode === 'server-proxy'
-                ? 'border-teal-300 bg-teal-50/60 text-teal-900'
-                : ''
+              apiKey ? 'border-teal-300 bg-teal-50/60 text-teal-900' : ''
             }`}
           >
             <Settings className="h-3.5 w-3.5" />
-            {transportMode === 'server-proxy'
-              ? apiKey
-                ? 'OpenCode · SSR'
-                : 'Configurar OpenCode'
-              : apiKey
-                ? `OpenCode (${transportMode})`
-                : 'Configurar OpenCode'}
+            {apiKey ? 'OpenCode conectado' : 'Configurar OpenCode'}
           </button>
         </div>
       </header>

@@ -115,7 +115,7 @@ export function ResumeModalRoute({ asModal = true }: ResumeModalRouteProps) {
     return (
       <ModalRouteDialog open={true} onClose={handleClose} title="Currículo não encontrado" size="lg">
         <div className="p-6 text-sm text-slate-600">
-          O currículo solicitado não está no IndexedDB local.
+          O currículo solicitado não foi encontrado.
         </div>
       </ModalRouteDialog>
     );

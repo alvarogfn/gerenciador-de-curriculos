@@ -89,11 +89,11 @@ export function CloneFromDraftDialog({
   };
 
   return (
-    <ModalRouteDialog open={open} onClose={onClose} title="Montar Currículo a partir de Esboço (RF-5)" size="lg">
+    <ModalRouteDialog open={open} onClose={onClose} title="Montar Currículo a partir de Esboço" size="lg">
       <div className="flex-1 overflow-auto p-5 space-y-4">
         <p className="text-sm text-slate-600">
-          O OpenCode preserva o preâmbulo, regras <code>#set/#show</code> e layout do modelo
-          escolhido, injetando o conteúdo do seu esboço com acessibilidade PDF/UA-1.
+          O assistente preserva o design e a formatação do modelo escolhido, inserindo o conteúdo do
+          seu esboço.
         </p>
 
         <div>

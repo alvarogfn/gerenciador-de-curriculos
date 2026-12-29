@@ -167,11 +167,11 @@ export function TypstPreviewPane({
             <div className="card-surface max-w-sm p-6 text-center">
               <p className="text-sm font-medium text-slate-800">
                 {isCompiling
-                  ? 'Iniciando compilador Typst WASM…'
+                  ? 'Compilando visualização…'
                   : 'Preview disponível após compilação'}
               </p>
               <p className="mt-1 text-xs text-slate-500">
-                O motor Typst roda isolado em Web Worker para manter o editor fluido.
+                A visualização é atualizada automaticamente enquanto você edita.
               </p>
             </div>
           </div>
