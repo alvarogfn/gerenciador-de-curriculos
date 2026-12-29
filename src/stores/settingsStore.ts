@@ -62,7 +62,11 @@ function loadSettings(): PersistedSettings {
   try {
     const raw = local.getItem(SETTINGS_STORAGE_KEY);
     if (!raw) return DEFAULT_SETTINGS;
-    return { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<PersistedSettings>) };
+    const parsed = { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<PersistedSettings>) };
+    if (parsed.transportMode === 'vite-proxy') {
+      parsed.transportMode = 'server-proxy';
+    }
+    return parsed;
   } catch {
     return DEFAULT_SETTINGS;
   }

@@ -82,7 +82,7 @@ export function AppHeader() {
             <div>
               <div className="text-sm font-semibold leading-tight tracking-tight">CurriculoTypst</div>
               <div className="text-[11px] text-slate-500 leading-tight">
-                Local-first · IndexedDB + Typst WASM
+                SSR · IndexedDB + Typst WASM
               </div>
             </div>
           </Link>
@@ -165,11 +165,19 @@ export function AppHeader() {
             type="button"
             onClick={() => setSettingsOpen(true)}
             className={`btn-secondary text-xs py-1.5 ${
-              apiKey ? 'border-teal-300 bg-teal-50/60 text-teal-900' : ''
+              apiKey || transportMode === 'server-proxy'
+                ? 'border-teal-300 bg-teal-50/60 text-teal-900'
+                : ''
             }`}
           >
             <Settings className="h-3.5 w-3.5" />
-            {apiKey ? `OpenCode (${transportMode})` : 'Configurar OpenCode'}
+            {transportMode === 'server-proxy'
+              ? apiKey
+                ? 'OpenCode · SSR'
+                : 'Configurar OpenCode'
+              : apiKey
+                ? `OpenCode (${transportMode})`
+                : 'Configurar OpenCode'}
           </button>
         </div>
       </header>

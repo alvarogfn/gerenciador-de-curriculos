@@ -1,4 +1,4 @@
-import { CheckCircle2, KeyRound, Loader2, ShieldAlert } from 'lucide-react';
+import { CheckCircle2, KeyRound, Loader2, Server, ShieldAlert } from 'lucide-react';
 import { useState } from 'react';
 import { ModalRouteDialog } from '@/components/ui/ModalRouteDialog';
 import { testOpencodeConnection } from '@/services/opencode/models';
@@ -35,23 +35,27 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
   };
 
   return (
-    <ModalRouteDialog open={open} onClose={onClose} title="Configurações OpenCode & Segurança" size="lg">
+    <ModalRouteDialog open={open} onClose={onClose} title="Configurações OpenCode & SSR" size="lg">
       <div className="flex-1 overflow-auto p-5 space-y-5">
-        <div className="rounded-xl border border-teal-200 bg-teal-50/70 p-3.5 text-xs text-teal-900">
-          <div className="flex items-center gap-2 font-semibold mb-1">
-            <KeyRound className="h-4 w-4" />
-            Menor privilégio recomendado
+        <div className="rounded-xl border border-teal-200 bg-teal-50/70 p-3.5 text-xs text-teal-900 space-y-1">
+          <div className="flex items-center gap-2 font-semibold">
+            <Server className="h-4 w-4 shrink-0" />
+            Integração via Servidor SSR (sem CORS)
           </div>
           <p className="leading-relaxed">
-            Use uma chave pessoal (<code>oc_sk_...</code>) com permissão <strong>Models only</strong>,
-            prazo de expiração e limite de orçamento no OpenCode Console. Sua chave nunca é enviada em
-            backups ou logs.
+            As chamadas para a API da OpenCode passam automaticamente pelas rotas Node.js{' '}
+            <code>/api/opencode/*</code> (<code>loader</code> e <code>action</code> do React Router
+            Framework Mode). Se você definir <code>OPENCODE_API_KEY</code> nas variáveis do servidor
+            (Railway), não é necessário informar a chave aqui no navegador.
           </p>
         </div>
 
         <div className="space-y-2">
           <label htmlFor="oc-api-key" className="block text-sm font-medium text-slate-800">
-            OpenCode API Key
+            OpenCode API Key{' '}
+            <span className="text-xs font-normal text-slate-500">
+              (opcional se <code>OPENCODE_API_KEY</code> estiver no servidor)
+            </span>
           </label>
           <input
             id="oc-api-key"
@@ -81,53 +85,11 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
               Persistir neste navegador (localStorage)
             </label>
           </div>
-        </div>
-
-        <div className="space-y-2 border-t border-slate-200 pt-4">
-          <label htmlFor="oc-transport" className="block text-sm font-medium text-slate-800">
-            Modo de Transporte (Anti-CORS)
-          </label>
-          <select
-            id="oc-transport"
-            className="input-base"
-            value={settings.transportMode}
-            onChange={(e) => settings.setTransportMode(e.target.value as OpencodeTransportMode)}
-          >
-            <option value="server-proxy">server-proxy (Padrão SSR: /api/opencode → opencode.ai, sem CORS)</option>
-            <option value="vite-proxy">vite-proxy (Legado dev local: /__opencode → opencode.ai)</option>
-            <option value="custom-proxy">custom-proxy (Micro-proxy stateless próprio)</option>
-            <option value="direct">direct (https://opencode.ai ou gateway local)</option>
-          </select>
-
-          {settings.transportMode === 'custom-proxy' && (
-            <input
-              type="url"
-              className="input-base mt-2"
-              placeholder="https://meu-proxy.workers.dev"
-              value={settings.customProxyUrl}
-              onChange={(e) => settings.setCustomProxyUrl(e.target.value)}
-            />
-          )}
-
-          {settings.transportMode === 'direct' && (
-            <div className="space-y-2 mt-2">
-              <input
-                type="url"
-                className="input-base"
-                placeholder="https://opencode.ai"
-                value={settings.directBaseUrl}
-                onChange={(e) => settings.setDirectBaseUrl(e.target.value)}
-              />
-              <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900">
-                <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
-                <span>
-                  A API pública da OpenCode costuma omitir headers CORS em respostas efetivas.
-                  Se conectar a um <code>opencode serve</code> local, configure{' '}
-                  <code>OPENCODE_SERVER_PASSWORD</code>.
-                </span>
-              </div>
-            </div>
-          )}
+          <p className="flex items-center gap-1.5 text-[11px] text-slate-500 pt-0.5">
+            <KeyRound className="h-3.5 w-3.5 shrink-0" />
+            Use uma chave com permissão <strong>Models only</strong>, prazo de expiração e limite de
+            orçamento. Ela nunca é incluída em backups ou logs.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 gap-3 border-t border-slate-200 pt-4 sm:grid-cols-3">
@@ -169,12 +131,67 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
           </div>
         </div>
 
+        <details
+          className="border-t border-slate-200 pt-4"
+          open={settings.transportMode !== 'server-proxy'}
+        >
+          <summary className="cursor-pointer select-none text-xs font-medium text-slate-600 hover:text-slate-900">
+            Opções avançadas de conexão (padrão: Proxy SSR integrado)
+          </summary>
+          <div className="mt-3 space-y-2">
+            <label htmlFor="oc-transport" className="block text-xs font-medium text-slate-700">
+              Rota de envio para OpenCode
+            </label>
+            <select
+              id="oc-transport"
+              className="input-base text-xs"
+              value={settings.transportMode}
+              onChange={(e) => settings.setTransportMode(e.target.value as OpencodeTransportMode)}
+            >
+              <option value="server-proxy">
+                server-proxy (Padrão SSR: /api/opencode → opencode.ai)
+              </option>
+              <option value="custom-proxy">custom-proxy (Micro-proxy stateless externo)</option>
+              <option value="direct">direct (https://opencode.ai ou gateway próprio)</option>
+            </select>
+
+            {settings.transportMode === 'custom-proxy' && (
+              <input
+                type="url"
+                className="input-base mt-2 text-xs"
+                placeholder="https://meu-proxy.workers.dev"
+                value={settings.customProxyUrl}
+                onChange={(e) => settings.setCustomProxyUrl(e.target.value)}
+              />
+            )}
+
+            {settings.transportMode === 'direct' && (
+              <div className="space-y-2 mt-2">
+                <input
+                  type="url"
+                  className="input-base text-xs"
+                  placeholder="https://opencode.ai"
+                  value={settings.directBaseUrl}
+                  onChange={(e) => settings.setDirectBaseUrl(e.target.value)}
+                />
+                <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900">
+                  <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
+                  <span>
+                    Chamadas diretas do navegador costumam falhar por CORS. Mantenha{' '}
+                    <code>server-proxy</code> para usar o servidor Node.js integrado.
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+        </details>
+
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
           <button
             type="button"
             className="btn-secondary"
             onClick={handleTest}
-            disabled={testing || !settings.apiKey.trim()}
+            disabled={testing || (settings.transportMode !== 'server-proxy' && !settings.apiKey.trim())}
           >
             {testing ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             Testar Conexão

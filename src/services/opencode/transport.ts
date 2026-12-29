@@ -90,8 +90,8 @@ export async function opencodeFetch(
   } catch {
     const corsHint =
       settings.transportMode === 'direct'
-        ? ' A API pública da OpenCode costuma bloquear CORS em navegadores. Troque para o modo "vite-proxy" ou configure um proxy próprio.'
-        : ' Verifique se o servidor local ou proxy está acessível.';
+        ? ' A API pública da OpenCode costuma bloquear CORS em navegadores. Troque para o modo "server-proxy" para usar o servidor SSR integrado.'
+        : ' Verifique se o servidor SSR ou proxy está acessível.';
     throw new OpencodeError(`Falha de rede/CORS ao acessar ${normalizedPath}.${corsHint}`, 'cors');
   }
 
