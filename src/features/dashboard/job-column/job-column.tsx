@@ -291,7 +291,7 @@ export function JobColumn({ jobs, matches, resumes, variant = 'column' }: JobCol
           isPage
             ? filteredJobs.length === 0
               ? 'w-full'
-              : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 items-start'
+              : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 items-stretch'
             : 'flex-1 overflow-auto px-3 pb-3 space-y-2.5'
         }
       >
@@ -310,7 +310,7 @@ export function JobColumn({ jobs, matches, resumes, variant = 'column' }: JobCol
               <article
                 className={cx(
                   cardStyles(),
-                  'group p-3.5 transition-all hover:border-teal-400 hover:shadow-sm',
+                  'group flex h-full flex-col justify-between p-3.5 transition-all hover:border-teal-400 hover:shadow-sm',
                 )}
                 key={job.id}
               >
@@ -400,7 +400,7 @@ export function JobColumn({ jobs, matches, resumes, variant = 'column' }: JobCol
                   </div>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3">
                   <div className="flex flex-wrap items-center gap-2">
                     {isJobFrozen(job) && (
                       <span

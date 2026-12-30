@@ -124,7 +124,7 @@ export function ResumeColumn({ resumes, variant = 'column' }: ResumeColumnProps)
           isPage
             ? filtered.length === 0
               ? 'w-full'
-              : 'grid grid-cols-1 items-start gap-3 md:grid-cols-2 lg:grid-cols-3'
+              : 'grid grid-cols-1 items-stretch gap-3 md:grid-cols-2 lg:grid-cols-3'
             : 'flex-1 space-y-2.5 overflow-auto pr-0.5'
         }
       >
@@ -139,7 +139,7 @@ export function ResumeColumn({ resumes, variant = 'column' }: ResumeColumnProps)
               <article
                 className={cx(
                   cardStyles(),
-                  'group p-3.5 transition-all hover:border-teal-400 hover:shadow-sm',
+                  'group flex h-full flex-col justify-between p-3.5 transition-all hover:border-teal-400 hover:shadow-sm',
                 )}
                 key={resume.id}
               >
