@@ -10,22 +10,12 @@ import {
   Scripts,
   ScrollRestoration,
   type LinksFunction,
-  type LoaderFunctionArgs,
   type MetaFunction,
 } from 'react-router';
-import { DEFAULT_LOCALE, isSupportedLocale, type Locale } from '@/i18n/locale';
-import { getLocale, i18nextMiddleware } from '@/i18n/middleware';
+import { DEFAULT_LOCALE, isSupportedLocale } from '@/i18n/locale';
+import { i18nextMiddleware } from '@/i18n/middleware';
 
 export const middleware = [i18nextMiddleware];
-
-export function loader({ context }: LoaderFunctionArgs): { readonly locale: Locale } {
-  const detected = getLocale(context as Parameters<typeof getLocale>[0]);
-  return { locale: isSupportedLocale(detected) ? detected : DEFAULT_LOCALE };
-}
-
-export function shouldRevalidate(): boolean {
-  return false;
-}
 
 export const meta: MetaFunction = () => [
   { title: 'Gerenciador de Currículos' },
