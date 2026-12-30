@@ -11,6 +11,10 @@ describe('AppHeader', () => {
       { locale: 'pt' },
     );
 
+    const themesLink = page.getByRole('link', { name: 'Temas' });
+    await expect.element(themesLink).toBeVisible();
+    await expect.element(themesLink).toHaveAttribute('href', '/themes');
+
     const settingsLink = page.getByRole('link', { name: 'Configurações' });
     await expect.element(settingsLink).toBeVisible();
     await expect.element(settingsLink).toHaveAttribute('href', '/settings');

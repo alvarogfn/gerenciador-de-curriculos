@@ -5,9 +5,12 @@ import { ArrowLeft, FileCode2, Loader2, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { transferDraftIntoTemplate } from '@/services/opencode/template-transfer';
-import { useResumes } from '@/services/storage/hooks';
+import { useMasterProfile, useResumes } from '@/services/storage/hooks';
+import { createEmptyMasterProfile } from '@/services/storage/master-resume-export';
 import { createResumeFromTemplate } from '@/services/storage/resume-repository';
+import { renderTypstTheme } from '@/services/themes/mustache-renderer';
 import { STARTER_TEMPLATES } from '@/services/typst/templates/accessible-starter';
+import { BUILT_IN_THEMES, useThemeStore } from '@/stores/theme-store';
 
 export default function ResumesCreateRoute() {
   const navigate = useNavigate();
@@ -15,6 +18,9 @@ export default function ResumesCreateRoute() {
   const initialMode = searchParams.get('mode') === 'draft' ? 'draft' : 'template';
 
   const resumes = useResumes();
+  const masterProfile = useMasterProfile();
+  const customThemes = useThemeStore((s) => s.customThemes);
+  const allThemes = [...BUILT_IN_THEMES, ...customThemes];
   const typstResumes = resumes.filter((r) => r.typstCode.trim().length > 0);
   const draftResumes = resumes.filter((r) => r.plainTextCache.trim().length > 0);
 
@@ -28,6 +34,12 @@ export default function ResumesCreateRoute() {
   const [error, setError] = useState<null | string>(null);
 
   const resolveTemplate = (): { baseTemplateResumeId?: string; code: string } => {
+    if (templateKey.startsWith('theme:')) {
+      const id = templateKey.replace('theme:', '');
+      const found = allThemes.find((theme) => theme.id === id) ?? BUILT_IN_THEMES[0];
+      const profile = masterProfile ?? createEmptyMasterProfile();
+      return { code: renderTypstTheme(found.code, profile) };
+    }
     if (templateKey.startsWith('builtin:')) {
       const id = templateKey.replace('builtin:', '');
       const found = STARTER_TEMPLATES.find((t) => t.id === id) ?? STARTER_TEMPLATES[0];
@@ -195,6 +207,13 @@ export default function ResumesCreateRoute() {
             onChange={(e) => setTemplateKey(e.target.value)}
             value={templateKey}
           >
+            <optgroup label="Temas ({{ }}) — Currículo Mestre">
+              {allThemes.map((theme) => (
+                <option key={theme.id} value={`theme:${theme.id}`}>
+                  {theme.name}
+                </option>
+              ))}
+            </optgroup>
             <optgroup label="Modelos prontos">
               {STARTER_TEMPLATES.map((t) => (
                 <option key={t.id} value={`builtin:${t.id}`}>

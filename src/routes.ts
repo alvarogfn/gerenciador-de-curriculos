@@ -21,6 +21,7 @@ export default [
   route('master-resume', 'routes/master-resume.tsx'),
   route('matches', 'routes/matches.tsx'),
   route('settings', 'routes/settings.tsx'),
+  route('themes', 'routes/themes.tsx'),
 
   route('api/ai/generate', 'routes/api.ai.generate.ts'),
   route('api/ai/classify', 'routes/api.ai.classify.ts'),
