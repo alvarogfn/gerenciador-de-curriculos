@@ -61,6 +61,7 @@ export const commonPt = {
     matches: 'Aderência',
     resumes: 'Currículos',
     settings: 'Configurações',
+    themes: 'Temas',
   },
   theme: {
     dark: 'Escuro',

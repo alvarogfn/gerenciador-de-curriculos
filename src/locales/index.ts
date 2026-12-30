@@ -6,6 +6,7 @@ import { matchesEn } from './en/matches';
 import { resumesEn } from './en/resumes';
 import { settingsEn } from './en/settings';
 import { tailorEn } from './en/tailor';
+import { themesEn } from './en/themes';
 import { commonPt } from './pt/common';
 import { homePt } from './pt/home';
 import { jobsPt } from './pt/jobs';
@@ -14,6 +15,7 @@ import { matchesPt } from './pt/matches';
 import { resumesPt } from './pt/resumes';
 import { settingsPt } from './pt/settings';
 import { tailorPt } from './pt/tailor';
+import { themesPt } from './pt/themes';
 
 export const resources = {
   en: {
@@ -25,6 +27,7 @@ export const resources = {
     resumes: resumesEn,
     settings: settingsEn,
     tailor: tailorEn,
+    themes: themesEn,
   },
   pt: {
     common: commonPt,
@@ -35,5 +38,6 @@ export const resources = {
     resumes: resumesPt,
     settings: settingsPt,
     tailor: tailorPt,
+    themes: themesPt,
   },
 } as const;

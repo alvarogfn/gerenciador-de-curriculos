@@ -11,6 +11,7 @@ export const NAMESPACES = [
   'tailor',
   'matches',
   'settings',
+  'themes',
 ] as const;
 
 export const defaultNS = 'common';

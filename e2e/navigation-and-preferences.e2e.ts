@@ -37,6 +37,9 @@ test('user navigates across routes, toggles language and dark theme', async ({ b
     await page.getByRole('link', { name: 'Abrir Currículo Mestre' }).click();
     await expect(page).toHaveURL(/\/master-resume$/);
 
+    await page.getByRole('link', { exact: true, name: 'Temas' }).click();
+    await expect(page).toHaveURL(/\/themes$/);
+
     await page.getByRole('link', { exact: true, name: 'Configurações' }).click();
     await expect(page).toHaveURL(/\/settings$/);
   } finally {
