@@ -23,6 +23,7 @@ describe('LocalModelSelectorCard', () => {
   it('toggles local LLM ON, shows <=4GB catalog select, and disables API block', async () => {
     await render(<LocalModelSelectorCard kind="llm" webgpuSupported />, { locale: 'pt' });
     const toggle = page.getByRole('switch', { name: 'Habilitar LLM local' });
+    await expect.element(toggle).toBeVisible();
     await userEvent.click(toggle);
 
     await expect.element(toggle).toHaveAttribute('aria-checked', 'true');

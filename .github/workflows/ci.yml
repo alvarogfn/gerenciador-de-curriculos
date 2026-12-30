@@ -196,7 +196,7 @@ jobs:
         run: pnpm exec playwright install chromium --with-deps
 
       - name: Run tests with coverage
-        run: pnpm exec vitest run --coverage --coverage.provider=v8 --coverage.reporter=json-summary --coverage.reporter=json --coverage.reportOnFailure
+        run: pnpm exec vitest run --project unit --coverage --coverage.provider=v8 --coverage.reporter=json-summary --coverage.reporter=json --coverage.reportOnFailure
 
       - name: Upload coverage summary
         if: always() && hashFiles('coverage/coverage-summary.json') != ''
