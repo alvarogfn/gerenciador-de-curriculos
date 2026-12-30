@@ -4,6 +4,7 @@ import {
   formatMasterResumeForAI,
   hasMasterProfileContent,
 } from '@/services/storage/master-resume-export';
+import { buildMatchExecutionSignature } from '@/services/ai/hybrid-router';
 import { computeContentHash } from '@/services/storage/resume-repository';
 import { useSettingsStore } from '@/stores/settings-store';
 import type { JobPosting, MatchEvaluation, ResumeDocument, ReviewRun } from '@/types/domain';
@@ -106,7 +107,10 @@ export async function evaluateResumeJobMatchDetailed(
     options.overrideResumeText ??
     (resume.plainTextCache || resume.typstCode)
   ).trim();
-  const contentHash = await computeContentHash(`${job.id}::${job.description}::${resumeText}`);
+  const executionSig = buildMatchExecutionSignature();
+  const contentHash = await computeContentHash(
+    `${job.id}::${job.description}::${resumeText}::${executionSig}`,
+  );
   const matchId = `${job.id}::${resume.id}`;
 
   if (!options.forceRefresh && !options.overrideResumeText) {

@@ -58,10 +58,12 @@ export async function checkWebSearchProvider(): Promise<WebSearchProviderStatus>
 
 async function runSingleWebSearch(
   query: string,
+  signal?: AbortSignal,
 ): Promise<Array<{ snippet: string; title: string; url: string }>> {
   const res = await opencodeFetch('/console/api/websearch', {
     body: JSON.stringify({ limit: 8, query }),
     method: 'POST',
+    signal,
   });
   const json = await res.json();
   const parsed = WebSearchResponseSchema.parse(json);
@@ -78,70 +80,88 @@ async function runSingleWebSearch(
  * (Glassdoor, LinkedIn, company culture, interview tips) and synthesizes
  * a structured JobResearchReport validated with Zod.
  */
-export async function researchJobPosting(job: JobPosting): Promise<JobResearchReport> {
-  const queries = [
-    `${job.company} Glassdoor avaliações prós contras salários`,
-    `${job.company} LinkedIn tamanho cultura destaques recentes`,
-    `${job.company} ${job.title} entrevista perguntas processo seletivo`,
-    `${job.company} missão produtos engenharia tecnologia`,
-  ];
-
-  const allSources: Array<{ snippet: string; title: string; url: string }> = [];
-  const seenUrls = new Set<string>();
-
-  const results = await Promise.all(queries.map((query) => runSingleWebSearch(query)));
-  for (const hits of results) {
-    for (const hit of hits) {
-      if (!seenUrls.has(hit.url)) {
-        seenUrls.add(hit.url);
-        allSources.push(hit);
-      }
-    }
+export async function researchJobPosting(
+  job: JobPosting,
+  signal?: AbortSignal,
+): Promise<JobResearchReport> {
+  const settings = useSettingsStore.getState();
+  if (settings.ai.local.enableLocalLlm) {
+    throw new Error(
+      'Pesquisa web (job-research) indisponível com "Habilitar LLM local" ativado. Desative o LLM local em /settings para usar busca web.',
+    );
   }
 
-  const settings = useSettingsStore.getState();
-  const system = [
-    'Você é um analista de carreira preparando um dossiê objetivo para candidatura e entrevista.',
-    'Baseie-se EXCLUSIVAMENTE nos trechos de busca fornecidos.',
-    'Responda APENAS JSON válido no formato:',
-    '{',
-    '  "companySummary": string,',
-    '  "glassdoorInsights": { "summary": string, "pros": string[], "cons": string[], "salarySignals"?: string },',
-    '  "linkedinInsights": { "summary": string, "companySizeOrStage"?: string, "recentHighlights": string[] },',
-    '  "interviewTips": { "likelyTopics": string[], "sampleQuestions": string[], "preparationChecklist": string[] }',
-    '}',
-  ].join('\n');
+  const { cleanup, controller } = createLinkedAbortController(signal);
+  const unregister = registerCloudLlmController(controller);
 
-  const user = [
-    `## Vaga: ${job.title} — ${job.company}`,
-    job.description.slice(0, 1500),
-    '',
-    '## Resultados de Pesquisa Web:',
-    allSources
-      .slice(0, 24)
-      .map((s, i) => `[${i + 1}] ${s.title}\nURL: ${s.url}\n${s.snippet}`)
-      .join('\n\n'),
-  ].join('\n');
+  try {
+    const queries = [
+      `${job.company} Glassdoor avaliações prós contras salários`,
+      `${job.company} LinkedIn tamanho cultura destaques recentes`,
+      `${job.company} ${job.title} entrevista perguntas processo seletivo`,
+      `${job.company} missão produtos engenharia tecnologia`,
+    ];
 
-  const raw = await opencodeChatCompletion({
-    model: settings.llmModel,
-    system,
-    temperature: 0.2,
-    user,
-  });
+    const allSources: Array<{ snippet: string; title: string; url: string }> = [];
+    const seenUrls = new Set<string>();
 
-  const parsed = ResearchReportContentSchema.parse(extractJsonFromText(raw));
+    const results = await Promise.all(
+      queries.map((query) => runSingleWebSearch(query, controller.signal)),
+    );
+    for (const hits of results) {
+      for (const hit of hits) {
+        if (!seenUrls.has(hit.url)) {
+          seenUrls.add(hit.url);
+          allSources.push(hit);
+        }
+      }
+    }
+    const system = [
+      'Você é um analista de carreira preparando um dossiê objetivo para candidatura e entrevista.',
+      'Baseie-se EXCLUSIVAMENTE nos trechos de busca fornecidos.',
+      'Responda APENAS JSON válido no formato:',
+      '{',
+      '  "companySummary": string,',
+      '  "glassdoorInsights": { "summary": string, "pros": string[], "cons": string[], "salarySignals"?: string },',
+      '  "linkedinInsights": { "summary": string, "companySizeOrStage"?: string, "recentHighlights": string[] },',
+      '  "interviewTips": { "likelyTopics": string[], "sampleQuestions": string[], "preparationChecklist": string[] }',
+      '}',
+    ].join('\n');
 
-  const report: JobResearchReport = {
-    id: job.id,
-    jobId: job.id,
-    ...parsed,
-    generatedAt: Date.now(),
-    sources: allSources.slice(0, 20),
-  };
+    const user = [
+      `## Vaga: ${job.title} — ${job.company}`,
+      job.description.slice(0, 1500),
+      '',
+      '## Resultados de Pesquisa Web:',
+      allSources
+        .slice(0, 24)
+        .map((s, i) => `[${i + 1}] ${s.title}\nURL: ${s.url}\n${s.snippet}`)
+        .join('\n\n'),
+    ].join('\n');
 
-  await db.researchReports.put(report);
-  await db.jobs.update(job.id, { researchReportId: report.id, updatedAt: Date.now() });
+    const raw = await opencodeChatCompletion({
+      model: settings.llmModel,
+      system,
+      temperature: 0.2,
+      user,
+    });
 
-  return report;
+    const parsed = ResearchReportContentSchema.parse(extractJsonFromText(raw));
+
+    const report: JobResearchReport = {
+      id: job.id,
+      jobId: job.id,
+      ...parsed,
+      generatedAt: Date.now(),
+      sources: allSources.slice(0, 20),
+    };
+
+    await db.researchReports.put(report);
+    await db.jobs.update(job.id, { researchReportId: report.id, updatedAt: Date.now() });
+
+    return report;
+  } finally {
+    unregister();
+    cleanup();
+  }
 }
