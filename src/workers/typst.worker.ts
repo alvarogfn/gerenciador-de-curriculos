@@ -2,7 +2,6 @@
 import {
   createTypstCompiler,
   createTypstRenderer,
-  initOptions,
   type TypstCompiler,
   type TypstRenderer,
 } from '@myriaddreamin/typst.ts';
@@ -62,14 +61,12 @@ async function getCompiler(): Promise<TypstCompiler> {
       const compiler = createTypstCompiler();
       await compiler.init({
         getModule: () => compilerWasmUrl,
-        beforeBuild: [
-          initOptions.preloadSystemFonts({
-            byFamily: [],
-          }),
-        ],
       });
       return compiler;
-    })();
+    })().catch((err) => {
+      compilerPromise = null;
+      throw err;
+    });
   }
   return compilerPromise;
 }
@@ -82,7 +79,10 @@ async function getRenderer(): Promise<TypstRenderer> {
         getModule: () => rendererWasmUrl,
       });
       return renderer;
-    })();
+    })().catch((err) => {
+      rendererPromise = null;
+      throw err;
+    });
   }
   return rendererPromise;
 }
