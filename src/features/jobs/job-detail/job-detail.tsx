@@ -1,3 +1,6 @@
+import { buttonStyles } from '@/components/ui/button/styles';
+import { cardStyles } from '@/components/ui/card/styles';
+import { cx } from 'cva';
 import { ArrowLeft, ExternalLink, Wand2 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { JobMatchRanking } from '@/features/jobs/job-match-ranking/job-match-ranking';
@@ -24,10 +27,13 @@ export function JobModalRoute(_props: JobModalRouteProps) {
   if (!job) {
     return (
       <div className="mx-auto max-w-2xl p-6">
-        <div className="card-surface p-6 text-center space-y-3">
+        <div className={cx(cardStyles(), 'p-6 text-center space-y-3')}>
           <h1 className="text-base font-semibold text-slate-900">Vaga não encontrada</h1>
           <p className="text-sm text-slate-600">A vaga solicitada não foi encontrada.</p>
-          <Link className="btn-primary inline-flex no-underline" to="/jobs">
+          <Link
+            className={cx(buttonStyles({ variant: 'primary' }), 'inline-flex no-underline')}
+            to="/jobs"
+          >
             Voltar para Vagas
           </Link>
         </div>
@@ -48,7 +54,7 @@ export function JobModalRoute(_props: JobModalRouteProps) {
         <div className="flex min-w-0 items-start gap-3">
           <Link
             aria-label="Voltar para vagas"
-            className="btn-ghost p-1.5 mt-0.5 shrink-0"
+            className={cx(buttonStyles({ variant: 'ghost' }), 'p-1.5 mt-0.5 shrink-0')}
             to="/jobs"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -77,7 +83,7 @@ export function JobModalRoute(_props: JobModalRouteProps) {
           </select>
 
           <button
-            className="btn-primary text-xs py-1.5 px-3"
+            className={cx(buttonStyles({ variant: 'primary' }), 'text-xs py-1.5 px-3')}
             onClick={() =>
               navigate(
                 bestResume
@@ -94,7 +100,7 @@ export function JobModalRoute(_props: JobModalRouteProps) {
       </div>
 
       {/* Job summary card */}
-      <div className="card-surface p-4 sm:p-5 space-y-3">
+      <div className={cx(cardStyles(), 'p-4 sm:p-5 space-y-3')}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
             Descrição da Vaga

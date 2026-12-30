@@ -1,3 +1,4 @@
+import { buttonStyles } from '@/components/ui/button/styles';
 import { FileText, Loader2, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -190,11 +191,16 @@ export function CloneFromDraftDialog({
         )}
 
         <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-4">
-          <button className="btn-secondary" disabled={isGenerating} onClick={onClose} type="button">
+          <button
+            className={buttonStyles({ variant: 'secondary' })}
+            disabled={isGenerating}
+            onClick={onClose}
+            type="button"
+          >
             Cancelar
           </button>
           <button
-            className="btn-primary"
+            className={buttonStyles({ variant: 'primary' })}
             disabled={isGenerating}
             onClick={handleGenerate}
             type="button"

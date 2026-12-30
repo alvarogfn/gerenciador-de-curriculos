@@ -1,3 +1,7 @@
+import { badgeStyles } from '@/components/ui/badge/styles';
+import { buttonStyles } from '@/components/ui/button/styles';
+import { cardStyles } from '@/components/ui/card/styles';
+import { cx } from 'cva';
 import {
   Briefcase,
   Check,
@@ -139,17 +143,22 @@ export function JobColumn({ jobs, matches, resumes, variant = 'column' }: JobCol
       <div
         className={
           isPage
-            ? 'card-surface w-full md:w-fit md:min-w-[400px] md:max-w-[540px] p-3.5 space-y-2.5 shrink-0'
+            ? cx(
+                cardStyles(),
+                'w-full md:w-fit md:min-w-[400px] md:max-w-[540px] p-3.5 space-y-2.5 shrink-0',
+              )
             : 'border-b border-slate-200 bg-white px-4 py-3 space-y-2.5'
         }
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-slate-900">
             Vagas
-            <span className="ml-2 badge-base bg-slate-100 text-slate-700">{aliveJobs.length}</span>
+            <span className={cx(badgeStyles(), 'ml-2 bg-slate-100 text-slate-700')}>
+              {aliveJobs.length}
+            </span>
           </h2>
           <button
-            className="btn-primary text-xs py-1 px-2.5"
+            className={cx(buttonStyles({ variant: 'primary' }), 'text-xs py-1 px-2.5')}
             onClick={() => navigate('/jobs/create')}
             type="button"
           >
@@ -238,7 +247,7 @@ export function JobColumn({ jobs, matches, resumes, variant = 'column' }: JobCol
                   aria-controls={controls}
                   aria-expanded={expanded}
                   aria-label="Filtrar vagas por status"
-                  className={`btn-secondary shrink-0 text-xs py-1.5 px-2.5 ${
+                  className={`${buttonStyles({ variant: 'secondary' })} shrink-0 text-xs py-1.5 px-2.5 ${
                     activeMeta ? 'border-teal-400 bg-teal-50/70 text-teal-900' : ''
                   }`}
                   onClick={onClick}
@@ -294,7 +303,7 @@ export function JobColumn({ jobs, matches, resumes, variant = 'column' }: JobCol
         }
       >
         {filteredJobs.length === 0 ? (
-          <div className="card-surface p-6 text-center text-sm text-slate-500">
+          <div className={cx(cardStyles(), 'p-6 text-center text-sm text-slate-500')}>
             Nenhuma vaga encontrada. Clique em <strong>Nova Vaga</strong> para cadastrar e rodar a
             análise de aderência.
           </div>
@@ -307,7 +316,7 @@ export function JobColumn({ jobs, matches, resumes, variant = 'column' }: JobCol
 
             return (
               <article
-                className={`card-surface group p-3.5 transition-all hover:border-teal-400 hover:shadow-sm ${
+                className={`${cardStyles()} group p-3.5 transition-all hover:border-teal-400 hover:shadow-sm ${
                   isFocused ? 'ring-2 ring-teal-600/25 border-teal-500' : ''
                 }`}
                 key={job.id}
@@ -372,7 +381,7 @@ export function JobColumn({ jobs, matches, resumes, variant = 'column' }: JobCol
                         <button
                           aria-controls={controls}
                           aria-expanded={expanded}
-                          className={`badge-base cursor-pointer border ${meta.colorClass}`}
+                          className={`${badgeStyles()} cursor-pointer border ${meta.colorClass}`}
                           onClick={onClick}
                           ref={ref}
                           type="button"
@@ -386,7 +395,10 @@ export function JobColumn({ jobs, matches, resumes, variant = 'column' }: JobCol
 
                     <button
                       aria-label={`Excluir vaga ${job.title}`}
-                      className="btn-ghost p-1 opacity-60 hover:opacity-100 hover:text-rose-700"
+                      className={cx(
+                        buttonStyles({ variant: 'ghost' }),
+                        'p-1 opacity-60 hover:opacity-100 hover:text-rose-700',
+                      )}
                       onClick={(e) => {
                         e.stopPropagation();
                         void handleDeleteJob(job.id);
@@ -401,13 +413,23 @@ export function JobColumn({ jobs, matches, resumes, variant = 'column' }: JobCol
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     {isJobFrozen(job) && (
-                      <span className="badge-base border border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-200">
+                      <span
+                        className={cx(
+                          badgeStyles(),
+                          'border border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-200',
+                        )}
+                      >
                         <Lock className="h-3 w-3" />
                         Congelada
                       </span>
                     )}
                     {best && (
-                      <span className="badge-base bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">
+                      <span
+                        className={cx(
+                          badgeStyles(),
+                          'bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold',
+                        )}
+                      >
                         Melhor match: {best.scorePercent}%
                       </span>
                     )}
@@ -426,7 +448,7 @@ export function JobColumn({ jobs, matches, resumes, variant = 'column' }: JobCol
                   </div>
 
                   <button
-                    className="btn-secondary text-xs py-1 px-2.5"
+                    className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1 px-2.5')}
                     disabled={isAnalyzing || isJobFrozen(job)}
                     onClick={(e) => {
                       e.stopPropagation();

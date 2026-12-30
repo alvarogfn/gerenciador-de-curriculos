@@ -1,3 +1,7 @@
+import { badgeStyles } from '@/components/ui/badge/styles';
+import { buttonStyles } from '@/components/ui/button/styles';
+import { cardStyles } from '@/components/ui/card/styles';
+import { cx } from 'cva';
 import {
   FileBarChart2,
   Link2,
@@ -109,14 +113,19 @@ export function JobMatchRanking({ job, matches, resumes }: JobMatchRankingProps)
             Ranking de Aderência (%)
           </h2>
           {frozen && (
-            <span className="badge-base border border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-200">
+            <span
+              className={cx(
+                badgeStyles(),
+                'border border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-200',
+              )}
+            >
               <Lock className="h-3 w-3" />
               Vaga congelada
             </span>
           )}
         </div>
         <button
-          className="btn-secondary text-xs py-1 px-2.5"
+          className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1 px-2.5')}
           disabled={runningAll || resumes.length === 0 || frozen}
           onClick={handleRecalculateAll}
           title={
@@ -159,7 +168,10 @@ export function JobMatchRanking({ job, matches, resumes }: JobMatchRankingProps)
             </p>
           </div>
           <button
-            className="btn-secondary text-xs py-1 px-2.5 border-amber-300 dark:border-amber-700"
+            className={cx(
+              buttonStyles({ variant: 'secondary' }),
+              'text-xs py-1 px-2.5 border-amber-300 dark:border-amber-700',
+            )}
             onClick={() => setUnlinkOpen(true)}
             type="button"
           >
@@ -176,7 +188,7 @@ export function JobMatchRanking({ job, matches, resumes }: JobMatchRankingProps)
       )}
 
       {ranked.length === 0 ? (
-        <div className="card-surface p-4 text-xs text-slate-500 dark:text-slate-400">
+        <div className={cx(cardStyles(), 'p-4 text-xs text-slate-500 dark:text-slate-400')}>
           Nenhum currículo cadastrado ainda.
         </div>
       ) : (
@@ -188,7 +200,7 @@ export function JobMatchRanking({ job, matches, resumes }: JobMatchRankingProps)
 
             return (
               <div
-                className={`card-surface p-3.5 space-y-2.5 ${
+                className={`${cardStyles()} p-3.5 space-y-2.5 ${
                   isLinked
                     ? 'border-amber-400 bg-amber-50/40 dark:border-amber-600 dark:bg-amber-950/20'
                     : ''
@@ -202,7 +214,12 @@ export function JobMatchRanking({ job, matches, resumes }: JobMatchRankingProps)
                         {resume.title}
                       </span>
                       {isLinked && (
-                        <span className="badge-base border border-amber-300 bg-amber-100 text-amber-900 dark:border-amber-700 dark:bg-amber-950/70 dark:text-amber-200">
+                        <span
+                          className={cx(
+                            badgeStyles(),
+                            'border border-amber-300 bg-amber-100 text-amber-900 dark:border-amber-700 dark:bg-amber-950/70 dark:text-amber-200',
+                          )}
+                        >
                           <Link2 className="h-3 w-3" />
                           Vinculado
                         </span>
@@ -216,7 +233,7 @@ export function JobMatchRanking({ job, matches, resumes }: JobMatchRankingProps)
                   <div className="flex flex-wrap items-center gap-1.5">
                     {match ? (
                       <span
-                        className={`badge-base font-bold text-sm px-2.5 py-0.5 ${
+                        className={`${badgeStyles()} font-bold text-sm px-2.5 py-0.5 ${
                           match.scorePercent >= 80
                             ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800'
                             : match.scorePercent >= 60
@@ -227,13 +244,18 @@ export function JobMatchRanking({ job, matches, resumes }: JobMatchRankingProps)
                         {match.scorePercent}%
                       </span>
                     ) : (
-                      <span className="badge-base bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                      <span
+                        className={cx(
+                          badgeStyles(),
+                          'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
+                        )}
+                      >
                         Não avaliado
                       </span>
                     )}
 
                     <button
-                      className="btn-secondary text-xs py-1 px-2"
+                      className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1 px-2')}
                       disabled={isBusy || frozen}
                       onClick={() => handleRecalculateOne(resume)}
                       title={
@@ -252,7 +274,10 @@ export function JobMatchRanking({ job, matches, resumes }: JobMatchRankingProps)
                     </button>
 
                     <Link
-                      className="btn-secondary text-xs py-1 px-2 no-underline"
+                      className={cx(
+                        buttonStyles({ variant: 'secondary' }),
+                        'text-xs py-1 px-2 no-underline',
+                      )}
                       title="Ver histórico de relatórios estruturados"
                       to={`/jobs/${job.id}/resume/${resume.id}/reviews`}
                     >
@@ -262,7 +287,7 @@ export function JobMatchRanking({ job, matches, resumes }: JobMatchRankingProps)
 
                     {!frozen ? (
                       <button
-                        className="btn-secondary text-xs py-1 px-2"
+                        className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1 px-2')}
                         onClick={() => setPendingLinkResume(resume)}
                         title="Vincular este currículo como enviado para esta vaga"
                         type="button"
@@ -272,7 +297,10 @@ export function JobMatchRanking({ job, matches, resumes }: JobMatchRankingProps)
                       </button>
                     ) : isLinked ? (
                       <button
-                        className="btn-secondary text-xs py-1 px-2 border-amber-300 text-amber-900 dark:border-amber-700 dark:text-amber-200"
+                        className={cx(
+                          buttonStyles({ variant: 'secondary' }),
+                          'text-xs py-1 px-2 border-amber-300 text-amber-900 dark:border-amber-700 dark:text-amber-200',
+                        )}
                         onClick={() => setUnlinkOpen(true)}
                         type="button"
                       >
@@ -282,7 +310,7 @@ export function JobMatchRanking({ job, matches, resumes }: JobMatchRankingProps)
                     ) : null}
 
                     <button
-                      className="btn-primary text-xs py-1 px-2.5"
+                      className={cx(buttonStyles({ variant: 'primary' }), 'text-xs py-1 px-2.5')}
                       onClick={() => navigate(`/jobs/${job.id}/tailor?baseResumeId=${resume.id}`)}
                       type="button"
                     >
@@ -318,7 +346,10 @@ export function JobMatchRanking({ job, matches, resumes }: JobMatchRankingProps)
                         <span className="text-slate-500 dark:text-slate-400 mr-1">Lacunas:</span>
                         {match.missingKeywords.slice(0, 8).map((kw) => (
                           <span
-                            className="badge-base bg-rose-50 text-rose-800 border border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800"
+                            className={cx(
+                              badgeStyles(),
+                              'bg-rose-50 text-rose-800 border border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800',
+                            )}
                             key={kw}
                           >
                             {kw}

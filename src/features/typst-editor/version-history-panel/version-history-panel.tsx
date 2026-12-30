@@ -1,3 +1,6 @@
+import { badgeStyles } from '@/components/ui/badge/styles';
+import { buttonStyles } from '@/components/ui/button/styles';
+import { cx } from 'cva';
 import { Camera, Clock, GitCompare, History, RotateCcw, Sparkles, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { useSnapshots } from '@/services/storage/hooks';
@@ -72,7 +75,7 @@ export function VersionHistoryPanel({
         </div>
         <button
           aria-label="Fechar histórico"
-          className="btn-ghost p-1"
+          className={cx(buttonStyles({ variant: 'ghost' }), 'p-1')}
           onClick={onClose}
           type="button"
         >
@@ -92,7 +95,11 @@ export function VersionHistoryPanel({
           type="text"
           value={label}
         />
-        <button className="btn-primary w-full py-1.5 text-xs" disabled={saving} type="submit">
+        <button
+          className={cx(buttonStyles({ variant: 'primary' }), 'w-full py-1.5 text-xs')}
+          disabled={saving}
+          type="submit"
+        >
           <Camera className="h-3.5 w-3.5" />
           {saving ? 'Salvando…' : 'Salvar Snapshot Agora'}
         </button>
@@ -134,7 +141,10 @@ export function VersionHistoryPanel({
                   </div>
                   <button
                     aria-label={`Excluir snapshot ${snap.label}`}
-                    className="btn-ghost p-1 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 shrink-0"
+                    className={cx(
+                      buttonStyles({ variant: 'ghost' }),
+                      'p-1 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 shrink-0',
+                    )}
                     onClick={() => void deleteSnapshot(snap.id)}
                     type="button"
                   >
@@ -143,7 +153,7 @@ export function VersionHistoryPanel({
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
-                  <span className={`badge-base border text-[10px] ${meta.className}`}>
+                  <span className={`${badgeStyles()} border text-[10px] ${meta.className}`}>
                     {snap.source === 'ai-prompt' && <Sparkles className="h-2.5 w-2.5" />}
                     {meta.label}
                   </span>
@@ -156,7 +166,10 @@ export function VersionHistoryPanel({
 
                 <div className="flex items-center gap-1.5 pt-0.5">
                   <button
-                    className="btn-secondary flex-1 py-1 text-[11px]"
+                    className={cx(
+                      buttonStyles({ variant: 'secondary' }),
+                      'flex-1 py-1 text-[11px]',
+                    )}
                     disabled={isSame}
                     onClick={() => onCompareSnapshot(snap)}
                     title={
@@ -170,7 +183,10 @@ export function VersionHistoryPanel({
                     Ver diff
                   </button>
                   <button
-                    className="btn-secondary flex-1 py-1 text-[11px]"
+                    className={cx(
+                      buttonStyles({ variant: 'secondary' }),
+                      'flex-1 py-1 text-[11px]',
+                    )}
                     disabled={isSame}
                     onClick={() => onRestoreSnapshot(snap)}
                     title="Reverter editor para esta versão (salva backup antes)"

@@ -93,7 +93,7 @@ export function TypstPreviewPane({
 
           <span className="text-slate-300">|</span>
           <span
-            className={`badge-base ${
+            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ${
               a11yErrors.length > 0
                 ? 'bg-amber-50 text-amber-800 border border-amber-200'
                 : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
@@ -109,7 +109,7 @@ export function TypstPreviewPane({
         <div className="flex items-center gap-1">
           <button
             aria-label="Diminuir zoom"
-            className="btn-ghost p-1.5"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg font-medium text-sm transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ui-focus bg-transparent text-slate-700 hover:bg-slate-100 active:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-800 dark:active:bg-slate-700 px-2.5 py-1.5 p-1.5"
             onClick={handleZoomOut}
             type="button"
           >
@@ -120,7 +120,7 @@ export function TypstPreviewPane({
           </span>
           <button
             aria-label="Aumentar zoom"
-            className="btn-ghost p-1.5"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg font-medium text-sm transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ui-focus bg-transparent text-slate-700 hover:bg-slate-100 active:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-800 dark:active:bg-slate-700 px-2.5 py-1.5 p-1.5"
             onClick={handleZoomIn}
             type="button"
           >
@@ -128,7 +128,7 @@ export function TypstPreviewPane({
           </button>
 
           <button
-            className="btn-secondary text-xs py-1 px-2"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg font-medium text-sm transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ui-focus bg-white text-slate-800 border border-slate-300 hover:bg-slate-50 active:bg-slate-100 dark:bg-slate-800 dark:text-slate-100 dark:border-slate-700 dark:hover:bg-slate-700 px-3 py-1.5 text-xs py-1 px-2"
             disabled={isExporting}
             onClick={onPrintPdf}
             title="Abrir PDF compilado para impressão nativa"
@@ -138,7 +138,7 @@ export function TypstPreviewPane({
             Imprimir
           </button>
           <button
-            className="btn-primary text-xs py-1 px-2.5"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg font-medium text-sm transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ui-focus bg-teal-700 text-white hover:bg-teal-800 active:bg-teal-900 dark:bg-teal-600 dark:hover:bg-teal-500 px-3.5 py-2 shadow-sm text-xs py-1 px-2.5"
             disabled={isExporting}
             onClick={onExportPdf}
             type="button"
@@ -185,7 +185,7 @@ export function TypstPreviewPane({
           </div>
         ) : (
           <div className="flex h-full items-center justify-center">
-            <div className="card-surface max-w-sm p-6 text-center">
+            <div className="bg-white border border-slate-200/90 rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:bg-slate-900 dark:border-slate-700/80 max-w-sm p-6 text-center">
               <p className="text-sm font-medium text-slate-800">
                 {isCompiling ? 'Compilando visualização…' : 'Preview disponível após compilação'}
               </p>

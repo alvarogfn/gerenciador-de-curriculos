@@ -1,3 +1,7 @@
+import { badgeStyles } from '@/components/ui/badge/styles';
+import { buttonStyles } from '@/components/ui/button/styles';
+import { cardStyles } from '@/components/ui/card/styles';
+import { cx } from 'cva';
 import {
   BookOpen,
   Briefcase,
@@ -164,7 +168,12 @@ function MasterResumeContent() {
               Currículo Mestre
             </h1>
             {activeContent && (
-              <span className="badge-base bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800">
+              <span
+                className={cx(
+                  badgeStyles(),
+                  'bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800',
+                )}
+              >
                 <CheckCircle2 className="h-3 w-3" />
                 Ativo como fonte da verdade
               </span>
@@ -179,7 +188,7 @@ function MasterResumeContent() {
 
         <div className="flex flex-wrap items-center gap-2">
           <button
-            className="btn-secondary text-xs py-1.5"
+            className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1.5')}
             disabled={!activeContent}
             onClick={handleExportMarkdown}
             type="button"
@@ -189,7 +198,7 @@ function MasterResumeContent() {
           </button>
 
           <button
-            className="btn-secondary text-xs py-1.5"
+            className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1.5')}
             disabled={exportingPdf || !activeContent}
             onClick={handleExportPdf}
             type="button"
@@ -203,7 +212,7 @@ function MasterResumeContent() {
           </button>
 
           <button
-            className="btn-secondary text-xs py-1.5"
+            className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1.5')}
             disabled={creatingTypst || !activeContent}
             onClick={handleCreateTypstResume}
             type="button"
@@ -217,7 +226,7 @@ function MasterResumeContent() {
           </button>
 
           <button
-            className="btn-primary text-xs py-1.5"
+            className={cx(buttonStyles({ variant: 'primary' }), 'text-xs py-1.5')}
             disabled={saving}
             onClick={handleSave}
             type="button"
@@ -245,7 +254,7 @@ function MasterResumeContent() {
       )}
 
       {/* Personal Info */}
-      <section className="card-surface p-5 space-y-4">
+      <section className={cx(cardStyles(), 'p-5 space-y-4')}>
         <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
           <User className="h-4 w-4 text-teal-700 dark:text-teal-400" />
           Dados Pessoais &amp; Contato
@@ -357,14 +366,14 @@ function MasterResumeContent() {
       </section>
 
       {/* Experiences */}
-      <section className="card-surface p-5 space-y-4">
+      <section className={cx(cardStyles(), 'p-5 space-y-4')}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
             <Briefcase className="h-4 w-4 text-teal-700 dark:text-teal-400" />
             Experiências ({profile.experiences.length})
           </h2>
           <button
-            className="btn-secondary text-xs py-1 px-2.5"
+            className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1 px-2.5')}
             onClick={() =>
               updateField('experiences', [
                 ...profile.experiences,
@@ -394,7 +403,10 @@ function MasterResumeContent() {
                     Experiência #{idx + 1}
                   </span>
                   <button
-                    className="btn-ghost text-xs py-1 px-2 text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/60"
+                    className={cx(
+                      buttonStyles({ variant: 'ghost' }),
+                      'text-xs py-1 px-2 text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/60',
+                    )}
                     onClick={() =>
                       updateField(
                         'experiences',
@@ -507,14 +519,14 @@ function MasterResumeContent() {
       </section>
 
       {/* Education */}
-      <section className="card-surface p-5 space-y-4">
+      <section className={cx(cardStyles(), 'p-5 space-y-4')}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
             <GraduationCap className="h-4 w-4 text-teal-700 dark:text-teal-400" />
             Formação Acadêmica ({profile.education.length})
           </h2>
           <button
-            className="btn-secondary text-xs py-1 px-2.5"
+            className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1 px-2.5')}
             onClick={() =>
               updateField('education', [
                 ...profile.education,
@@ -549,7 +561,10 @@ function MasterResumeContent() {
                     Formação #{idx + 1}
                   </span>
                   <button
-                    className="btn-ghost text-xs py-1 px-2 text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/60"
+                    className={cx(
+                      buttonStyles({ variant: 'ghost' }),
+                      'text-xs py-1 px-2 text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/60',
+                    )}
                     onClick={() =>
                       updateField(
                         'education',
@@ -663,14 +678,14 @@ function MasterResumeContent() {
       </section>
 
       {/* Projects */}
-      <section className="card-surface p-5 space-y-4">
+      <section className={cx(cardStyles(), 'p-5 space-y-4')}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
             <FolderGit2 className="h-4 w-4 text-teal-700 dark:text-teal-400" />
             Projetos ({profile.projects.length})
           </h2>
           <button
-            className="btn-secondary text-xs py-1 px-2.5"
+            className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1 px-2.5')}
             onClick={() =>
               updateField('projects', [
                 ...profile.projects,
@@ -698,7 +713,10 @@ function MasterResumeContent() {
                     Projeto #{idx + 1}
                   </span>
                   <button
-                    className="btn-ghost text-xs py-1 px-2 text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/60"
+                    className={cx(
+                      buttonStyles({ variant: 'ghost' }),
+                      'text-xs py-1 px-2 text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/60',
+                    )}
                     onClick={() =>
                       updateField(
                         'projects',
@@ -808,14 +826,14 @@ function MasterResumeContent() {
       </section>
 
       {/* Skills */}
-      <section className="card-surface p-5 space-y-4">
+      <section className={cx(cardStyles(), 'p-5 space-y-4')}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
             <Wrench className="h-4 w-4 text-teal-700 dark:text-teal-400" />
             Habilidades ({profile.skills.length})
           </h2>
           <button
-            className="btn-secondary text-xs py-1 px-2.5"
+            className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1 px-2.5')}
             onClick={() =>
               updateField('skills', [...profile.skills, { category: '', id: newId(), items: '' }])
             }
@@ -863,7 +881,10 @@ function MasterResumeContent() {
                   value={group.items}
                 />
                 <button
-                  className="btn-ghost text-xs py-1.5 px-2 text-rose-600 justify-self-start sm:justify-self-end dark:text-rose-400"
+                  className={cx(
+                    buttonStyles({ variant: 'ghost' }),
+                    'text-xs py-1.5 px-2 text-rose-600 justify-self-start sm:justify-self-end dark:text-rose-400',
+                  )}
                   onClick={() =>
                     updateField(
                       'skills',
@@ -883,14 +904,14 @@ function MasterResumeContent() {
 
       {/* Articles & Languages */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <section className="card-surface p-5 space-y-4">
+        <section className={cx(cardStyles(), 'p-5 space-y-4')}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
               <BookOpen className="h-4 w-4 text-teal-700 dark:text-teal-400" />
               Artigos Selecionados ({profile.articles.length})
             </h2>
             <button
-              className="btn-secondary text-xs py-1 px-2.5"
+              className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1 px-2.5')}
               onClick={() =>
                 updateField('articles', [...profile.articles, { id: newId(), title: '', url: '' }])
               }
@@ -935,7 +956,10 @@ function MasterResumeContent() {
                     value={art.url}
                   />
                   <button
-                    className="btn-ghost text-xs py-1.5 px-2 text-rose-600 justify-self-start sm:justify-self-end dark:text-rose-400"
+                    className={cx(
+                      buttonStyles({ variant: 'ghost' }),
+                      'text-xs py-1.5 px-2 text-rose-600 justify-self-start sm:justify-self-end dark:text-rose-400',
+                    )}
                     onClick={() =>
                       updateField(
                         'articles',
@@ -952,14 +976,14 @@ function MasterResumeContent() {
           )}
         </section>
 
-        <section className="card-surface p-5 space-y-4">
+        <section className={cx(cardStyles(), 'p-5 space-y-4')}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
               <Languages className="h-4 w-4 text-teal-700 dark:text-teal-400" />
               Idiomas ({profile.languages.length})
             </h2>
             <button
-              className="btn-secondary text-xs py-1 px-2.5"
+              className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1 px-2.5')}
               onClick={() =>
                 updateField('languages', [
                   ...profile.languages,
@@ -1007,7 +1031,10 @@ function MasterResumeContent() {
                     value={lang.level}
                   />
                   <button
-                    className="btn-ghost text-xs py-1.5 px-2 text-rose-600 justify-self-start sm:justify-self-end dark:text-rose-400"
+                    className={cx(
+                      buttonStyles({ variant: 'ghost' }),
+                      'text-xs py-1.5 px-2 text-rose-600 justify-self-start sm:justify-self-end dark:text-rose-400',
+                    )}
                     onClick={() =>
                       updateField(
                         'languages',
@@ -1026,7 +1053,7 @@ function MasterResumeContent() {
       </div>
 
       {/* Additional Info */}
-      <section className="card-surface p-5 space-y-3">
+      <section className={cx(cardStyles(), 'p-5 space-y-3')}>
         <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
           <Sparkles className="h-4 w-4 text-teal-700 dark:text-teal-400" />
           Informação Adicional

@@ -1,3 +1,5 @@
+import { buttonStyles } from '@/components/ui/button/styles';
+import { cx } from 'cva';
 import {
   FloatingFocusManager,
   FloatingOverlay,
@@ -73,7 +75,7 @@ export function ModalRouteDialog({
                 {headerActions}
                 <button
                   aria-label="Fechar janela"
-                  className="btn-ghost p-1.5"
+                  className={cx(buttonStyles({ variant: 'ghost' }), 'p-1.5')}
                   onClick={onClose}
                   type="button"
                 >

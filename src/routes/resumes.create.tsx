@@ -1,3 +1,6 @@
+import { buttonStyles } from '@/components/ui/button/styles';
+import { cardStyles } from '@/components/ui/card/styles';
+import { cx } from 'cva';
 import { ArrowLeft, FileCode2, Loader2, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
@@ -85,7 +88,11 @@ export default function ResumesCreateRoute() {
   return (
     <div className="mx-auto max-w-3xl p-4 sm:p-6 space-y-5">
       <div className="flex items-center gap-3">
-        <Link aria-label="Voltar para currículos" className="btn-ghost p-1.5" to="/resumes">
+        <Link
+          aria-label="Voltar para currículos"
+          className={cx(buttonStyles({ variant: 'ghost' }), 'p-1.5')}
+          to="/resumes"
+        >
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <div>
@@ -99,7 +106,7 @@ export default function ResumesCreateRoute() {
       {/* Mode switch */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <button
-          className={`card-surface flex items-start gap-3 p-4 text-left transition-all cursor-pointer ${
+          className={`${cardStyles()} flex items-start gap-3 p-4 text-left transition-all cursor-pointer ${
             mode === 'template'
               ? 'border-teal-500 ring-2 ring-teal-600/20 bg-teal-50/30'
               : 'hover:border-slate-300'
@@ -119,7 +126,7 @@ export default function ResumesCreateRoute() {
         </button>
 
         <button
-          className={`card-surface flex items-start gap-3 p-4 text-left transition-all cursor-pointer ${
+          className={`${cardStyles()} flex items-start gap-3 p-4 text-left transition-all cursor-pointer ${
             mode === 'draft'
               ? 'border-teal-500 ring-2 ring-teal-600/20 bg-teal-50/30'
               : 'hover:border-slate-300'
@@ -139,7 +146,7 @@ export default function ResumesCreateRoute() {
         </button>
       </div>
 
-      <form className="card-surface p-5 space-y-4" onSubmit={handleSubmit}>
+      <form className={cx(cardStyles(), 'p-5 space-y-4')} onSubmit={handleSubmit}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label
@@ -256,10 +263,17 @@ export default function ResumesCreateRoute() {
         )}
 
         <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-4">
-          <Link className="btn-secondary no-underline" to="/resumes">
+          <Link
+            className={cx(buttonStyles({ variant: 'secondary' }), 'no-underline')}
+            to="/resumes"
+          >
             Cancelar
           </Link>
-          <button className="btn-primary" disabled={isSubmitting} type="submit">
+          <button
+            className={buttonStyles({ variant: 'primary' })}
+            disabled={isSubmitting}
+            type="submit"
+          >
             {isSubmitting ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />

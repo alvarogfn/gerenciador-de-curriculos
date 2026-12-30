@@ -1,3 +1,7 @@
+import { badgeStyles } from '@/components/ui/badge/styles';
+import { buttonStyles } from '@/components/ui/button/styles';
+import { cardStyles } from '@/components/ui/card/styles';
+import { cx } from 'cva';
 import {
   Briefcase,
   FileBarChart2,
@@ -166,7 +170,7 @@ function MatchesContent() {
 
           {(selectedResumeId || selectedJobId) && (
             <button
-              className="btn-secondary text-xs py-1 px-2.5"
+              className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1 px-2.5')}
               onClick={() => {
                 setSelectedResumeId(null);
                 setSelectedJobId(null);
@@ -179,7 +183,7 @@ function MatchesContent() {
 
           {missingPairsCount > 0 && (
             <button
-              className="btn-primary text-xs py-1.5 px-3"
+              className={cx(buttonStyles({ variant: 'primary' }), 'text-xs py-1.5 px-3')}
               disabled={isEvaluatingAll}
               onClick={handleEvaluateMissing}
               type="button"
@@ -207,16 +211,22 @@ function MatchesContent() {
       )}
 
       {resumes.length === 0 || jobs.length === 0 ? (
-        <div className="card-surface p-8 text-center space-y-3">
+        <div className={cx(cardStyles(), 'p-8 text-center space-y-3')}>
           <Network className="mx-auto h-8 w-8 text-slate-400" />
           <p className="text-sm font-medium text-slate-800">
             Adicione ao menos um currículo e uma vaga para gerar o grafo.
           </p>
           <div className="flex justify-center gap-2">
-            <Link className="btn-secondary text-xs no-underline" to="/resumes/create">
+            <Link
+              className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs no-underline')}
+              to="/resumes/create"
+            >
               Novo Currículo
             </Link>
-            <Link className="btn-primary text-xs no-underline" to="/jobs/create">
+            <Link
+              className={cx(buttonStyles({ variant: 'primary' }), 'text-xs no-underline')}
+              to="/jobs/create"
+            >
               Nova Vaga
             </Link>
           </div>
@@ -224,7 +234,7 @@ function MatchesContent() {
       ) : (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           {/* Interactive Bipartite Graph */}
-          <div className="card-surface lg:col-span-8 p-4 overflow-x-auto">
+          <div className={cx(cardStyles(), 'lg:col-span-8 p-4 overflow-x-auto')}>
             <div className="mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-slate-500 px-2">
               <span className="inline-flex items-center gap-1.5">
                 <FileCode2 className="h-3.5 w-3.5 text-teal-700" />
@@ -257,7 +267,7 @@ function MatchesContent() {
           </div>
 
           {/* Detail Inspector Panel */}
-          <div className="card-surface lg:col-span-4 p-4 space-y-4">
+          <div className={cx(cardStyles(), 'lg:col-span-4 p-4 space-y-4')}>
             {!activeMatch || !activeResume || !activeJob ? (
               <div className="flex h-full min-h-56 flex-col items-center justify-center text-center text-xs text-slate-500 space-y-2">
                 <p>Nenhuma conexão avaliada para o filtro atual.</p>
@@ -280,7 +290,7 @@ function MatchesContent() {
                     </div>
                   </div>
                   <span
-                    className={`badge-base border text-sm font-bold px-2.5 py-0.5 ${scoreBadgeClass(
+                    className={`${badgeStyles()} border text-sm font-bold px-2.5 py-0.5 ${scoreBadgeClass(
                       activeMatch.scorePercent,
                     )}`}
                   >
@@ -322,7 +332,10 @@ function MatchesContent() {
                     <div className="flex flex-wrap gap-1">
                       {activeMatch.matchedKeywords.map((kw) => (
                         <span
-                          className="badge-base border border-emerald-200 bg-emerald-50 text-emerald-800"
+                          className={cx(
+                            badgeStyles(),
+                            'border border-emerald-200 bg-emerald-50 text-emerald-800',
+                          )}
                           key={kw}
                         >
                           {kw}
@@ -340,7 +353,10 @@ function MatchesContent() {
                     <div className="flex flex-wrap gap-1">
                       {activeMatch.missingKeywords.map((kw) => (
                         <span
-                          className="badge-base border border-rose-200 bg-rose-50 text-rose-800"
+                          className={cx(
+                            badgeStyles(),
+                            'border border-rose-200 bg-rose-50 text-rose-800',
+                          )}
                           key={kw}
                         >
                           {kw}
@@ -382,7 +398,7 @@ function MatchesContent() {
 
                 <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
                   <button
-                    className="btn-secondary text-xs py-1.5 px-2.5"
+                    className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1.5 px-2.5')}
                     disabled={isRecalculating || activeJobFrozen}
                     onClick={handleRecalculateActive}
                     title={
@@ -401,7 +417,10 @@ function MatchesContent() {
                   </button>
 
                   <Link
-                    className="btn-secondary text-xs py-1.5 px-2.5 no-underline"
+                    className={cx(
+                      buttonStyles({ variant: 'secondary' }),
+                      'text-xs py-1.5 px-2.5 no-underline',
+                    )}
                     to={`/jobs/${activeJob.id}/resume/${activeResume.id}/reviews`}
                   >
                     <FileBarChart2 className="h-3.5 w-3.5" />
@@ -409,7 +428,10 @@ function MatchesContent() {
                   </Link>
 
                   <button
-                    className="btn-primary text-xs py-1.5 px-3 flex-1"
+                    className={cx(
+                      buttonStyles({ variant: 'primary' }),
+                      'text-xs py-1.5 px-3 flex-1',
+                    )}
                     onClick={() =>
                       navigate(`/jobs/${activeJob.id}/tailor?baseResumeId=${activeResume.id}`)
                     }

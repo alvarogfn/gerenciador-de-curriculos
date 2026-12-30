@@ -1,3 +1,7 @@
+import { badgeStyles } from '@/components/ui/badge/styles';
+import { buttonStyles } from '@/components/ui/button/styles';
+import { cardStyles } from '@/components/ui/card/styles';
+import { cx } from 'cva';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -89,7 +93,7 @@ export default function JobResumeReviewDetailRoute() {
       <div className="page-container p-6 space-y-3">
         <p className="text-sm text-slate-700 dark:text-slate-300">Relatório não encontrado.</p>
         <Link
-          className="btn-secondary text-xs no-underline"
+          className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs no-underline')}
           to={jobId && resumeId ? `/jobs/${jobId}/resume/${resumeId}/reviews` : '/jobs'}
         >
           <ArrowLeft className="h-3.5 w-3.5" />
@@ -134,7 +138,7 @@ export default function JobResumeReviewDetailRoute() {
         </div>
 
         <Link
-          className="btn-primary text-xs py-1.5 no-underline"
+          className={cx(buttonStyles({ variant: 'primary' }), 'text-xs py-1.5 no-underline')}
           to={`/jobs/${job.id}/tailor?baseResumeId=${resume.id}`}
         >
           <Wand2 className="h-3.5 w-3.5" />
@@ -143,24 +147,34 @@ export default function JobResumeReviewDetailRoute() {
       </div>
 
       {/* Executive Summary Card */}
-      <section className="card-surface p-5 space-y-4">
+      <section className={cx(cardStyles(), 'p-5 space-y-4')}>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1.5 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
               <span
-                className={`badge-base border text-xl font-bold px-3.5 py-1 ${scoreBadgeClass(
+                className={`${badgeStyles()} border text-xl font-bold px-3.5 py-1 ${scoreBadgeClass(
                   run.scorePercent,
                 )}`}
               >
                 {run.scorePercent}%
               </span>
               {run.usedMasterProfile ? (
-                <span className="badge-base bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800">
+                <span
+                  className={cx(
+                    badgeStyles(),
+                    'bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800',
+                  )}
+                >
                   <ShieldCheck className="h-3.5 w-3.5" />
                   Validado com Currículo Mestre
                 </span>
               ) : (
-                <span className="badge-base bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
+                <span
+                  className={cx(
+                    badgeStyles(),
+                    'bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+                  )}
+                >
                   Sem Currículo Mestre vinculado
                 </span>
               )}
@@ -195,7 +209,7 @@ export default function JobResumeReviewDetailRoute() {
 
       {/* Keywords Comparison */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <section className="card-surface p-4 space-y-2.5">
+        <section className={cx(cardStyles(), 'p-4 space-y-2.5')}>
           <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
             <CheckCircle2 className="h-4 w-4" />
             Palavras-chave presentes ({run.matchedKeywords.length})
@@ -206,7 +220,10 @@ export default function JobResumeReviewDetailRoute() {
             <div className="flex flex-wrap gap-1.5">
               {run.matchedKeywords.map((kw) => (
                 <span
-                  className="badge-base border border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                  className={cx(
+                    badgeStyles(),
+                    'border border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300',
+                  )}
                   key={kw}
                 >
                   {kw}
@@ -216,7 +233,7 @@ export default function JobResumeReviewDetailRoute() {
           )}
         </section>
 
-        <section className="card-surface p-4 space-y-2.5">
+        <section className={cx(cardStyles(), 'p-4 space-y-2.5')}>
           <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-rose-700 dark:text-rose-400">
             <XCircle className="h-4 w-4" />
             Palavras-chave ausentes ({run.missingKeywords.length})
@@ -227,7 +244,10 @@ export default function JobResumeReviewDetailRoute() {
             <div className="flex flex-wrap gap-1.5">
               {run.missingKeywords.map((kw) => (
                 <span
-                  className="badge-base border border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300"
+                  className={cx(
+                    badgeStyles(),
+                    'border border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300',
+                  )}
                   key={kw}
                 >
                   {kw}
@@ -247,7 +267,7 @@ export default function JobResumeReviewDetailRoute() {
             O que está bom ({run.strengths.length})
           </h2>
           {run.strengths.length === 0 ? (
-            <div className="card-surface p-4 text-xs text-slate-500 dark:text-slate-400">
+            <div className={cx(cardStyles(), 'p-4 text-xs text-slate-500 dark:text-slate-400')}>
               Esta avaliação não listou pontos fortes separados. Execute uma nova avaliação para
               obter a análise detalhada.
             </div>
@@ -255,14 +275,19 @@ export default function JobResumeReviewDetailRoute() {
             <div className="space-y-2.5">
               {run.strengths.map((st) => (
                 <div
-                  className="card-surface p-4 space-y-1.5 border-l-4 border-l-emerald-500"
+                  className={cx(cardStyles(), 'p-4 space-y-1.5 border-l-4 border-l-emerald-500')}
                   key={st.id}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                       {st.title}
                     </h3>
-                    <span className="badge-base bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800">
+                    <span
+                      className={cx(
+                        badgeStyles(),
+                        'bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800',
+                      )}
+                    >
                       {CATEGORY_LABELS[st.category] ?? st.category}
                     </span>
                   </div>
@@ -280,7 +305,7 @@ export default function JobResumeReviewDetailRoute() {
             O que precisa melhorar ({run.suggestions.length})
           </h2>
           {run.suggestions.length === 0 ? (
-            <div className="card-surface p-4 text-xs text-slate-500 dark:text-slate-400">
+            <div className={cx(cardStyles(), 'p-4 text-xs text-slate-500 dark:text-slate-400')}>
               Nenhuma melhoria pendente foi apontada nesta avaliação.
             </div>
           ) : (
@@ -289,7 +314,7 @@ export default function JobResumeReviewDetailRoute() {
                 const sev = SEVERITY_META[s.severity];
                 return (
                   <div
-                    className="card-surface p-4 space-y-2 border-l-4 border-l-amber-500"
+                    className={cx(cardStyles(), 'p-4 space-y-2 border-l-4 border-l-amber-500')}
                     key={s.id}
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
@@ -297,8 +322,15 @@ export default function JobResumeReviewDetailRoute() {
                         {s.title}
                       </h3>
                       <div className="flex items-center gap-1.5">
-                        <span className={`badge-base border ${sev.className}`}>{sev.label}</span>
-                        <span className="badge-base bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
+                        <span className={`${badgeStyles()} border ${sev.className}`}>
+                          {sev.label}
+                        </span>
+                        <span
+                          className={cx(
+                            badgeStyles(),
+                            'bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+                          )}
+                        >
                           {CATEGORY_LABELS[s.category] ?? s.category}
                         </span>
                       </div>
@@ -311,7 +343,10 @@ export default function JobResumeReviewDetailRoute() {
                         {s.suggestedPrompt}
                       </p>
                       <button
-                        className="btn-ghost text-[11px] py-1 px-2 shrink-0"
+                        className={cx(
+                          buttonStyles({ variant: 'ghost' }),
+                          'text-[11px] py-1 px-2 shrink-0',
+                        )}
                         onClick={() => handleCopyPrompt(s.id, s.suggestedPrompt)}
                         title="Copiar instrução para o editor"
                         type="button"

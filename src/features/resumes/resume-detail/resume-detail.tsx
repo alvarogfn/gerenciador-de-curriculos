@@ -1,3 +1,7 @@
+import { badgeStyles } from '@/components/ui/badge/styles';
+import { buttonStyles } from '@/components/ui/button/styles';
+import { cardStyles } from '@/components/ui/card/styles';
+import { cx } from 'cva';
 import {
   ArrowLeft,
   Camera,
@@ -183,10 +187,13 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
   if (!resume) {
     return (
       <div className="mx-auto max-w-2xl p-6">
-        <div className="card-surface p-6 text-center space-y-3">
+        <div className={cx(cardStyles(), 'p-6 text-center space-y-3')}>
           <h1 className="text-base font-semibold text-slate-900">Currículo não encontrado</h1>
           <p className="text-sm text-slate-600">O currículo solicitado não foi encontrado.</p>
-          <Link className="btn-primary inline-flex no-underline" to="/resumes">
+          <Link
+            className={cx(buttonStyles({ variant: 'primary' }), 'inline-flex no-underline')}
+            to="/resumes"
+          >
             Voltar para Currículos
           </Link>
         </div>
@@ -198,7 +205,7 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
     <div className="flex h-full flex-col overflow-hidden bg-white">
       {resume.isDraftOnly && (
         <div className="flex items-center gap-2 border-b border-amber-200 bg-amber-50 px-3 py-1.5">
-          <span className="badge-base bg-white text-amber-800 border border-amber-200">
+          <span className={cx(badgeStyles(), 'bg-white text-amber-800 border border-amber-200')}>
             Convertendo esboço ({resume.sourceFormat.toUpperCase()})
           </span>
         </div>
@@ -212,7 +219,7 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
               {new Date(comparingSnapshot.createdAt).toLocaleString('pt-BR')})
             </span>
             <button
-              className="btn-ghost text-[11px] py-0.5 px-2 shrink-0"
+              className={cx(buttonStyles({ variant: 'ghost' }), 'text-[11px] py-0.5 px-2 shrink-0')}
               onClick={() => setComparingSnapshot(null)}
               type="button"
             >
@@ -274,7 +281,7 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
             value={aiPrompt}
           />
           <button
-            className="btn-primary text-xs py-1.5 px-3"
+            className={cx(buttonStyles({ variant: 'primary' }), 'text-xs py-1.5 px-3')}
             disabled={isAiRunning || !aiPrompt.trim()}
             type="submit"
           >
@@ -299,7 +306,7 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
             PDF Original enviado
           </span>
           <button
-            className="btn-secondary text-xs py-1 px-2.5"
+            className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1 px-2.5')}
             onClick={() => setShowOriginalPdf(false)}
             type="button"
           >
@@ -348,7 +355,7 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
           <Link
             aria-label="Voltar para currículos"
-            className="btn-ghost p-1.5 shrink-0"
+            className={cx(buttonStyles({ variant: 'ghost' }), 'p-1.5 shrink-0')}
             to="/resumes"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -397,7 +404,7 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
           </div>
 
           <button
-            className="btn-secondary text-xs py-1 px-2.5"
+            className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1 px-2.5')}
             onClick={() => void handleQuickSnapshot()}
             title="Salvar snapshot da versão atual"
             type="button"
@@ -407,7 +414,7 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
           </button>
 
           <button
-            className={`btn-secondary text-xs py-1 px-2.5 ${
+            className={`${buttonStyles({ variant: 'secondary' })} text-xs py-1 px-2.5 ${
               historyOpen
                 ? 'border-teal-500 bg-teal-50 text-teal-900 dark:bg-teal-950/60 dark:text-teal-200'
                 : ''
@@ -420,14 +427,21 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
           </button>
 
           <Link
-            className="btn-secondary text-xs py-1 px-2.5 no-underline"
+            className={cx(
+              buttonStyles({ variant: 'secondary' }),
+              'text-xs py-1 px-2.5 no-underline',
+            )}
             to="/resumes/create?mode=draft"
           >
             <Sparkles className="h-3.5 w-3.5 text-teal-700" />
             Clonar Esboço
           </Link>
 
-          <button className="btn-primary text-xs py-1 px-2.5" onClick={handleSave} type="button">
+          <button
+            className={cx(buttonStyles({ variant: 'primary' }), 'text-xs py-1 px-2.5')}
+            onClick={handleSave}
+            type="button"
+          >
             <Save className="h-3.5 w-3.5" />
             {savedFeedback ? 'Salvo!' : 'Salvar'}
           </button>

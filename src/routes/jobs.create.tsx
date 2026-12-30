@@ -1,3 +1,6 @@
+import { buttonStyles } from '@/components/ui/button/styles';
+import { cardStyles } from '@/components/ui/card/styles';
+import { cx } from 'cva';
 import { ArrowLeft, Briefcase, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -44,7 +47,11 @@ export default function JobsCreateRoute() {
   return (
     <div className="mx-auto max-w-3xl p-4 sm:p-6 space-y-5">
       <div className="flex items-center gap-3">
-        <Link aria-label="Voltar para vagas" className="btn-ghost p-1.5" to="/jobs">
+        <Link
+          aria-label="Voltar para vagas"
+          className={cx(buttonStyles({ variant: 'ghost' }), 'p-1.5')}
+          to="/jobs"
+        >
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <div>
@@ -55,7 +62,7 @@ export default function JobsCreateRoute() {
         </div>
       </div>
 
-      <form className="card-surface p-5 space-y-4" onSubmit={handleSubmit}>
+      <form className={cx(cardStyles(), 'p-5 space-y-4')} onSubmit={handleSubmit}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1" htmlFor="job-title">
@@ -166,10 +173,14 @@ export default function JobsCreateRoute() {
         </div>
 
         <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-4">
-          <Link className="btn-secondary no-underline" to="/jobs">
+          <Link className={cx(buttonStyles({ variant: 'secondary' }), 'no-underline')} to="/jobs">
             Cancelar
           </Link>
-          <button className="btn-primary" disabled={isSubmitting} type="submit">
+          <button
+            className={buttonStyles({ variant: 'primary' })}
+            disabled={isSubmitting}
+            type="submit"
+          >
             {isSubmitting ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (

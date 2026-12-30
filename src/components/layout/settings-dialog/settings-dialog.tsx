@@ -1,3 +1,4 @@
+import { buttonStyles } from '@/components/ui/button/styles';
 import { CheckCircle2, KeyRound, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { ModalRouteDialog } from '@/components/ui/modal-route-dialog/modal-route-dialog';
@@ -125,7 +126,12 @@ export function SettingsDialog({ onClose, open }: SettingsDialogProps) {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
-          <button className="btn-secondary" disabled={testing} onClick={handleTest} type="button">
+          <button
+            className={buttonStyles({ variant: 'secondary' })}
+            disabled={testing}
+            onClick={handleTest}
+            type="button"
+          >
             {testing ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             Testar Conexão
           </button>

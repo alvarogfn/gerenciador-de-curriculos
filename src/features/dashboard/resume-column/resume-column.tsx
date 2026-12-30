@@ -1,3 +1,7 @@
+import { badgeStyles } from '@/components/ui/badge/styles';
+import { buttonStyles } from '@/components/ui/button/styles';
+import { cardStyles } from '@/components/ui/card/styles';
+import { cx } from 'cva';
 import { FileCode2, FileText, Plus, Search, Sparkles, Trash2, UploadCloud } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -99,7 +103,10 @@ export function ResumeColumn({
       <div
         className={
           isPage
-            ? 'card-surface w-full md:w-fit md:min-w-[400px] md:max-w-[540px] p-3.5 space-y-2.5 shrink-0'
+            ? cx(
+                cardStyles(),
+                'w-full md:w-fit md:min-w-[400px] md:max-w-[540px] p-3.5 space-y-2.5 shrink-0',
+              )
             : 'border-b border-slate-200 bg-white px-4 py-3 space-y-2.5'
         }
       >
@@ -107,7 +114,7 @@ export function ResumeColumn({
           <div>
             <h2 className="text-sm font-semibold text-slate-900">
               Currículos
-              <span className="ml-2 badge-base bg-slate-100 text-slate-700">
+              <span className={cx(badgeStyles(), 'ml-2 bg-slate-100 text-slate-700')}>
                 {resumes.filter((r) => !deletedIds.has(r.id)).length}
               </span>
             </h2>
@@ -120,7 +127,7 @@ export function ResumeColumn({
 
           <div className="flex items-center gap-1.5">
             <button
-              className="btn-secondary text-xs py-1 px-2.5"
+              className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1 px-2.5')}
               onClick={() => navigate('/resumes/create?mode=draft')}
               type="button"
             >
@@ -128,7 +135,7 @@ export function ResumeColumn({
               Montar de Esboço
             </button>
             <button
-              className="btn-primary text-xs py-1 px-2.5"
+              className={cx(buttonStyles({ variant: 'primary' }), 'text-xs py-1 px-2.5')}
               onClick={() => navigate('/resumes/create')}
               type="button"
             >
@@ -207,7 +214,7 @@ export function ResumeColumn({
         }
       >
         {filtered.length === 0 ? (
-          <div className="card-surface p-6 text-center text-sm text-slate-500">
+          <div className={cx(cardStyles(), 'p-6 text-center text-sm text-slate-500')}>
             Nenhum currículo ainda. Envie arquivos acima ou clique em <strong>Novo</strong> para
             começar.
           </div>
@@ -216,7 +223,10 @@ export function ResumeColumn({
             const match = matchByResumeId.get(resume.id);
             return (
               <article
-                className="card-surface group p-3.5 transition-all hover:border-teal-400 hover:shadow-sm"
+                className={cx(
+                  cardStyles(),
+                  'group p-3.5 transition-all hover:border-teal-400 hover:shadow-sm',
+                )}
                 key={resume.id}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -249,7 +259,7 @@ export function ResumeColumn({
                   <div className="flex shrink-0 items-center gap-1.5">
                     {match && (
                       <span
-                        className={`badge-base font-semibold ${getScoreBadgeClass(match.scorePercent)}`}
+                        className={`${badgeStyles()} font-semibold ${getScoreBadgeClass(match.scorePercent)}`}
                         title={`Aderência calculada para ${focusedJob?.title}`}
                       >
                         {match.scorePercent}% match
@@ -257,7 +267,10 @@ export function ResumeColumn({
                     )}
                     <button
                       aria-label={`Excluir ${resume.title}`}
-                      className="btn-ghost p-1 opacity-60 hover:opacity-100 hover:text-rose-700"
+                      className={cx(
+                        buttonStyles({ variant: 'ghost' }),
+                        'p-1 opacity-60 hover:opacity-100 hover:text-rose-700',
+                      )}
                       onClick={(e) => {
                         e.stopPropagation();
                         void handleDeleteResume(resume.id);
@@ -270,17 +283,27 @@ export function ResumeColumn({
                 </div>
 
                 <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                  <span className="badge-base bg-slate-100 text-slate-600 uppercase text-[10px]">
+                  <span
+                    className={cx(
+                      badgeStyles(),
+                      'bg-slate-100 text-slate-600 uppercase text-[10px]',
+                    )}
+                  >
                     {resume.sourceFormat}
                   </span>
                   {resume.isDraftOnly && (
-                    <span className="badge-base bg-amber-50 text-amber-800 border border-amber-200">
+                    <span
+                      className={cx(
+                        badgeStyles(),
+                        'bg-amber-50 text-amber-800 border border-amber-200',
+                      )}
+                    >
                       Esboço
                     </span>
                   )}
                   {!resume.isDraftOnly && (
                     <span
-                      className={`badge-base ${
+                      className={`${badgeStyles()} ${
                         resume.accessibilityIssuesCount > 0
                           ? 'bg-amber-50 text-amber-800 border border-amber-200'
                           : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
@@ -292,7 +315,12 @@ export function ResumeColumn({
                     </span>
                   )}
                   {resume.targetJobId && (
-                    <span className="badge-base bg-indigo-50 text-indigo-800 border border-indigo-200">
+                    <span
+                      className={cx(
+                        badgeStyles(),
+                        'bg-indigo-50 text-indigo-800 border border-indigo-200',
+                      )}
+                    >
                       Sob medida
                     </span>
                   )}

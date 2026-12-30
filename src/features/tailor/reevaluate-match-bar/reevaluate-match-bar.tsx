@@ -1,3 +1,6 @@
+import { badgeStyles } from '@/components/ui/badge/styles';
+import { buttonStyles } from '@/components/ui/button/styles';
+import { cx } from 'cva';
 import { ArrowDownRight, ArrowUpRight, Loader2, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { evaluateResumeJobMatch } from '@/services/opencode/classifier';
@@ -56,7 +59,7 @@ export function ReevaluateMatchBar({
           <span className="text-xs text-slate-600 font-medium">Aderência atual:</span>
           {currentMatch ? (
             <span
-              className={`badge-base font-bold text-xs px-2.5 py-0.5 ${
+              className={`${badgeStyles()} font-bold text-xs px-2.5 py-0.5 ${
                 currentMatch.scorePercent >= 80
                   ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                   : currentMatch.scorePercent >= 60
@@ -68,7 +71,7 @@ export function ReevaluateMatchBar({
               {currentMatch.scorePercent}%
             </span>
           ) : (
-            <span className="badge-base bg-slate-100 text-slate-600">—</span>
+            <span className={cx(badgeStyles(), 'bg-slate-100 text-slate-600')}>—</span>
           )}
 
           {delta !== null && delta !== 0 && (
@@ -89,7 +92,7 @@ export function ReevaluateMatchBar({
         </div>
 
         <button
-          className="btn-secondary text-xs py-1 px-2.5"
+          className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1 px-2.5')}
           disabled={loading}
           onClick={handleReevaluate}
           type="button"

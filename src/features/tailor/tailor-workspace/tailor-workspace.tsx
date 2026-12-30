@@ -1,3 +1,7 @@
+import { badgeStyles } from '@/components/ui/badge/styles';
+import { buttonStyles } from '@/components/ui/button/styles';
+import { cardStyles } from '@/components/ui/card/styles';
+import { cx } from 'cva';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -166,12 +170,12 @@ export function TailorWorkspacePage() {
   if (!job) {
     return (
       <div className="flex h-screen items-center justify-center bg-surface-page p-6">
-        <div className="card-surface max-w-md p-6 text-center space-y-3">
+        <div className={cx(cardStyles(), 'max-w-md p-6 text-center space-y-3')}>
           <h1 className="text-base font-semibold text-slate-900">Vaga não encontrada</h1>
           <p className="text-xs text-slate-600">
             Volte ao painel principal e selecione uma vaga cadastrada para abrir o Estúdio.
           </p>
-          <Link className="btn-primary inline-flex" to="/">
+          <Link className={cx(buttonStyles({ variant: 'primary' }), 'inline-flex')} to="/">
             Voltar ao Dashboard
           </Link>
         </div>
@@ -184,7 +188,11 @@ export function TailorWorkspacePage() {
       {/* Studio Top Bar */}
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-2.5">
         <div className="flex min-w-0 items-center gap-3">
-          <Link aria-label="Voltar ao dashboard" className="btn-ghost p-1.5" to="/">
+          <Link
+            aria-label="Voltar ao dashboard"
+            className={cx(buttonStyles({ variant: 'ghost' }), 'p-1.5')}
+            to="/"
+          >
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div className="min-w-0">
@@ -201,7 +209,7 @@ export function TailorWorkspacePage() {
         <div className="flex items-center gap-2">
           {a11yErrors.length > 0 && (
             <span
-              className="badge-base bg-amber-50 text-amber-800 border border-amber-200"
+              className={cx(badgeStyles(), 'bg-amber-50 text-amber-800 border border-amber-200')}
               title="Corrija antes de exportar para conformidade PDF/UA-1 estrita"
             >
               <AlertTriangle className="h-3.5 w-3.5" />
@@ -210,7 +218,7 @@ export function TailorWorkspacePage() {
           )}
 
           <button
-            className="btn-secondary text-xs py-1.5 px-2.5"
+            className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1.5 px-2.5')}
             disabled={!baseResume?.id}
             onClick={() => void handleQuickSnapshot()}
             title="Salvar snapshot da versão atual"
@@ -221,7 +229,7 @@ export function TailorWorkspacePage() {
           </button>
 
           <button
-            className={`btn-secondary text-xs py-1.5 px-2.5 ${
+            className={`${buttonStyles({ variant: 'secondary' })} text-xs py-1.5 px-2.5 ${
               historyOpen
                 ? 'border-teal-500 bg-teal-50 text-teal-900 dark:bg-teal-950/60 dark:text-teal-200'
                 : ''
@@ -235,7 +243,7 @@ export function TailorWorkspacePage() {
           </button>
 
           <button
-            className="btn-primary text-xs py-1.5 px-3.5"
+            className={cx(buttonStyles({ variant: 'primary' }), 'text-xs py-1.5 px-3.5')}
             disabled={isSaving}
             onClick={handleCompileAndSave}
             type="button"
@@ -309,7 +317,10 @@ export function TailorWorkspacePage() {
                       <div className="flex flex-wrap gap-1">
                         {liveMatch.matchedKeywords.map((kw) => (
                           <span
-                            className="badge-base bg-emerald-50 text-emerald-800 border border-emerald-200"
+                            className={cx(
+                              badgeStyles(),
+                              'bg-emerald-50 text-emerald-800 border border-emerald-200',
+                            )}
                             key={kw}
                           >
                             {kw}
@@ -327,7 +338,10 @@ export function TailorWorkspacePage() {
                       <div className="flex flex-wrap gap-1">
                         {liveMatch.missingKeywords.map((kw) => (
                           <button
-                            className="badge-base cursor-pointer bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100"
+                            className={cx(
+                              badgeStyles(),
+                              'cursor-pointer bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100',
+                            )}
                             key={kw}
                             onClick={() =>
                               setPrompt(
@@ -384,7 +398,10 @@ export function TailorWorkspacePage() {
                       Comparando atual ↔ <strong>"{comparingSnapshot.label}"</strong>
                     </span>
                     <button
-                      className="btn-ghost text-[11px] py-0.5 px-2 shrink-0"
+                      className={cx(
+                        buttonStyles({ variant: 'ghost' }),
+                        'text-[11px] py-0.5 px-2 shrink-0',
+                      )}
                       onClick={() => setComparingSnapshot(null)}
                       type="button"
                     >

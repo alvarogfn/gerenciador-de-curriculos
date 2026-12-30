@@ -1,3 +1,7 @@
+import { badgeStyles } from '@/components/ui/badge/styles';
+import { buttonStyles } from '@/components/ui/button/styles';
+import { cardStyles } from '@/components/ui/card/styles';
+import { cx } from 'cva';
 import {
   ArrowLeft,
   ArrowRight,
@@ -67,7 +71,10 @@ export default function JobResumeReviewsRoute() {
         <p className="text-sm text-slate-700 dark:text-slate-300">
           Vaga ou currículo não encontrado.
         </p>
-        <Link className="btn-secondary text-xs no-underline" to="/jobs">
+        <Link
+          className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs no-underline')}
+          to="/jobs"
+        >
           <ArrowLeft className="h-3.5 w-3.5" />
           Voltar para Vagas
         </Link>
@@ -110,7 +117,7 @@ export default function JobResumeReviewsRoute() {
         </div>
 
         <button
-          className="btn-primary text-xs py-1.5"
+          className={cx(buttonStyles({ variant: 'primary' }), 'text-xs py-1.5')}
           disabled={running}
           onClick={handleRunNewReview}
           type="button"
@@ -136,7 +143,7 @@ export default function JobResumeReviewsRoute() {
       )}
 
       {runs.length === 0 ? (
-        <div className="card-surface p-8 text-center space-y-3">
+        <div className={cx(cardStyles(), 'p-8 text-center space-y-3')}>
           <FileBarChart2 className="mx-auto h-8 w-8 text-slate-400" />
           <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
             Nenhuma avaliação registrada ainda para este par.
@@ -154,7 +161,10 @@ export default function JobResumeReviewsRoute() {
 
             return (
               <Link
-                className="card-surface block p-4 transition-colors hover:border-teal-300 dark:hover:border-teal-700 no-underline text-inherit"
+                className={cx(
+                  cardStyles(),
+                  'block p-4 transition-colors hover:border-teal-300 dark:hover:border-teal-700 no-underline text-inherit',
+                )}
                 key={run.id}
                 to={`/jobs/${job.id}/resume/${resume.id}/reviews/${run.id}`}
               >
@@ -162,7 +172,7 @@ export default function JobResumeReviewsRoute() {
                   <div className="space-y-1.5 min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
-                        className={`badge-base border text-sm font-bold px-2.5 py-0.5 ${scoreBadgeClass(
+                        className={`${badgeStyles()} border text-sm font-bold px-2.5 py-0.5 ${scoreBadgeClass(
                           run.scorePercent,
                         )}`}
                       >
@@ -171,7 +181,7 @@ export default function JobResumeReviewsRoute() {
 
                       {delta !== null && delta !== 0 && (
                         <span
-                          className={`badge-base border text-[11px] font-semibold ${
+                          className={`${badgeStyles()} border text-[11px] font-semibold ${
                             delta > 0
                               ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                               : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
@@ -187,13 +197,23 @@ export default function JobResumeReviewsRoute() {
                       )}
 
                       {idx === 0 && (
-                        <span className="badge-base bg-teal-50 text-teal-800 border border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800">
+                        <span
+                          className={cx(
+                            badgeStyles(),
+                            'bg-teal-50 text-teal-800 border border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800',
+                          )}
+                        >
                           Mais recente
                         </span>
                       )}
 
                       {run.usedMasterProfile && (
-                        <span className="badge-base bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800">
+                        <span
+                          className={cx(
+                            badgeStyles(),
+                            'bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800',
+                          )}
+                        >
                           <ShieldCheck className="h-3 w-3" />
                           Currículo Mestre
                         </span>

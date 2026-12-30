@@ -1,3 +1,5 @@
+import { buttonStyles } from '@/components/ui/button/styles';
+import { cx } from 'cva';
 import { Loader2, Send } from 'lucide-react';
 
 export interface TailorPromptBarProps {
@@ -48,7 +50,7 @@ export function TailorPromptBar({
           value={prompt}
         />
         <button
-          className="btn-primary text-xs py-2 px-3 shrink-0"
+          className={cx(buttonStyles({ variant: 'primary' }), 'text-xs py-2 px-3 shrink-0')}
           disabled={isLoading || !prompt.trim()}
           type="submit"
         >

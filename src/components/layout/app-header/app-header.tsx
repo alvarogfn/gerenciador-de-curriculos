@@ -1,3 +1,6 @@
+import { badgeStyles } from '@/components/ui/badge/styles';
+import { buttonStyles } from '@/components/ui/button/styles';
+import { cx } from 'cva';
 import {
   Briefcase,
   Download,
@@ -138,7 +141,7 @@ export function AppHeader() {
           <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2">
             {folderStatus.supported ? (
               <button
-                className={`btn-secondary text-xs py-1.5 ${
+                className={`${buttonStyles({ variant: 'secondary' })} text-xs py-1.5 ${
                   folderStatus.permission === 'granted'
                     ? 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100'
                     : folderStatus.permission === 'prompt'
@@ -168,7 +171,7 @@ export function AppHeader() {
               </button>
             ) : (
               <span
-                className="badge-base bg-slate-100 text-slate-600 border border-slate-200"
+                className={cx(badgeStyles(), 'bg-slate-100 text-slate-600 border border-slate-200')}
                 title={t('header.downloadModeTitle')}
               >
                 {t('header.downloadMode')}
@@ -176,7 +179,7 @@ export function AppHeader() {
             )}
 
             <button
-              className="btn-ghost text-xs py-1.5"
+              className={cx(buttonStyles({ variant: 'ghost' }), 'text-xs py-1.5')}
               onClick={handleExportBackup}
               title={t('header.backupTitle')}
               type="button"
@@ -186,7 +189,7 @@ export function AppHeader() {
             </button>
 
             <button
-              className="btn-ghost text-xs py-1.5"
+              className={cx(buttonStyles({ variant: 'ghost' }), 'text-xs py-1.5')}
               onClick={() => importRef.current?.click()}
               title={t('header.restoreTitle')}
               type="button"
@@ -203,7 +206,7 @@ export function AppHeader() {
             />
 
             <button
-              className={`btn-secondary text-xs py-1.5 ${
+              className={`${buttonStyles({ variant: 'secondary' })} text-xs py-1.5 ${
                 apiKey ? 'border-teal-300 bg-teal-50/60 text-teal-900' : ''
               }`}
               onClick={() => setSettingsOpen(true)}
@@ -214,7 +217,12 @@ export function AppHeader() {
             </button>
 
             {backupMsg && (
-              <span className="badge-base bg-emerald-50 text-emerald-800 border border-emerald-200">
+              <span
+                className={cx(
+                  badgeStyles(),
+                  'bg-emerald-50 text-emerald-800 border border-emerald-200',
+                )}
+              >
                 {backupMsg}
               </span>
             )}

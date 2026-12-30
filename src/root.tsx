@@ -1,3 +1,6 @@
+import { buttonStyles } from '@/components/ui/button/styles';
+import { cardStyles } from '@/components/ui/card/styles';
+import { cx } from 'cva';
 import 'virtual:uno.css';
 import './styles/main.css';
 import { useEffect, type ReactNode } from 'react';
@@ -86,10 +89,10 @@ export function ErrorBoundary({ error }: { readonly error: unknown }): ReactNode
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-surface-page dark:bg-surface-page-dark p-6">
-      <div className="card-surface max-w-md p-6 text-center space-y-2">
+      <div className={cx(cardStyles(), 'max-w-md p-6 text-center space-y-2')}>
         <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{title}</h1>
         <p className="text-sm text-slate-600 dark:text-slate-300">{details}</p>
-        <a className="btn-primary inline-flex mt-2" href="/">
+        <a className={cx(buttonStyles({ variant: 'primary' }), 'inline-flex mt-2')} href="/">
           {t('actions.backHome')}
         </a>
       </div>

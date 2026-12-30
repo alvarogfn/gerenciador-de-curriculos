@@ -1,3 +1,6 @@
+import { buttonStyles } from '@/components/ui/button/styles';
+import { cardStyles } from '@/components/ui/card/styles';
+import { cx } from 'cva';
 import { ExternalLink, Globe, Loader2, Search } from 'lucide-react';
 import { useState } from 'react';
 import { checkWebSearchProvider, researchJobPosting } from '@/services/opencode/job-research';
@@ -50,7 +53,7 @@ export function JobResearchPanel({ job, report }: JobResearchPanelProps) {
         </div>
 
         <button
-          className="btn-secondary text-xs py-1 px-2.5"
+          className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1 px-2.5')}
           disabled={loading}
           onClick={handleResearch}
           type="button"
@@ -82,14 +85,14 @@ export function JobResearchPanel({ job, report }: JobResearchPanelProps) {
       )}
 
       {!report ? (
-        <div className="card-surface p-5 text-center text-xs text-slate-500">
+        <div className={cx(cardStyles(), 'p-5 text-center text-xs text-slate-500')}>
           <Globe className="mx-auto mb-2 h-6 w-6 text-slate-400" />
           Clique em <strong>Pesquisar Vaga</strong> para reunir sinais do Glassdoor, LinkedIn e
           dicas de entrevista com links das fontes.
         </div>
       ) : (
         <div className="space-y-3">
-          <div className="card-surface p-3.5 space-y-1">
+          <div className={cx(cardStyles(), 'p-3.5 space-y-1')}>
             <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
               Resumo da Empresa
             </h3>
@@ -97,7 +100,7 @@ export function JobResearchPanel({ job, report }: JobResearchPanelProps) {
           </div>
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <div className="card-surface p-3.5 space-y-2">
+            <div className={cx(cardStyles(), 'p-3.5 space-y-2')}>
               <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                 Glassdoor
               </h3>
@@ -129,7 +132,7 @@ export function JobResearchPanel({ job, report }: JobResearchPanelProps) {
               )}
             </div>
 
-            <div className="card-surface p-3.5 space-y-2">
+            <div className={cx(cardStyles(), 'p-3.5 space-y-2')}>
               <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                 LinkedIn
               </h3>
@@ -149,7 +152,7 @@ export function JobResearchPanel({ job, report }: JobResearchPanelProps) {
             </div>
           </div>
 
-          <div className="card-surface p-3.5 space-y-2">
+          <div className={cx(cardStyles(), 'p-3.5 space-y-2')}>
             <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
               Preparação para Entrevista
             </h3>
@@ -176,7 +179,7 @@ export function JobResearchPanel({ job, report }: JobResearchPanelProps) {
           </div>
 
           {report.sources.length > 0 && (
-            <div className="card-surface p-3.5 space-y-1.5">
+            <div className={cx(cardStyles(), 'p-3.5 space-y-1.5')}>
               <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                 Fontes Consultadas ({report.sources.length})
               </h3>
