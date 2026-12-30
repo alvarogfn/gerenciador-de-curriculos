@@ -12,12 +12,14 @@ import {
  * Persistent background download banner for WebGPU models.
  * Must only render client-side (inside ClientOnly).
  */
+function isBusy(status: string): boolean {
+  return status === 'downloading' || status === 'initializing';
+}
+
 export function DownloadProgressBanner() {
   const { t } = useTranslation('settings');
   const llm = useLocalModelDownload('llm');
   const classifier = useLocalModelDownload('classifier');
-
-  const isBusy = (status: string) => status === 'downloading' || status === 'initializing';
 
   const active = isBusy(llm.status)
     ? { cancel: llm.cancel, progress: llm.progressPercent, state: llm.state, status: llm.status }
