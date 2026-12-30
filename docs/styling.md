@@ -1,38 +1,53 @@
-# Estilização (UnoCSS `presetWind4` + Dark Mode)
+# Estilização, Variantes e Ícones
 
-## Motor e modo escuro
+## UnoCSS (`presetWind4`) e modo escuro
 
-- O projeto usa **UnoCSS com `presetWind4`** e modo escuro via
-  **`dark: 'class'`** controlado por `src/components/layout/ThemeToggle.tsx`
-  (ao lado de `LanguageSwitcher.tsx`).
-- Toda superfície, texto, borda e estado interativo deve suportar tema claro e
-  escuro de forma consistente (tokens semânticos / CSS variables ou pares
-  explícitos com `dark:`). Nunca assumir fundo branco ou texto preto fixo.
+- Configurado em `uno.config.ts` com `presetWind4({ dark: 'class', preflights: { reset: true } })`.
+- Tokens semânticos de superfície definidos no tema (`surface-page`, `surface-preview` e variantes `dark`).
+- Utilitários compartilhados de baixo nível (ex.: `ui-focus`) ficam em `shortcuts`.
+- Prefira `rem` e tokens semânticos em `kebab-case`. Nunca monte nomes de classes dinamicamente.
+- Toda superfície, texto e borda deve suportar modo claro e escuro coerentemente.
 
-## Unidades e tokens
+## Variantes visuais com `cva` e `cx` (`cva@1.0.0-beta.12`)
 
-- **Unidade padrão:** `rem` e a escala do tema. Evite `px` diretos e valores
-  arbitrários em colchetes (`bg-[#...]`, `text-[13px]`, `p-[18px]`).
-- **Convenção de tokens customizados:** sempre em **kebab-case**
-  (`surface-container`, `on-surface`, `primary-hover`), com `DEFAULT` reservado
-  ao valor base de um grupo. Componentes consomem papéis semânticos, não
-  namespaces específicos de componente.
-- **Classes estáticas:** nunca monte nomes de classes dinamicamente (ex.:
-  `` `bg-${status}` ``): o scanner estático do UnoCSS exige strings completas no
-  código-fonte.
+Componentes com variantes visuais definem suas classes em um arquivo `styles.ts` colocalizado usando a API de objeto único do **`cva@1.0.0-beta.12`**:
 
-## Hierarquia e variantes (`cva` e `cx`)
+```ts
+import { cva, type VariantProps } from 'cva';
 
-1. **Tokens do tema:** cores semânticas, tipografia, espaçamentos, raios e
-   movimento.
-2. **Primitivos em `src/components/ui/`:** padrões semânticos que concentram
-   HTML, acessibilidade, variantes (`variant`, `size`) e estados (`hover`,
-   `focus`, `active`, `disabled`). Quando usar `cva`, declare `base`,
-   `variants`, `compoundVariants` e `defaultVariants` em `styles.ts` colocalizado
-   e use `cx` para compor classes auxiliares.
-3. **Utilitários inline:** restritos a layout e posicionamento pontual no pai
-   (`w-full`, `flex-1`, `mt-4`). Nunca repasse classes de cor/borda via
-   `className` para sobrescrever a aparência interna de um primitivo.
-4. **Responsividade:** a ordem das classes no atributo não garante precedência;
-   ao mudar uma propriedade por breakpoint, declare o token na variante
-   correspondente (`md:...`).
+export const buttonStyles = cva({
+  base: 'inline-flex items-center justify-center rounded-lg ui-focus',
+  defaultVariants: {
+    size: 'md',
+    variant: 'primary',
+  },
+  variants: {
+    size: {
+      md: 'px-3.5 py-2',
+      sm: 'px-3 py-1.5 text-xs',
+    },
+    variant: {
+      primary: 'bg-teal-700 text-white hover:bg-teal-800',
+      secondary: 'bg-white text-slate-800 border border-slate-300',
+    },
+  },
+});
+
+export type ButtonVariantProps = VariantProps<typeof buttonStyles>;
+```
+
+Para mesclar o `className` externo (restrito a layout/posicionamento pelo pai) fora de variantes, use `cx`:
+
+```tsx
+import { cx } from 'cva';
+import { buttonStyles } from './styles';
+
+<button className={cx(buttonStyles({ size, variant }), className)} />;
+```
+
+Os primitivos base vivem em `src/components/ui/{button,badge,card}/`. Ao concluir a migração dos consumidores legados, shortcuts antigos de UI (`btn-*`, `card-surface`, `badge-base`) devem ser removidos do `uno.config.ts`, mantendo apenas utilitários de baixo nível como `ui-focus`.
+
+## Ícones
+
+- **Preset de ícones:** `@unocss/preset-icons` via `presetIcons({ prefix: 'i-' })` com a coleção **`@iconify-json/material-symbols`** (sempre com classes estáticas completas `i-material-symbols-<nome>`).
+- **Ícones SVG customizados:** `src/icons/<nome>-icon.tsx` (um por arquivo, usando `currentColor`).

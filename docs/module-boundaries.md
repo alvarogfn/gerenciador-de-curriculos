@@ -1,53 +1,36 @@
-# Fronteiras de Módulos e Bibliotecas Internas
+# Fronteiras de Módulo (`libraries/`, `services/`, `features/`)
 
-O repositório separa capacidades técnicas portáveis das regras de negócio e
-fluxos de tela por meio de três camadas principais e um grafo de dependências
-unidirecional (DAG), verificado automaticamente pelo `oxlint`.
+## Grafo de dependências (DAG unidirecional)
 
-## 1. Camadas
+- `src/routes/` → `features/`, `components/`, `services/`, `libraries/`, `i18n/`, `hooks/`, `utils/`
+- `src/features/` → `components/`, `services/`, `libraries/`, `hooks/`, `utils/`
+- `src/services/` → `db/`, `stores/`, `libraries/`, `utils/`
+- `src/libraries/` → **apenas** `utils/` e suas próprias dependências externas (zero acoplamento de domínio e zero imports entre bibliotecas irmãs)
 
-| Camada                    | Papel                                                                                                                  | Pode conhecer domínio?                                                            |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `src/libraries/<lib>/`    | Capacidades técnicas autocontidas e potencialmente portáveis (motores, editores, extratores, visualizações genéricas). | **Não.** Zero imports de `db/`, `stores/`, `services/`, `features/` ou `routes/`. |
-| `src/services/<domínio>/` | Repositórios Dexie, prompts, validações Zod e regras de negócio específicas do produto.                                | Sim.                                                                              |
-| `src/features/<domínio>/` | Fluxos de UI do produto conectando `services/`, `libraries/` e `components/ui/`.                                       | Sim.                                                                              |
+## Bibliotecas internas (`src/libraries/<lib>/`)
 
-## 2. Contrato de toda biblioteca em `src/libraries/<lib>/`
+Importe **somente** via fachada pública (`import { ... } from 'libraries/<lib>'`). Imports profundos (`libraries/<lib>/core/...`) são bloqueados pelo `oxlint`.
 
-1. **Fachada única (`index.ts`):** consumidores externos importam
-   exclusivamente de `'libraries/<lib>'`. Imports profundos
-   (`libraries/<lib>/core/...`, `@/libraries/...`) são bloqueados pelo lint.
-2. **Separação `core/` vs. `react/`:**
-   - `core/`: lógica pura, tipos, parsers, Web Workers e wrappers sem React.
-   - `react/`: adaptadores finos (hooks e componentes) com props explícitas e
-     retorno tipado.
-3. **Encapsulamento de dependências terceiras:** pacotes especializados
-   pertencem exclusivamente à biblioteca dona e não podem ser importados fora
-   dela:
-   - `libraries/typst`: `@myriaddreamin/*`
-   - `libraries/code-editor`: `@codemirror/*`, `codemirror-lang-typst/*`
-   - `libraries/document-extractor`: `pdfjs-dist`, `mammoth`
-   - `libraries/bipartite-graph`: SVG puro sem dependências externas
-4. **Testes colocalizados:** cada biblioteca mantém sua própria spec de
-   contrato (`*.spec.ts(x)`) usando `@/test/tools`.
+Cada biblioteca separa:
 
-## 3. Grafo de dependências (DAG unidirecional)
+- `core/` — lógica pura, workers, parsers e tipos (sem React).
+- `react/` — adaptadores finos (hooks e componentes com dados puros e callbacks).
 
-```text
-routes/   → features/, components/, services/, libraries/, i18n/, hooks/, utils/
-features/ → components/, services/, libraries/, hooks/, utils/
-services/ → db/, stores/, libraries/, utils/
-libraries/ → apenas utils/ e suas próprias dependências externas
-```
+| Biblioteca                     | Responsabilidade                                                                           | Dependências encapsuladas                |
+| ------------------------------ | ------------------------------------------------------------------------------------------ | ---------------------------------------- |
+| `libraries/typst`              | Motor WASM em Web Worker, linter de acessibilidade, `useTypstCompiler`, `TypstPreviewPane` | `@myriaddreamin/*`                       |
+| `libraries/code-editor`        | `CodeEditor` e `InlineDiffEditor`                                                          | `@codemirror/*`, `codemirror-lang-typst` |
+| `libraries/document-extractor` | Extratores `.pdf`/`.docx`/`.md`/`.txt`/`.typ`, escape Typst                                | `pdfjs-dist`, `mammoth`                  |
+| `libraries/bipartite-graph`    | `BipartiteGraph` SVG interativo genérico                                                   | —                                        |
 
-## 4. Bloqueio automático (`oxlint.config.ts`)
+## Centralização de `DOMPurify`
 
-As regras `no-restricted-imports` impedem automaticamente:
+Como tanto `libraries/typst` (SVG) quanto `libraries/document-extractor` (HTML) exigem sanitização, o wrapper de `DOMPurify` vive em **`src/utils/sanitize.ts`** (`sanitizeHtml` e `sanitizeSvg`). Imports diretos de `dompurify` fora de `src/utils/sanitize.ts` são bloqueados pelo `oxlint`.
 
-- Imports profundos em `libraries/<lib>/*` ou `@/libraries/*`.
-- Imports de `db/`, `stores/`, `services/`, `features/` ou `routes/` a partir
-  de `src/libraries/**`.
-- Imports diretos de pacotes encapsulados fora da biblioteca dona.
-- Imports diretos de `@/db/*` a partir de `src/routes/`, `src/features/` ou
-  `src/components/` (use `src/services/storage/hooks.ts` e os repositórios).
-- Imports de teste fora de `@/test/tools` em arquivos `*.spec.{ts,tsx}`.
+## Bloqueios automáticos no `oxlint.config.ts`
+
+1. Imports profundos em `libraries/*/*` ou `@/libraries/*`.
+2. Imports de `db/`, `stores/`, `services/`, `features/` ou `routes/` a partir de `src/libraries/**`.
+3. Imports diretos de `@myriaddreamin/*`, `@codemirror/*`, `codemirror-lang-typst`, `pdfjs-dist`, `mammoth` ou `dompurify` fora de seu módulo dono.
+4. Imports de `@/db/*` em `src/routes/`, `src/features/` ou `src/components/` (use `src/services/storage/hooks.ts`).
+5. Em `**/*.spec.{ts,tsx}`, todos os primitivos de teste vêm de `@/test/tools` (`vitest` permitido apenas para `vi`).

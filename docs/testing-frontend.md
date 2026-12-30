@@ -1,53 +1,38 @@
-# Testes
+# Testes Frontend (Vitest Browser Mode)
 
-Estratégia focada no que realmente pode quebrar em um app Local-First com IA e
-compilação Typst no navegador, seguindo os princípios da Testing Library.
+A suíte roda em **Chromium real** via Vitest Browser Mode (`@vitest/browser-playwright`), sem `jsdom` e sem `fake-indexeddb`.
 
-## 1. Unitários (alta prioridade nos invariantes de domínio)
+## Hub central (`src/test/`)
 
-Testar isoladamente, sem DOM:
+- `src/test/setup.ts` — carrega `virtual:uno.css` e limpa todas as tabelas do Dexie, `localStorage` e `sessionStorage` no `afterEach`.
+- `src/test/tools.tsx` — única origem de primitivos de teste em specs (imposto via `no-restricted-imports` no `oxlint.config.ts`):
+  - Re-exporta de `vitest`: `afterAll`, `afterEach`, `beforeAll`, `beforeEach`, `describe`, `expect`, `it`, `test`.
+  - Re-exporta de `vitest/browser`: `page`, `userEvent`.
+  - Exporta `render` envolvido em `I18nextProvider` em memória com suporte à opção `{ locale }`.
+  - O import direto de `vitest` é permitido **apenas** para `vi`.
+- `src/test/stubs/typst-engine-stub.ts` — dublê determinístico de `ITypstEngine` para evitar compilar WASM em testes de UI.
 
-- **Schemas Zod e parsers (`src/services/opencode/`):** payloads válidos, campos
-  faltantes, JSON malformado e fallbacks.
-- **Regras de negócio de storage (`src/services/storage/`):** invalidação de
-  cache de match por hash SHA-256, isolamento de `binaryAssets`, bloqueio de
-  vagas congeladas (`appliedResumeId`) e criação automática de snapshot
-  pré-edição/restauração.
-- **Motor Typst e acessibilidade (`src/services/typst/`):** regras do
-  `accessibilityLinter.ts` e descarte de compilações obsoletas por `compileId`.
-- **Exportação e extração:** `masterResumeExport.ts` (`.md`/`.typ`) e
-  `fileExtractors.ts`.
+## Isolamento e fronteiras
 
-## 2. Componentes e acessibilidade
+- **Dexie v4:** roda sobre IndexedDB real do Chromium e é limpo automaticamente a cada teste.
+- **OpenCode API:** mockar exclusivamente na fronteira de `src/services/opencode/transport.ts` com `vi.mock`.
+- **Bibliotecas internas (`src/libraries/`):** specs devem exercitar também os componentes React (`TypstPreviewPane`, `CodeEditor`, `InlineDiffEditor`, `BipartiteGraph`) através da fachada `index.ts`.
+- **Specs de componente:** validar comportamento e acessibilidade via `page.getByRole` / `userEvent` — **não** afirmar estilos computados (`getComputedStyle`) nem classes CSS visuais.
 
-- Trabalhar com **nós do DOM**, nunca com instâncias internas de componente.
-- Consultar elementos pelo que o usuário vê (`getByRole`, `getByLabelText`,
-  `getByText`) e simular interações com `user-event`.
-- Priorizar interações críticas: abertura, fechamento, teclado (`Escape`/`Tab`)
-  e foco de `ModalRouteDialog`, `ConfirmDialog` (vincular/desvincular vaga) e
-  `Popover`; alternância de tema (`ThemeToggle`); estados vazio, carregando e
-  erro.
-- **Não medir CSS individual (`getComputedStyle`) nem afirmar nomes internos de
-  classes** em specs de componente.
+## Testes visuais (`toMatchScreenshot`)
 
-## 3. Fronteiras mockadas e hub de testes
+Os testes visuais ficam isolados em `src/test/visual/pages.spec.tsx` e rodam com configuração própria (`vitest.visual.config.ts`), **fora** do `pnpm test:run`:
 
-- **Hub único:** importe `describe`, `it`, `expect`, `render`, `userEvent` e
-  `page` exclusivamente de `@/test/tools` (enforçado pelo `oxlint`). Use
-  `'vitest'` apenas para `vi`.
-- **OpenCode API:** mockar exclusivamente na fronteira de `transport.ts` (nunca
-  espalhar mocks de `fetch` pelos componentes).
-- **Typst Engine:** usar `createTypstEngineStub` de
-  `src/test/stubs/typstEngineStub.ts` (implementa `ITypstEngine`) para evitar
-  WASM em testes de UI.
-- **Dexie:** roda em IndexedDB real no Chromium (Vitest Browser Mode), limpo
-  automaticamente em `src/test/setup.ts`.
-- **Contratos de bibliotecas:** cada `src/libraries/<lib>/` mantém sua própria
-  spec colocalizada (`*.spec.ts(x)`).
+- `pnpm test:visual` — executa snapshots contra baselines em `src/test/visual/__screenshots__/`.
+- `pnpm test:visual:update` — atualiza os baselines intencionalmente.
+- Sempre semear dados determinísticos no Dexie e desabilitar transições/animações CSS para evitar flake.
 
-## Ordem de verificação e CI
+## Comandos
 
-1. `pnpm fmt:check` e `pnpm lint` (`oxfmt` + `oxlint`).
-2. `pnpm typecheck` (`react-router typegen` + `app`/`node`/`test`).
-3. `pnpm test:run` (Vitest Browser Mode em Chromium real).
-4. `pnpm build` (cliente + SSR).
+```bash
+pnpm test              # watch mode
+pnpm test:run          # suíte unitária e de componentes (exclui src/test/visual/**)
+pnpm test:cov          # cobertura v8
+pnpm test:visual       # snapshots visuais (Chromium real)
+pnpm test:visual:update
+```
