@@ -14,6 +14,7 @@ export type LocalDownloadStatus =
   | 'downloading'
   | 'error'
   | 'idle'
+  | 'initializing'
   | 'ready';
 
 export interface WebGpuDeviceProbe {
@@ -46,8 +47,10 @@ export interface LocalModelEntry {
 }
 
 export interface LocalDownloadState {
+  readonly cachedModelIds: readonly string[];
   readonly error: null | string;
   readonly loadedBytes: number;
+  readonly loadedModelId: null | string;
   readonly modelId: null | string;
   readonly progressPercent: number;
   readonly status: LocalDownloadStatus;
@@ -112,6 +115,7 @@ export interface ILocalAiRuntime {
   generate(input: LocalGenerateInput): Promise<LocalGenerateOutput>;
   getDownloadState(kind: LocalModelKind): LocalDownloadState;
   probeDevice(): Promise<WebGpuDeviceProbe>;
+  refreshCachedModels(): Promise<readonly string[]>;
   startDownload(kind: LocalModelKind, modelId: string): Promise<void>;
   subscribeDownload(
     kind: LocalModelKind,

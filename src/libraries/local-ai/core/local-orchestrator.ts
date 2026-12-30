@@ -1,3 +1,8 @@
+import {
+  deleteModelFromCache,
+  markModelCachedInIndex,
+  scanCachedLocalModels,
+} from './cache-inspector';
 import { probeWebGpuDevice } from './device-probe';
 import { requiresMutualEviction } from './model-catalog';
 import type {
@@ -16,9 +21,11 @@ interface PendingRpc {
   resolve: (value: Record<string, unknown>) => void;
 }
 
-const IDLE_DOWNLOAD_STATE: LocalDownloadState = {
+const BASE_IDLE_STATE: LocalDownloadState = {
+  cachedModelIds: [],
   error: null,
   loadedBytes: 0,
+  loadedModelId: null,
   modelId: null,
   progressPercent: 0,
   status: 'idle',
@@ -34,27 +41,57 @@ function createReqId(): string {
 
 /**
  * Orchestrates two isolated WebGPU Dedicated Module Workers (`llm` and `classifier`).
- * Enforces mutual eviction when combined VRAM exceeds `SAFE_COMBINED_VRAM_MB`
+ * Scans Cache Storage on startup so downloaded models remain visible across reloads,
+ * enforces mutual eviction when combined VRAM exceeds `SAFE_COMBINED_VRAM_MB`,
  * and never falls back to CPU/WASM.
  */
 export class LocalAiOrchestrator implements ILocalAiRuntime {
   private readonly workers: Partial<Record<LocalModelKind, Worker>> = {};
   private readonly pending = new Map<string, PendingRpc>();
   private readonly loadedModels: Partial<Record<LocalModelKind, string>> = {};
+  private cachedModelIds = new Set<string>();
+  private cacheScanStarted = false;
   private readonly downloadStates: Record<LocalModelKind, LocalDownloadState> = {
-    classifier: IDLE_DOWNLOAD_STATE,
-    llm: IDLE_DOWNLOAD_STATE,
+    classifier: BASE_IDLE_STATE,
+    llm: BASE_IDLE_STATE,
   };
   private readonly listeners: Record<LocalModelKind, Set<(state: LocalDownloadState) => void>> = {
     classifier: new Set(),
     llm: new Set(),
   };
 
-  private setDownloadState(kind: LocalModelKind, next: LocalDownloadState): void {
-    this.downloadStates[kind] = next;
+  private emitState(kind: LocalModelKind): void {
+    const snapshot: LocalDownloadState = {
+      ...this.downloadStates[kind],
+      cachedModelIds: [...this.cachedModelIds],
+      loadedModelId: this.loadedModels[kind] ?? null,
+    };
+    this.downloadStates[kind] = snapshot;
     for (const listener of this.listeners[kind]) {
-      listener(next);
+      listener(snapshot);
     }
+  }
+
+  private setDownloadState(kind: LocalModelKind, patch: Partial<LocalDownloadState>): void {
+    this.downloadStates[kind] = {
+      ...this.downloadStates[kind],
+      ...patch,
+    };
+    this.emitState(kind);
+  }
+
+  private ensureCacheScanned(): void {
+    if (this.cacheScanStarted || typeof window === 'undefined') return;
+    this.cacheScanStarted = true;
+    void this.refreshCachedModels();
+  }
+
+  async refreshCachedModels(): Promise<readonly string[]> {
+    const scanned = await scanCachedLocalModels();
+    this.cachedModelIds = scanned;
+    this.emitState('llm');
+    this.emitState('classifier');
+    return [...scanned];
   }
 
   private ensureWorker(kind: LocalModelKind): Worker {
@@ -83,6 +120,17 @@ export class LocalAiOrchestrator implements ILocalAiRuntime {
         return;
       }
 
+      if (data.type === 'initializing') {
+        this.setDownloadState(kind, {
+          error: null,
+          modelId:
+            typeof data.modelId === 'string' ? data.modelId : this.downloadStates[kind].modelId,
+          progressPercent: 100,
+          status: 'initializing',
+        });
+        return;
+      }
+
       const id = typeof data.id === 'string' ? data.id : null;
       if (!id) return;
       const rpc = this.pending.get(id);
@@ -99,14 +147,13 @@ export class LocalAiOrchestrator implements ILocalAiRuntime {
 
     worker.addEventListener('error', (err) => {
       const message = err.message || `Falha crítica no worker WebGPU (${kind}).`;
+      delete this.loadedModels[kind];
       this.setDownloadState(kind, {
-        ...this.downloadStates[kind],
         error: message,
         status: 'error',
       });
       this.workers[kind]?.terminate();
       delete this.workers[kind];
-      delete this.loadedModels[kind];
     });
 
     this.workers[kind] = worker;
@@ -151,7 +198,12 @@ export class LocalAiOrchestrator implements ILocalAiRuntime {
   }
 
   getDownloadState(kind: LocalModelKind): LocalDownloadState {
-    return this.downloadStates[kind];
+    this.ensureCacheScanned();
+    return {
+      ...this.downloadStates[kind],
+      cachedModelIds: [...this.cachedModelIds],
+      loadedModelId: this.loadedModels[kind] ?? null,
+    };
   }
 
   subscribeDownload(
@@ -159,7 +211,7 @@ export class LocalAiOrchestrator implements ILocalAiRuntime {
     listener: (state: LocalDownloadState) => void,
   ): () => void {
     this.listeners[kind].add(listener);
-    listener(this.downloadStates[kind]);
+    listener(this.getDownloadState(kind));
     return () => {
       this.listeners[kind].delete(listener);
     };
@@ -182,14 +234,15 @@ export class LocalAiOrchestrator implements ILocalAiRuntime {
       const res = await this.send(kind, { modelId, type: 'download' });
       if (res.type === 'cancelled') {
         this.setDownloadState(kind, {
-          ...this.downloadStates[kind],
+          error: null,
           status: 'cancelled',
         });
         return;
       }
       this.loadedModels[kind] = modelId;
+      this.cachedModelIds.add(modelId);
+      markModelCachedInIndex(modelId);
       this.setDownloadState(kind, {
-        ...this.downloadStates[kind],
         error: null,
         modelId,
         progressPercent: 100,
@@ -198,7 +251,6 @@ export class LocalAiOrchestrator implements ILocalAiRuntime {
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Falha ao baixar modelo WebGPU.';
       this.setDownloadState(kind, {
-        ...this.downloadStates[kind],
         error: message,
         status: 'error',
       });
@@ -211,7 +263,6 @@ export class LocalAiOrchestrator implements ILocalAiRuntime {
     if (!worker) return;
     worker.postMessage({ id: createReqId(), type: 'cancel' });
     this.setDownloadState(kind, {
-      ...this.downloadStates[kind],
       error: null,
       status: 'cancelled',
     });
@@ -224,17 +275,27 @@ export class LocalAiOrchestrator implements ILocalAiRuntime {
       await this.send(kind, { type: 'dispose' });
     } finally {
       delete this.loadedModels[kind];
+      this.emitState(kind);
     }
   }
 
   async clearCache(kind: LocalModelKind, modelId: string): Promise<void> {
-    await this.dispose(kind);
+    if (this.loadedModels[kind] === modelId) {
+      await this.dispose(kind);
+    }
     if (this.workers[kind]) {
       await this.send(kind, { modelId, type: 'clear-cache' });
-    } else if (typeof caches !== 'undefined') {
-      await caches.delete('transformers-cache');
     }
-    this.setDownloadState(kind, IDLE_DOWNLOAD_STATE);
+    await deleteModelFromCache(modelId);
+    this.cachedModelIds.delete(modelId);
+    this.setDownloadState(kind, {
+      error: null,
+      loadedBytes: 0,
+      modelId: null,
+      progressPercent: 0,
+      status: 'idle',
+      totalBytes: 0,
+    });
   }
 
   async generate(input: LocalGenerateInput): Promise<LocalGenerateOutput> {
@@ -259,6 +320,14 @@ export class LocalAiOrchestrator implements ILocalAiRuntime {
         type: 'generate',
       });
       this.loadedModels.llm = input.modelId;
+      this.cachedModelIds.add(input.modelId);
+      markModelCachedInIndex(input.modelId);
+      this.setDownloadState('llm', {
+        error: null,
+        modelId: input.modelId,
+        progressPercent: 100,
+        status: 'ready',
+      });
       return {
         latencyMs: typeof res.latencyMs === 'number' ? res.latencyMs : 0,
         modelId: typeof res.modelId === 'string' ? res.modelId : input.modelId,
@@ -292,6 +361,14 @@ export class LocalAiOrchestrator implements ILocalAiRuntime {
         type: 'classify',
       });
       this.loadedModels.classifier = input.modelId;
+      this.cachedModelIds.add(input.modelId);
+      markModelCachedInIndex(input.modelId);
+      this.setDownloadState('classifier', {
+        error: null,
+        modelId: input.modelId,
+        progressPercent: 100,
+        status: 'ready',
+      });
       return {
         latencyMs: typeof res.latencyMs === 'number' ? res.latencyMs : 0,
         modelId: typeof res.modelId === 'string' ? res.modelId : input.modelId,

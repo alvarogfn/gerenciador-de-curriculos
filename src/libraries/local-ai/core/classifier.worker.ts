@@ -1,4 +1,4 @@
-import { env, pipeline } from '@huggingface/transformers';
+import { env, ModelRegistry, pipeline } from '@huggingface/transformers';
 import { getLocalModelById, resolveSafeDtype } from './model-catalog';
 import type { LocalClassificationLabel, LocalClassificationScore, LocalDtype } from './types';
 
@@ -100,47 +100,72 @@ async function loadPipe(modelId: string, requestedDtype?: LocalDtype): Promise<C
   const controller = new AbortController();
   downloadController = controller;
 
+  const baseFetch = globalThis.fetch.bind(globalThis);
   const customFetch: typeof fetch = (input, init) =>
-    fetch(input, { ...init, signal: controller.signal });
+    baseFetch(input, { ...init, signal: controller.signal });
+  env.fetch = customFetch;
 
-  const loaded = await (
-    pipeline as unknown as (
-      task: string,
-      model: string,
-      options: Record<string, unknown>,
-    ) => Promise<ClassifierPipeLike>
-  )(task, modelId, {
-    device: 'webgpu',
-    dtype,
-    fetch: customFetch,
-    progress_callback: (event: Record<string, unknown>) => {
-      if (event.status === 'progress_total' || event.status === 'progress') {
-        const loadedBytes = typeof event.loaded === 'number' ? event.loaded : 0;
-        const totalBytes = typeof event.total === 'number' ? event.total : 0;
-        const progressPercent =
-          typeof event.progress === 'number'
-            ? Math.round(event.progress)
-            : totalBytes > 0
-              ? Math.round((loadedBytes / totalBytes) * 100)
-              : 0;
-        post({
-          loadedBytes,
-          modelId,
-          progressPercent,
-          totalBytes,
-          type: 'progress',
-        });
-      }
-    },
-  });
+  let sawProgressTotal = false;
 
-  if (downloadController === controller) {
-    downloadController = null;
+  try {
+    const loaded = await (
+      pipeline as unknown as (
+        task: string,
+        model: string,
+        options: Record<string, unknown>,
+      ) => Promise<ClassifierPipeLike>
+    )(task, modelId, {
+      device: 'webgpu',
+      dtype,
+      progress_callback: (event: Record<string, unknown>) => {
+        if (event.status === 'progress_total') {
+          sawProgressTotal = true;
+          const loadedBytes = typeof event.loaded === 'number' ? event.loaded : 0;
+          const totalBytes = typeof event.total === 'number' ? event.total : 0;
+          const progressPercent =
+            typeof event.progress === 'number'
+              ? Math.round(event.progress)
+              : totalBytes > 0
+                ? Math.round((loadedBytes / totalBytes) * 100)
+                : 0;
+          if (progressPercent >= 100) {
+            post({ modelId, type: 'initializing' });
+          } else {
+            post({
+              loadedBytes,
+              modelId,
+              progressPercent,
+              totalBytes,
+              type: 'progress',
+            });
+          }
+          return;
+        }
+        if (!sawProgressTotal && event.status === 'progress') {
+          const loadedBytes = typeof event.loaded === 'number' ? event.loaded : 0;
+          const totalBytes = typeof event.total === 'number' ? event.total : 0;
+          const progressPercent =
+            totalBytes > 0 ? Math.min(99, Math.round((loadedBytes / totalBytes) * 100)) : 0;
+          post({
+            loadedBytes,
+            modelId,
+            progressPercent,
+            totalBytes,
+            type: 'progress',
+          });
+        }
+      },
+    });
+
+    activePipe = loaded;
+    activeModelId = modelId;
+    return loaded;
+  } finally {
+    env.fetch = baseFetch;
+    if (downloadController === controller) {
+      downloadController = null;
+    }
   }
-
-  activePipe = loaded;
-  activeModelId = modelId;
-  return loaded;
 }
 
 self.addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
@@ -162,8 +187,12 @@ self.addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
       }
 
       if (req.type === 'clear-cache') {
-        await disposeActive();
-        if (typeof caches !== 'undefined') {
+        if (!req.modelId || activeModelId === req.modelId) {
+          await disposeActive();
+        }
+        if (req.modelId) {
+          await ModelRegistry.clear_cache(req.modelId);
+        } else if (typeof caches !== 'undefined') {
           await caches.delete('transformers-cache');
         }
         post({ id: req.id, type: 'cache-cleared' });

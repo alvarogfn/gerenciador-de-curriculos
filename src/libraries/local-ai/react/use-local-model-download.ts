@@ -17,8 +17,10 @@ export function useLocalModelDownload(kind: LocalModelKind): UseLocalModelDownlo
     typeof window !== 'undefined'
       ? getLocalAiRuntime().getDownloadState(kind)
       : {
+          cachedModelIds: [],
           error: null,
           loadedBytes: 0,
+          loadedModelId: null,
           modelId: null,
           progressPercent: 0,
           status: 'idle',
