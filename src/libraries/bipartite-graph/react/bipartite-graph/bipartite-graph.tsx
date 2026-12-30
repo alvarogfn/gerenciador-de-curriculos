@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { useCallback, useMemo, type MouseEvent, type ReactNode } from 'react';
 import {
   computeEdgePath,
   computeGraphHeight,
@@ -40,6 +40,30 @@ function BipartiteGraph({
   const leftPos = useMemo(() => positionNodes(leftNodes, GRAPH_LEFT_X), [leftNodes]);
   const rightPos = useMemo(() => positionNodes(rightNodes, GRAPH_RIGHT_X), [rightNodes]);
 
+  const handleEdgeClick = useCallback(
+    (event: MouseEvent<SVGGElement>) => {
+      const id = event.currentTarget.dataset.edgeId;
+      if (id) onSelectEdge(id);
+    },
+    [onSelectEdge],
+  );
+
+  const handleLeftClick = useCallback(
+    (event: MouseEvent<SVGGElement>) => {
+      const id = event.currentTarget.dataset.nodeId;
+      if (id) onSelectLeft(id);
+    },
+    [onSelectLeft],
+  );
+
+  const handleRightClick = useCallback(
+    (event: MouseEvent<SVGGElement>) => {
+      const id = event.currentTarget.dataset.nodeId;
+      if (id) onSelectRight(id);
+    },
+    [onSelectRight],
+  );
+
   return (
     <svg
       aria-label={ariaLabel}
@@ -57,7 +81,12 @@ function BipartiteGraph({
         const { d, labelX, labelY } = computeEdgePath(from, to);
 
         return (
-          <g className="cursor-pointer" key={edge.id} onClick={() => onSelectEdge(edge.id)}>
+          <g
+            className="cursor-pointer"
+            data-edge-id={edge.id}
+            key={edge.id}
+            onClick={handleEdgeClick}
+          >
             <path d={d} fill="none" stroke="transparent" strokeWidth={14} />
             <path
               className="transition-all"
@@ -101,8 +130,9 @@ function BipartiteGraph({
         return (
           <g
             className="cursor-pointer"
+            data-node-id={node.id}
             key={node.id}
-            onClick={() => onSelectLeft(node.id)}
+            onClick={handleLeftClick}
             opacity={isDimmed ? 0.35 : 1}
           >
             <rect
@@ -146,8 +176,9 @@ function BipartiteGraph({
         return (
           <g
             className="cursor-pointer"
+            data-node-id={node.id}
             key={node.id}
-            onClick={() => onSelectRight(node.id)}
+            onClick={handleRightClick}
             opacity={isDimmed ? 0.35 : 1}
           >
             <rect

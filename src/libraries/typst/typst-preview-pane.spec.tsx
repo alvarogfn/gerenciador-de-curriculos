@@ -1,9 +1,9 @@
 import { vi } from 'vitest';
 import { describe, expect, it, render } from '@/test/tools';
-import { TypstPreviewPane } from './index';
+import { TypstPreviewPane, type AccessibilityIssue, type TypstDiagnostic } from './index';
 
-const EMPTY_DIAGNOSTICS = [] as const;
-const EMPTY_ISSUES = [] as const;
+const EMPTY_DIAGNOSTICS: TypstDiagnostic[] = [];
+const EMPTY_ISSUES: AccessibilityIssue[] = [];
 const SVG_PAGES = ['<svg viewBox="0 0 100 100"><text x="10" y="20">Hello</text></svg>'];
 
 describe('TypstPreviewPane', () => {
@@ -13,8 +13,8 @@ describe('TypstPreviewPane', () => {
 
     const screen = await render(
       <TypstPreviewPane
-        accessibilityIssues={[...EMPTY_ISSUES]}
-        diagnostics={[...EMPTY_DIAGNOSTICS]}
+        accessibilityIssues={EMPTY_ISSUES}
+        diagnostics={EMPTY_DIAGNOSTICS}
         isCompiling={false}
         onExportPdf={onExportPdf}
         onPrintPdf={onPrintPdf}

@@ -12,7 +12,7 @@ import { EditorState } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers } from '@codemirror/view';
 import { typst_lezer } from 'codemirror-lang-typst/lezer';
 import { CheckCheck, ChevronDown, ChevronUp, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export interface InlineDiffControllerProps {
   onApplyFinal: (finalCode: string) => void;
@@ -74,7 +74,7 @@ export function InlineDiffController({
     };
   }, [originalCode, proposedCode]);
 
-  const handleAcceptAll = () => {
+  const handleAcceptAll = useCallback(() => {
     const view = viewRef.current;
     if (!view) return;
     // Accept chunks remaining in the merge view and apply final document
@@ -87,20 +87,32 @@ export function InlineDiffController({
       safety++;
     }
     onApplyFinal(view.state.doc.toString());
-  };
+  }, [onApplyFinal]);
 
-  const handleApplyCurrent = () => {
+  const handleApplyCurrent = useCallback(() => {
     const view = viewRef.current;
     if (!view) return;
     onApplyFinal(view.state.doc.toString());
-  };
+  }, [onApplyFinal]);
 
-  const handleRejectCurrent = () => {
+  const handleRejectCurrent = useCallback(() => {
     const view = viewRef.current;
     if (!view) return;
     const pos = view.state.selection.main.head;
     rejectChunk(view, pos);
-  };
+  }, []);
+
+  const handlePrevChunk = useCallback(() => {
+    if (viewRef.current) {
+      goToPreviousChunk(viewRef.current);
+    }
+  }, []);
+
+  const handleNextChunk = useCallback(() => {
+    if (viewRef.current) {
+      goToNextChunk(viewRef.current);
+    }
+  }, []);
 
   return (
     <div className="flex h-full flex-col bg-white" data-testid="inline-diff-controller">
@@ -116,7 +128,7 @@ export function InlineDiffController({
           <button
             aria-label="Alteração anterior"
             className="btn-secondary text-xs py-1 px-2"
-            onClick={() => viewRef.current && goToPreviousChunk(viewRef.current)}
+            onClick={handlePrevChunk}
             type="button"
           >
             <ChevronUp className="h-3.5 w-3.5" />
@@ -124,7 +136,7 @@ export function InlineDiffController({
           <button
             aria-label="Próxima alteração"
             className="btn-secondary text-xs py-1 px-2"
-            onClick={() => viewRef.current && goToNextChunk(viewRef.current)}
+            onClick={handleNextChunk}
             type="button"
           >
             <ChevronDown className="h-3.5 w-3.5" />
