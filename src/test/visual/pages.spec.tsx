@@ -1,7 +1,9 @@
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { db } from '@/db/database';
 import { DashboardPage } from '@/features/dashboard/dashboard-page/dashboard-page';
-import { beforeAll, describe, expect, it, page, render } from '@/test/tools';
+import { JobModalRoute } from '@/features/jobs/job-detail/job-detail';
+import { SettingsPage } from '@/features/settings/settings-page/settings-page';
+import { afterEach, beforeAll, describe, expect, it, page, render } from '@/test/tools';
 
 const DISABLE_ANIMATIONS_CSS = `
   *, *::before, *::after {
@@ -32,7 +34,8 @@ async function seedDeterministicData(): Promise<void> {
   await db.jobs.put({
     company: 'Acme Tech',
     createdAt: FIXED_TIMESTAMP,
-    description: 'React, TypeScript, UnoCSS e acessibilidade.',
+    description:
+      '## Sobre a vaga\n\nBuscamos **Pessoa Engenheira Frontend** com experiência em:\n\n- React 19 e TypeScript\n- Acessibilidade e performance\n- `UnoCSS` e testes automatizados',
     id: 'job-visual-1',
     location: 'Remoto',
     status: 'saved',
@@ -65,6 +68,10 @@ describe('visual snapshots', () => {
     const style = document.createElement('style');
     style.textContent = DISABLE_ANIMATIONS_CSS;
     document.head.appendChild(style);
+  });
+
+  afterEach(() => {
+    document.documentElement.classList.remove('dark');
   });
 
   it('dashboard desktop pt', async () => {
@@ -104,5 +111,50 @@ describe('visual snapshots', () => {
     );
     await expect.element(page.getByRole('button', { name: 'Analisar Currículos' })).toBeVisible();
     await expect(page.getByRole('main')).toMatchScreenshot('dashboard-mobile-pt');
+  });
+
+  it('settings desktop pt', async () => {
+    await page.viewport(1280, 900);
+    await render(
+      <MemoryRouter initialEntries={['/settings']}>
+        <SettingsPage />
+      </MemoryRouter>,
+      { locale: 'pt' },
+    );
+    await expect
+      .element(page.getByRole('heading', { level: 1, name: 'Configurações' }))
+      .toBeVisible();
+    await expect(page.getByRole('main')).toMatchScreenshot('settings-desktop-pt');
+  });
+
+  it('settings desktop dark', async () => {
+    document.documentElement.classList.add('dark');
+    await page.viewport(1280, 900);
+    await render(
+      <MemoryRouter initialEntries={['/settings']}>
+        <SettingsPage />
+      </MemoryRouter>,
+      { locale: 'pt' },
+    );
+    await expect
+      .element(page.getByRole('heading', { level: 1, name: 'Configurações' }))
+      .toBeVisible();
+    await expect(page.getByRole('main')).toMatchScreenshot('settings-desktop-dark');
+  });
+
+  it('job detail markdown desktop pt', async () => {
+    await seedDeterministicData();
+    await page.viewport(1280, 800);
+    await render(
+      <MemoryRouter initialEntries={['/jobs/job-visual-1']}>
+        <Routes>
+          <Route element={<JobModalRoute />} path="/jobs/:jobId" />
+        </Routes>
+      </MemoryRouter>,
+      { locale: 'pt' },
+    );
+    await expect.element(page.getByText('Sobre a vaga')).toBeVisible();
+    await expect(page.getByText('Pessoa Engenheira Frontend Sênior').first()).toBeVisible();
+    await expect(page.getByText('Sobre a vaga')).toMatchScreenshot('job-detail-markdown-pt');
   });
 });
