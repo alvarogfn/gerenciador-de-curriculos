@@ -1,10 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   ArrowLeft,
+  Camera,
   Code2,
   Columns2,
   Eye,
   FileText,
+  History,
   Loader2,
   Save,
   Send,
@@ -19,12 +21,15 @@ import { exportPdfBlob, printPdfBytes } from '@/features/typst-editor/pdfExportA
 import { TypstCodeEditor } from '@/features/typst-editor/TypstCodeEditor';
 import { TypstPreviewPane } from '@/features/typst-editor/TypstPreviewPane';
 import { useTypstCompiler } from '@/features/typst-editor/useTypstCompiler';
+import { VersionHistoryPanel } from '@/features/typst-editor/VersionHistoryPanel';
 import { applySurgicalTypstEdit } from '@/services/opencode/surgicalEditor';
 import { buildTypstFromPlainText } from '@/services/storage/fileExtractors';
 import { updateResumeTypstCode } from '@/services/storage/resumeRepository';
+import { createSnapshot } from '@/services/storage/snapshotRepository';
 import { lintTypstAccessibility } from '@/services/typst/accessibilityLinter';
 import { getTypstEngine } from '@/services/typst/engine';
 import { STARTER_TEMPLATES } from '@/services/typst/templates/accessibleStarter';
+import type { ResumeSnapshot } from '@/types/domain';
 
 export interface ResumeModalRouteProps {
   asModal?: boolean;
@@ -50,6 +55,9 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
   const [proposedCode, setProposedCode] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [savedFeedback, setSavedFeedback] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [comparingSnapshot, setComparingSnapshot] = useState<ResumeSnapshot | null>(null);
+  const [snapshotFeedback, setSnapshotFeedback] = useState(false);
 
   const originalPdfUrl = useMemo(() => {
     if (!pdfAsset?.blob) return null;
@@ -88,18 +96,55 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
     setTimeout(() => setSavedFeedback(false), 2000);
   };
 
+  const handleQuickSnapshot = async () => {
+    if (!resumeId) return;
+    await createSnapshot({
+      resumeId,
+      typstCode: code,
+      source: 'manual',
+    });
+    setSnapshotFeedback(true);
+    setTimeout(() => setSnapshotFeedback(false), 2000);
+  };
+
+  const handleRestoreSnapshot = async (snapshot: ResumeSnapshot) => {
+    if (!resumeId) return;
+    if (code !== snapshot.typstCode) {
+      await createSnapshot({
+        resumeId,
+        typstCode: code,
+        source: 'restore',
+        label: `Backup antes de reverter para "${snapshot.label}"`,
+        skipIfUnchanged: true,
+      });
+    }
+    setCode(snapshot.typstCode);
+    setProposedCode(null);
+    setComparingSnapshot(null);
+  };
+
   const handleRunAiPrompt = async (e?: React.FormEvent) => {
     e?.preventDefault();
     if (!aiPrompt.trim()) return;
     setIsAiRunning(true);
     setAiError(null);
     try {
+      if (resumeId) {
+        await createSnapshot({
+          resumeId,
+          typstCode: code,
+          source: 'ai-prompt',
+          label: `Antes da IA: ${aiPrompt.trim().slice(0, 48)}`,
+          skipIfUnchanged: true,
+        });
+      }
       const result = await applySurgicalTypstEdit({
         fullCode: code,
         instruction: aiPrompt.trim(),
         selectionText,
         engine: getTypstEngine(),
       });
+      setComparingSnapshot(null);
       setProposedCode(result.proposedCode);
       setAiPrompt('');
     } catch (err) {
@@ -158,25 +203,55 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
         </div>
       )}
 
-      <div className="min-h-0 flex-1 overflow-hidden">
-        {proposedCode !== null ? (
-          <InlineDiffController
-            originalCode={code}
-            proposedCode={proposedCode}
-            onApplyFinal={(finalCode) => {
-              setCode(finalCode);
-              setProposedCode(null);
-            }}
-            onCancel={() => setProposedCode(null)}
-          />
-        ) : (
-          <TypstCodeEditor
-            value={code}
-            onChange={setCode}
-            onSelectionChange={setSelectionText}
-            compilerDiagnostics={diagnostics}
-          />
+      <div className="min-h-0 flex-1 overflow-hidden flex flex-col">
+        {comparingSnapshot && (
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-teal-200 bg-teal-50 px-3 py-1.5 text-xs text-teal-900 dark:border-teal-800 dark:bg-teal-950/50 dark:text-teal-200">
+            <span className="truncate">
+              Comparando código atual ↔ snapshot <strong>"{comparingSnapshot.label}"</strong> (
+              {new Date(comparingSnapshot.createdAt).toLocaleString('pt-BR')})
+            </span>
+            <button
+              type="button"
+              className="btn-ghost text-[11px] py-0.5 px-2 shrink-0"
+              onClick={() => setComparingSnapshot(null)}
+            >
+              Sair do diff
+            </button>
+          </div>
         )}
+        <div className="min-h-0 flex-1 overflow-hidden">
+          {proposedCode !== null || comparingSnapshot !== null ? (
+            <InlineDiffController
+              originalCode={code}
+              proposedCode={proposedCode ?? comparingSnapshot!.typstCode}
+              onApplyFinal={async (finalCode) => {
+                if (comparingSnapshot && resumeId && finalCode !== code) {
+                  await createSnapshot({
+                    resumeId,
+                    typstCode: code,
+                    source: 'restore',
+                    label: `Backup antes de aplicar diff de "${comparingSnapshot.label}"`,
+                    skipIfUnchanged: true,
+                  });
+                }
+                setCode(finalCode);
+                setProposedCode(null);
+                setComparingSnapshot(null);
+              }}
+              onCancel={() => {
+                setProposedCode(null);
+                setComparingSnapshot(null);
+              }}
+            />
+          ) : (
+            <TypstCodeEditor
+              value={code}
+              onChange={setCode}
+              onSelectionChange={setSelectionText}
+              compilerDiagnostics={diagnostics}
+            />
+          )}
+        </div>
       </div>
 
       {/* Inline AI surgical prompt */}
@@ -316,6 +391,27 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
             </button>
           </div>
 
+          <button
+            type="button"
+            className="btn-secondary text-xs py-1 px-2.5"
+            onClick={() => void handleQuickSnapshot()}
+            title="Salvar snapshot da versão atual"
+          >
+            <Camera className="h-3.5 w-3.5" />
+            {snapshotFeedback ? 'Salvo!' : 'Snapshot'}
+          </button>
+
+          <button
+            type="button"
+            className={`btn-secondary text-xs py-1 px-2.5 ${
+              historyOpen ? 'border-teal-500 bg-teal-50 text-teal-900 dark:bg-teal-950/60 dark:text-teal-200' : ''
+            }`}
+            onClick={() => setHistoryOpen((v) => !v)}
+          >
+            <History className="h-3.5 w-3.5" />
+            Histórico
+          </button>
+
           <Link to="/resumes/create?mode=draft" className="btn-secondary text-xs py-1 px-2.5 no-underline">
             <Sparkles className="h-3.5 w-3.5 text-teal-700" />
             Clonar Esboço
@@ -329,21 +425,40 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
       </div>
 
       {/* Main Content */}
-      <div className="min-h-0 flex-1 overflow-hidden">
-        {viewMode === 'split' ? (
-          <Group orientation="horizontal" className="h-full w-full">
-            <Panel defaultSize={52} minSize={28} className="min-w-0 overflow-hidden">
-              {editorSection}
-            </Panel>
-            <Separator aria-label="Redimensionar editor e preview" />
-            <Panel defaultSize={48} minSize={28} className="min-w-0 overflow-hidden">
-              {previewSection}
-            </Panel>
-          </Group>
-        ) : viewMode === 'editor' ? (
-          editorSection
-        ) : (
-          previewSection
+      <div className="min-h-0 flex-1 overflow-hidden flex">
+        <div className="min-w-0 flex-1 overflow-hidden">
+          {viewMode === 'split' ? (
+            <Group orientation="horizontal" className="h-full w-full">
+              <Panel defaultSize={52} minSize={28} className="min-w-0 overflow-hidden">
+                {editorSection}
+              </Panel>
+              <Separator aria-label="Redimensionar editor e preview" />
+              <Panel defaultSize={48} minSize={28} className="min-w-0 overflow-hidden">
+                {previewSection}
+              </Panel>
+            </Group>
+          ) : viewMode === 'editor' ? (
+            editorSection
+          ) : (
+            previewSection
+          )}
+        </div>
+
+        {historyOpen && resumeId && (
+          <div className="w-72 shrink-0 overflow-hidden">
+            <VersionHistoryPanel
+              resumeId={resumeId}
+              currentCode={code}
+              activeDiffSnapshotId={comparingSnapshot?.id ?? null}
+              onCompareSnapshot={(snap) => {
+                setProposedCode(null);
+                setComparingSnapshot(snap);
+                if (viewMode === 'preview') setViewMode('split');
+              }}
+              onRestoreSnapshot={(snap) => void handleRestoreSnapshot(snap)}
+              onClose={() => setHistoryOpen(false)}
+            />
+          </div>
         )}
       </div>
     </div>

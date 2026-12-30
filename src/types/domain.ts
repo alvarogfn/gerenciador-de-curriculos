@@ -176,6 +176,17 @@ export interface ReviewRun {
   evaluatedAt: number;
 }
 
+export type SnapshotSource = 'manual' | 'ai-prompt' | 'restore';
+
+export interface ResumeSnapshot {
+  id: string; // crypto.randomUUID()
+  resumeId: string;
+  label: string;
+  source: SnapshotSource;
+  typstCode: string;
+  createdAt: number;
+}
+
 export interface MasterExperienceItem {
   id: string;
   role: string;

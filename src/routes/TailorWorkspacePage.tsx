@@ -2,7 +2,9 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import {
   AlertTriangle,
   ArrowLeft,
+  Camera,
   CheckCircle2,
+  History,
   Loader2,
   Sparkles,
 } from 'lucide-react';
@@ -18,12 +20,14 @@ import { exportPdfBlob, printPdfBytes } from '@/features/typst-editor/pdfExportA
 import { TypstCodeEditor } from '@/features/typst-editor/TypstCodeEditor';
 import { TypstPreviewPane } from '@/features/typst-editor/TypstPreviewPane';
 import { useTypstCompiler } from '@/features/typst-editor/useTypstCompiler';
+import { VersionHistoryPanel } from '@/features/typst-editor/VersionHistoryPanel';
 import { applySurgicalTypstEdit } from '@/services/opencode/surgicalEditor';
 import { buildTypstFromPlainText } from '@/services/storage/fileExtractors';
+import { createSnapshot } from '@/services/storage/snapshotRepository';
 import { lintTypstAccessibility } from '@/services/typst/accessibilityLinter';
 import { getTypstEngine } from '@/services/typst/engine';
 import { STARTER_TEMPLATES } from '@/services/typst/templates/accessibleStarter';
-import type { MatchEvaluation, ResumeDocument } from '@/types/domain';
+import type { MatchEvaluation, ResumeDocument, ResumeSnapshot } from '@/types/domain';
 
 export function TailorWorkspacePage() {
   const { jobId } = useParams<{ jobId: string }>();
@@ -54,6 +58,9 @@ export function TailorWorkspacePage() {
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [comparingSnapshot, setComparingSnapshot] = useState<ResumeSnapshot | null>(null);
+  const [snapshotFeedback, setSnapshotFeedback] = useState(false);
 
   useEffect(() => {
     if (baseResume) {
@@ -78,12 +85,48 @@ export function TailorWorkspacePage() {
   const accessibilityIssues = useMemo(() => lintTypstAccessibility(code), [code]);
   const a11yErrors = accessibilityIssues.filter((i) => i.severity === 'error');
 
+  const handleQuickSnapshot = async () => {
+    if (!baseResume?.id) return;
+    await createSnapshot({
+      resumeId: baseResume.id,
+      typstCode: code,
+      source: 'manual',
+    });
+    setSnapshotFeedback(true);
+    setTimeout(() => setSnapshotFeedback(false), 2000);
+  };
+
+  const handleRestoreSnapshot = async (snapshot: ResumeSnapshot) => {
+    if (!baseResume?.id) return;
+    if (code !== snapshot.typstCode) {
+      await createSnapshot({
+        resumeId: baseResume.id,
+        typstCode: code,
+        source: 'restore',
+        label: `Backup antes de reverter para "${snapshot.label}"`,
+        skipIfUnchanged: true,
+      });
+    }
+    setCode(snapshot.typstCode);
+    setProposedCode(null);
+    setComparingSnapshot(null);
+  };
+
   const handleRunPrompt = async (customInstruction?: string) => {
     const instruction = (customInstruction ?? prompt).trim();
     if (!instruction || !job) return;
     setIsAiRunning(true);
     setAiError(null);
     try {
+      if (baseResume?.id) {
+        await createSnapshot({
+          resumeId: baseResume.id,
+          typstCode: code,
+          source: 'ai-prompt',
+          label: `Antes da IA: ${instruction.slice(0, 48)}`,
+          skipIfUnchanged: true,
+        });
+      }
       const result = await applySurgicalTypstEdit({
         fullCode: code,
         instruction,
@@ -91,6 +134,7 @@ export function TailorWorkspacePage() {
         jobContext: `${job.title} — ${job.company}\n${job.description}`,
         engine: getTypstEngine(),
       });
+      setComparingSnapshot(null);
       setProposedCode(result.proposedCode);
       setPrompt('');
     } catch (err) {
@@ -165,6 +209,29 @@ export function TailorWorkspacePage() {
               {a11yErrors.length} alerta(s) A11y
             </span>
           )}
+
+          <button
+            type="button"
+            className="btn-secondary text-xs py-1.5 px-2.5"
+            onClick={() => void handleQuickSnapshot()}
+            disabled={!baseResume?.id}
+            title="Salvar snapshot da versão atual"
+          >
+            <Camera className="h-3.5 w-3.5" />
+            {snapshotFeedback ? 'Snapshot salvo!' : 'Snapshot'}
+          </button>
+
+          <button
+            type="button"
+            className={`btn-secondary text-xs py-1.5 px-2.5 ${
+              historyOpen ? 'border-teal-500 bg-teal-50 text-teal-900 dark:bg-teal-950/60 dark:text-teal-200' : ''
+            }`}
+            onClick={() => setHistoryOpen((v) => !v)}
+            disabled={!baseResume?.id}
+          >
+            <History className="h-3.5 w-3.5" />
+            Histórico
+          </button>
 
           <button
             type="button"
@@ -306,25 +373,54 @@ export function TailorWorkspacePage() {
           {/* Middle Column (42%): CodeMirror + Diff Inline (top) & Prompt LLM (bottom) */}
           <Panel defaultSize={42} minSize={26} className="min-w-0 overflow-hidden bg-white">
             <div className="flex h-full flex-col overflow-hidden">
-              <div className="min-h-0 flex-1 overflow-hidden">
-                {proposedCode !== null ? (
-                  <InlineDiffController
-                    originalCode={code}
-                    proposedCode={proposedCode}
-                    onApplyFinal={(finalCode) => {
-                      setCode(finalCode);
-                      setProposedCode(null);
-                    }}
-                    onCancel={() => setProposedCode(null)}
-                  />
-                ) : (
-                  <TypstCodeEditor
-                    value={code}
-                    onChange={setCode}
-                    onSelectionChange={setSelectionText}
-                    compilerDiagnostics={diagnostics}
-                  />
+              <div className="min-h-0 flex-1 overflow-hidden flex flex-col">
+                {comparingSnapshot && (
+                  <div className="flex shrink-0 items-center justify-between gap-2 border-b border-teal-200 bg-teal-50 px-3 py-1.5 text-xs text-teal-900 dark:border-teal-800 dark:bg-teal-950/50 dark:text-teal-200">
+                    <span className="truncate">
+                      Comparando atual ↔ <strong>"{comparingSnapshot.label}"</strong>
+                    </span>
+                    <button
+                      type="button"
+                      className="btn-ghost text-[11px] py-0.5 px-2 shrink-0"
+                      onClick={() => setComparingSnapshot(null)}
+                    >
+                      Sair
+                    </button>
+                  </div>
                 )}
+                <div className="min-h-0 flex-1 overflow-hidden">
+                  {proposedCode !== null || comparingSnapshot !== null ? (
+                    <InlineDiffController
+                      originalCode={code}
+                      proposedCode={proposedCode ?? comparingSnapshot!.typstCode}
+                      onApplyFinal={async (finalCode) => {
+                        if (comparingSnapshot && baseResume?.id && finalCode !== code) {
+                          await createSnapshot({
+                            resumeId: baseResume.id,
+                            typstCode: code,
+                            source: 'restore',
+                            label: `Backup antes de aplicar diff de "${comparingSnapshot.label}"`,
+                            skipIfUnchanged: true,
+                          });
+                        }
+                        setCode(finalCode);
+                        setProposedCode(null);
+                        setComparingSnapshot(null);
+                      }}
+                      onCancel={() => {
+                        setProposedCode(null);
+                        setComparingSnapshot(null);
+                      }}
+                    />
+                  ) : (
+                    <TypstCodeEditor
+                      value={code}
+                      onChange={setCode}
+                      onSelectionChange={setSelectionText}
+                      compilerDiagnostics={diagnostics}
+                    />
+                  )}
+                </div>
               </div>
 
               <TailorPromptBar
@@ -388,6 +484,22 @@ export function TailorWorkspacePage() {
             </div>
           </Panel>
         </Group>
+
+        {historyOpen && baseResume?.id && (
+          <div className="fixed inset-y-0 right-0 z-40 w-72 shadow-2xl">
+            <VersionHistoryPanel
+              resumeId={baseResume.id}
+              currentCode={code}
+              activeDiffSnapshotId={comparingSnapshot?.id ?? null}
+              onCompareSnapshot={(snap) => {
+                setProposedCode(null);
+                setComparingSnapshot(snap);
+              }}
+              onRestoreSnapshot={(snap) => void handleRestoreSnapshot(snap)}
+              onClose={() => setHistoryOpen(false)}
+            />
+          </div>
+        )}
       </main>
     </div>
   );
