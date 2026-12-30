@@ -1,7 +1,7 @@
 import { ArrowDownRight, ArrowUpRight, Loader2, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { evaluateResumeJobMatch } from '@/services/opencode/classifier';
-import { stripTypstDirectivesForText } from '@/services/storage/fileExtractors';
+import { stripTypstDirectivesForText } from 'libraries/document-extractor';
 import type { JobPosting, MatchEvaluation, ResumeDocument } from '@/types/domain';
 
 export interface ReevaluateMatchBarProps {

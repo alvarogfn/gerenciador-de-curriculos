@@ -1,4 +1,4 @@
-import { escapeTypstText } from '@/services/storage/fileExtractors';
+import { escapeTypstText } from 'libraries/document-extractor';
 import type { MasterResumeProfile } from '@/types/domain';
 
 export function createEmptyMasterProfile(): MasterResumeProfile {
@@ -28,11 +28,11 @@ export function hasMasterProfileContent(profile: MasterResumeProfile | undefined
   if (!profile) return false;
   return Boolean(
     profile.fullName.trim() ||
-      profile.summary.trim() ||
-      profile.experiences.length > 0 ||
-      profile.education.length > 0 ||
-      profile.projects.length > 0 ||
-      profile.skills.length > 0,
+    profile.summary.trim() ||
+    profile.experiences.length > 0 ||
+    profile.education.length > 0 ||
+    profile.projects.length > 0 ||
+    profile.skills.length > 0,
   );
 }
 
@@ -40,7 +40,9 @@ function formatLinkTypst(url: string, label?: string): string {
   const trimmed = url.trim();
   if (!trimmed) return '';
   const href = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-  const display = escapeTypstText(label || trimmed.replace(/^https?:\/\//i, '').replace(/\/+$/, ''));
+  const display = escapeTypstText(
+    label || trimmed.replace(/^https?:\/\//i, '').replace(/\/+$/, ''),
+  );
   return `#link("${href.replace(/"/g, '')}")[${display}]`;
 }
 
@@ -69,7 +71,9 @@ export function formatMasterResumeForAI(profile: MasterResumeProfile): string {
   if (profile.education.length > 0) {
     parts.push('\n### Formação Acadêmica');
     for (const edu of profile.education) {
-      parts.push(`- ${edu.degree} — ${edu.institution} (${edu.period})${edu.location ? `, ${edu.location}` : ''}`);
+      parts.push(
+        `- ${edu.degree} — ${edu.institution} (${edu.period})${edu.location ? `, ${edu.location}` : ''}`,
+      );
       for (const h of edu.highlights.filter((x) => x.trim())) {
         parts.push(`  • ${h.trim()}`);
       }
@@ -79,7 +83,9 @@ export function formatMasterResumeForAI(profile: MasterResumeProfile): string {
   if (profile.projects.length > 0) {
     parts.push('\n### Projetos');
     for (const proj of profile.projects) {
-      parts.push(`- ${proj.name}${proj.stack ? ` [${proj.stack}]` : ''}${proj.link ? ` (${proj.link})` : ''}`);
+      parts.push(
+        `- ${proj.name}${proj.stack ? ` [${proj.stack}]` : ''}${proj.link ? ` (${proj.link})` : ''}`,
+      );
       for (const b of proj.bullets.filter((x) => x.trim())) {
         parts.push(`  • ${b.trim()}`);
       }
@@ -172,7 +178,9 @@ export function buildMarkdownFromMasterResume(profile: MasterResumeProfile): str
     lines.push('', '## Artigos Selecionados', '');
     for (const art of profile.articles) {
       if (!art.title.trim()) continue;
-      lines.push(art.url.trim() ? `- [${art.title.trim()}](${art.url.trim()})` : `- ${art.title.trim()}`);
+      lines.push(
+        art.url.trim() ? `- [${art.title.trim()}](${art.url.trim()})` : `- ${art.title.trim()}`,
+      );
     }
   }
 
@@ -229,9 +237,12 @@ export function buildTypstFromMasterResume(profile: MasterResumeProfile): string
 
   if (profile.experiences.length > 0) {
     const entries = profile.experiences.map((exp) => {
-      const args: string[] = [`  [${escapeTypstText(exp.role)}${exp.company.trim() ? `, ${escapeTypstText(exp.company.trim())}` : ''}],`];
+      const args: string[] = [
+        `  [${escapeTypstText(exp.role)}${exp.company.trim() ? `, ${escapeTypstText(exp.company.trim())}` : ''}],`,
+      ];
       if (exp.period.trim()) args.push(`  date: [${escapeTypstText(exp.period.trim())}],`);
-      if (exp.technologies.trim()) args.push(`  subtitle: [${escapeTypstText(exp.technologies.trim())}],`);
+      if (exp.technologies.trim())
+        args.push(`  subtitle: [${escapeTypstText(exp.technologies.trim())}],`);
       const bullets = exp.bullets.filter((b) => b.trim());
       if (bullets.length > 0) {
         args.push(
@@ -248,7 +259,8 @@ export function buildTypstFromMasterResume(profile: MasterResumeProfile): string
       const args: string[] = [`  [${escapeTypstText(edu.institution.trim() || 'Instituição')}],`];
       if (edu.period.trim()) args.push(`  date: [${escapeTypstText(edu.period.trim())}],`);
       if (edu.degree.trim()) args.push(`  subtitle: [${escapeTypstText(edu.degree.trim())}],`);
-      if (edu.location.trim()) args.push(`  subtitle-right: [${escapeTypstText(edu.location.trim())}],`);
+      if (edu.location.trim())
+        args.push(`  subtitle-right: [${escapeTypstText(edu.location.trim())}],`);
       args.push('  subtitle-italic: true,');
       const highlights = edu.highlights.filter((h) => h.trim());
       if (highlights.length > 0) {
@@ -298,7 +310,9 @@ export function buildTypstFromMasterResume(profile: MasterResumeProfile): string
   if (profile.skills.length > 0) {
     const skillLines = profile.skills
       .filter((s) => s.category.trim() || s.items.trim())
-      .map((s) => `#skill[${escapeTypstText(s.category.trim())}][${escapeTypstText(s.items.trim())}]`);
+      .map(
+        (s) => `#skill[${escapeTypstText(s.category.trim())}][${escapeTypstText(s.items.trim())}]`,
+      );
     if (skillLines.length > 0) {
       sections.push(`#section[Habilidades]\n\n${skillLines.join('\n')}`);
     }
@@ -308,7 +322,10 @@ export function buildTypstFromMasterResume(profile: MasterResumeProfile): string
   if (profile.languages.length > 0) {
     const langText = profile.languages
       .filter((l) => l.name.trim())
-      .map((l) => `${escapeTypstText(l.name.trim())}${l.level.trim() ? ` (${escapeTypstText(l.level.trim())})` : ''}`)
+      .map(
+        (l) =>
+          `${escapeTypstText(l.name.trim())}${l.level.trim() ? ` (${escapeTypstText(l.level.trim())})` : ''}`,
+      )
       .join(', ');
     if (langText) extras.push(`Idiomas: ${langText}`);
   }

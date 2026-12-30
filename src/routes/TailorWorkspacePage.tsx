@@ -15,17 +15,19 @@ import { db } from '@/db/database';
 import { compileAndSaveTailoredResume } from '@/features/tailor/compileAndSave';
 import { ReevaluateMatchBar } from '@/features/tailor/ReevaluateMatchBar';
 import { TailorPromptBar } from '@/features/tailor/TailorPromptBar';
+import {
+  getTypstEngine,
+  lintTypstAccessibility,
+  TypstPreviewPane,
+  useTypstCompiler,
+} from 'libraries/typst';
 import { InlineDiffController } from '@/features/typst-editor/InlineDiffController';
 import { exportPdfBlob, printPdfBytes } from '@/features/typst-editor/pdfExportActions';
 import { TypstCodeEditor } from '@/features/typst-editor/TypstCodeEditor';
-import { TypstPreviewPane } from '@/features/typst-editor/TypstPreviewPane';
-import { useTypstCompiler } from '@/features/typst-editor/useTypstCompiler';
 import { VersionHistoryPanel } from '@/features/typst-editor/VersionHistoryPanel';
 import { applySurgicalTypstEdit } from '@/services/opencode/surgicalEditor';
-import { buildTypstFromPlainText } from '@/services/storage/fileExtractors';
+import { buildTypstFromPlainText } from 'libraries/document-extractor';
 import { createSnapshot } from '@/services/storage/snapshotRepository';
-import { lintTypstAccessibility } from '@/services/typst/accessibilityLinter';
-import { getTypstEngine } from '@/services/typst/engine';
 import { STARTER_TEMPLATES } from '@/services/typst/templates/accessibleStarter';
 import type { MatchEvaluation, ResumeDocument, ResumeSnapshot } from '@/types/domain';
 
@@ -41,7 +43,8 @@ export function TailorWorkspacePage() {
       [],
     ) ?? [];
   const cachedMatches =
-    useLiveQuery(() => (jobId ? db.matches.where('jobId').equals(jobId).toArray() : []), [jobId]) ?? [];
+    useLiveQuery(() => (jobId ? db.matches.where('jobId').equals(jobId).toArray() : []), [jobId]) ??
+    [];
 
   const baseResumeId = searchParams.get('baseResumeId') ?? resumes[0]?.id ?? '';
   const baseResume: ResumeDocument | undefined =
@@ -224,7 +227,9 @@ export function TailorWorkspacePage() {
           <button
             type="button"
             className={`btn-secondary text-xs py-1.5 px-2.5 ${
-              historyOpen ? 'border-teal-500 bg-teal-50 text-teal-900 dark:bg-teal-950/60 dark:text-teal-200' : ''
+              historyOpen
+                ? 'border-teal-500 bg-teal-50 text-teal-900 dark:bg-teal-950/60 dark:text-teal-200'
+                : ''
             }`}
             onClick={() => setHistoryOpen((v) => !v)}
             disabled={!baseResume?.id}
@@ -268,7 +273,10 @@ export function TailorWorkspacePage() {
             <div className="flex h-full flex-col overflow-auto p-3.5 space-y-4">
               {resumes.length > 0 && (
                 <div>
-                  <label htmlFor="base-resume-select" className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">
+                  <label
+                    htmlFor="base-resume-select"
+                    className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1"
+                  >
                     Currículo-base
                   </label>
                   <select

@@ -14,7 +14,7 @@ import {
   type TypstDiagnostic,
   type TypstWorkerRequest,
   type TypstWorkerResponse,
-} from '../services/typst/engine';
+} from './engine';
 
 let compilerPromise: Promise<TypstCompiler> | null = null;
 let rendererPromise: Promise<TypstRenderer> | null = null;
@@ -62,9 +62,7 @@ async function getCompiler(): Promise<TypstCompiler> {
       const compiler = createTypstCompiler();
       await compiler.init({
         getModule: () => compilerWasmUrl,
-        beforeBuild: [
-          initOptions.loadFonts([], { assets: ['text'] }),
-        ],
+        beforeBuild: [initOptions.loadFonts([], { assets: ['text'] })],
       });
       return compiler;
     })().catch((err) => {

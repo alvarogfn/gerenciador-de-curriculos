@@ -5,6 +5,18 @@ import tsconfigPaths from 'vite-tsconfig-paths';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  optimizeDeps: {
+    include: [
+      '@codemirror/autocomplete',
+      '@codemirror/commands',
+      '@codemirror/language',
+      '@codemirror/lint',
+      '@codemirror/merge',
+      '@codemirror/state',
+      '@codemirror/view',
+      'codemirror-lang-typst/lezer',
+    ],
+  },
   plugins: [UnoCSS(), react(), tsconfigPaths()],
   test: {
     browser: {

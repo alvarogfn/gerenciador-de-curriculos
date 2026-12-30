@@ -10,17 +10,17 @@ O banco segue evolução **não destrutiva** (atualmente `version(3)`). Ao criar
 uma nova versão de schema, nunca remova nem reescreva versões anteriores sem
 função `upgrade()` explícita.
 
-| Tabela | Responsabilidade e invariante |
-| --- | --- |
-| `resumes` | Documentos `.typ` e esboços importados (`.pdf`, `.docx`, `.md`, `.txt`). |
-| `jobs` | Vagas, status de candidatura e congelamento (`appliedResumeId`, `appliedAt`). |
-| `matches` | Cache de aderência (`${jobId}::${resumeId}`), invalidado por hash SHA-256 do conteúdo. |
-| `reviewRuns` | Histórico **imutável** de relatórios estruturados por IA (nunca sobrescrever uma execução antiga). |
-| `snapshots` | Histórico leve de versões dos currículos (`manual`, `ai-prompt`, `restore`). |
-| `masterProfile` | Registro singleton (`id: 'default'`) do Currículo Mestre estruturado. |
-| `researchReports` | Dossiês de pesquisa web (empresa, Glassdoor, LinkedIn, entrevista). |
-| `binaryAssets` | Blobs pesados (PDFs enviados/compilados), **sempre isolados das queries de listagem**. |
-| `handles` | Handle de pasta local (File System Access API), com fallback obrigatório para download. |
+| Tabela            | Responsabilidade e invariante                                                                      |
+| ----------------- | -------------------------------------------------------------------------------------------------- |
+| `resumes`         | Documentos `.typ` e esboços importados (`.pdf`, `.docx`, `.md`, `.txt`).                           |
+| `jobs`            | Vagas, status de candidatura e congelamento (`appliedResumeId`, `appliedAt`).                      |
+| `matches`         | Cache de aderência (`${jobId}::${resumeId}`), invalidado por hash SHA-256 do conteúdo.             |
+| `reviewRuns`      | Histórico **imutável** de relatórios estruturados por IA (nunca sobrescrever uma execução antiga). |
+| `snapshots`       | Histórico leve de versões dos currículos (`manual`, `ai-prompt`, `restore`).                       |
+| `masterProfile`   | Registro singleton (`id: 'default'`) do Currículo Mestre estruturado.                              |
+| `researchReports` | Dossiês de pesquisa web (empresa, Glassdoor, LinkedIn, entrevista).                                |
+| `binaryAssets`    | Blobs pesados (PDFs enviados/compilados), **sempre isolados das queries de listagem**.             |
+| `handles`         | Handle de pasta local (File System Access API), com fallback obrigatório para download.            |
 
 ### Regras de repositório (`src/services/storage/`)
 
@@ -58,16 +58,19 @@ Toda chamada à OpenCode API passa obrigatoriamente por `transport.ts` →
   - `jobResearch.ts` — pesquisa web estruturada (empresa, Glassdoor, LinkedIn e
     entrevista).
 
-## 3. Motor Typst, Editor e Acessibilidade (`src/services/typst/` + `src/workers/` + `src/features/typst-editor/`)
+## 3. Motor Typst, Editor e Acessibilidade (`libraries/typst` + `libraries/code-editor` + `src/features/typst-editor/`)
 
-- Toda compilação passa pela interface `ITypstEngine` (`engine.ts`) delegando
-  para `typst.worker.ts` (nunca bloquear a main thread).
+- Toda compilação passa pela fachada `libraries/typst` (`ITypstEngine` delegando
+  para `core/typst.worker.ts`, nunca bloqueando a main thread).
 - **Proteção contra race condition:** cada compilação recebe um `compileId`
   monotônico; resultados com `compileId` obsoleto são descartados.
 - **Segurança de preview:** todo SVG retornado pelo compilador passa por
-  `DOMPurify` antes de ser injetado no DOM.
+  `DOMPurify` dentro de `TypstPreviewPane` antes de ser injetado no DOM.
 - **Acessibilidade de PDF:** manter compatibilidade com Tagged PDF (Typst >=
-  0.14) e integrar o linter estático (`accessibilityLinter.ts`) ao CodeMirror 6.
-- **Editor e diff:** encapsulados em `TypstCodeEditor.tsx`
-  (`codemirror-lang-typst/lezer`), `InlineDiffController.tsx`
-  (`@codemirror/merge`) e `VersionHistoryPanel.tsx`.
+  0.14) e integrar o linter estático (`lintTypstAccessibility`) ao editor.
+- **Editor e diff:** CodeMirror 6 e `@codemirror/merge` ficam encapsulados em
+  `libraries/code-editor`; os adaptadores de domínio (`TypstCodeEditor.tsx`,
+  `InlineDiffController.tsx` e `VersionHistoryPanel.tsx`) permanecem em
+  `src/features/typst-editor/`.
+- **Extração de documentos:** `.pdf`, `.docx`, `.md`, `.txt` e `.typ` ficam
+  isolados em `libraries/document-extractor`.

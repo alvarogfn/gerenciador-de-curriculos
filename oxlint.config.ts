@@ -1,5 +1,27 @@
 import { defineConfig } from 'oxlint';
 
+const ENCAPSULATED_EXTERNAL_PATTERNS = [
+  {
+    group: ['@myriaddreamin/*'],
+    message: "Importe APIs Typst exclusivamente via 'libraries/typst'.",
+  },
+  {
+    group: ['@codemirror/*', 'codemirror-lang-typst', 'codemirror-lang-typst/*'],
+    message: "Importe o editor exclusivamente via 'libraries/code-editor'.",
+  },
+  {
+    group: ['pdfjs-dist', 'pdfjs-dist/*', 'mammoth'],
+    message: "Importe extratores de documento exclusivamente via 'libraries/document-extractor'.",
+  },
+];
+
+const DEEP_LIBRARY_IMPORT_PATTERNS = [
+  {
+    group: ['libraries/*/*', '@/libraries/*', '@/libraries/*/*'],
+    message: "Use apenas a fachada pública 'libraries/<lib>' (imports profundos são proibidos).",
+  },
+];
+
 export default defineConfig({
   categories: {
     correctness: 'error',
@@ -8,6 +30,47 @@ export default defineConfig({
   },
   ignorePatterns: ['build/**', 'dist/**', '.react-router/**', 'coverage/**', 'docs/**'],
   overrides: [
+    {
+      files: ['src/**/*.ts', 'src/**/*.tsx'],
+      excludeFiles: ['src/libraries/**'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            patterns: [...DEEP_LIBRARY_IMPORT_PATTERNS, ...ENCAPSULATED_EXTERNAL_PATTERNS],
+          },
+        ],
+      },
+    },
+    {
+      files: ['src/libraries/**'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              ...DEEP_LIBRARY_IMPORT_PATTERNS,
+              {
+                group: [
+                  '@/db/*',
+                  '@/stores/*',
+                  '@/services/*',
+                  '@/features/*',
+                  '@/routes/*',
+                  '**/db/*',
+                  '**/stores/*',
+                  '**/services/*',
+                  '**/features/*',
+                  '**/routes/*',
+                ],
+                message:
+                  'Bibliotecas em src/libraries/ devem ser agnósticas de domínio (não importe db, stores, services, features ou routes).',
+              },
+            ],
+          },
+        ],
+      },
+    },
     {
       files: ['**/*.spec.{ts,tsx}', '**/*.test.{ts,tsx}'],
       rules: {
@@ -38,6 +101,7 @@ export default defineConfig({
                 name: 'vitest',
               },
             ],
+            patterns: [...DEEP_LIBRARY_IMPORT_PATTERNS, ...ENCAPSULATED_EXTERNAL_PATTERNS],
           },
         ],
       },
@@ -46,7 +110,10 @@ export default defineConfig({
   plugins: ['typescript', 'react', 'react-perf', 'jsx-a11y', 'unicorn', 'import'],
   rules: {
     'import/no-unassigned-import': 'off',
+    'react-perf/jsx-no-jsx-as-prop': 'warn',
+    'react-perf/jsx-no-new-array-as-prop': 'warn',
     'react-perf/jsx-no-new-function-as-prop': 'warn',
+    'react-perf/jsx-no-new-object-as-prop': 'warn',
     'react/react-in-jsx-scope': 'off',
     'typescript/no-explicit-any': 'error',
     'unicorn/filename-case': 'off',

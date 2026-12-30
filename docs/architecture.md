@@ -9,13 +9,15 @@ anti-indexação via `robots.txt` / `X-Robots-Tag`).
 Apesar do SSR, **toda a persistência e lógica de negócio são Local-First no
 navegador**:
 
-| Camada | Onde roda | Responsabilidade |
-| --- | --- | --- |
-| SSR + Resource Routes | Servidor Node.js | Render inicial, `/health` (`src/routes/health.ts`) e proxy anti-CORS `/api/opencode/*` (`src/routes/api.opencode.ts`). **Sem banco nem regra de negócio no servidor.** |
-| Persistência | Navegador (IndexedDB via Dexie v4) | Banco local em `src/db/database.ts` (`version(3)`) acessado por repositórios em `src/services/storage/`. |
-| Compilação Typst | Web Worker (`src/workers/typst.worker.ts`) | Compilação isolada (`@myriaddreamin/typst.ts`, Typst >= 0.14 com Tagged PDF) e sanitização SVG via `DOMPurify`. |
-| IA (OpenCode) | Cliente → Proxy `/api/opencode/*` | Classificação, edição cirúrgica, transferência de template e pesquisa web em `src/services/opencode/`, com validação estrita via **Zod**. |
-| Preferências e segredos | Cliente (`src/stores/settingsStore.ts`) | API key (`sessionStorage`/`localStorage`) e seleção de modelos. |
+| Camada                  | Onde roda                                               | Responsabilidade                                                                                                                                                       |
+| ----------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SSR + Resource Routes   | Servidor Node.js                                        | Render inicial, `/health` (`src/routes/health.ts`) e proxy anti-CORS `/api/opencode/*` (`src/routes/api.opencode.ts`). **Sem banco nem regra de negócio no servidor.** |
+| Persistência            | Navegador (IndexedDB via Dexie v4)                      | Banco local em `src/db/database.ts` (`version(3)`) acessado por repositórios em `src/services/storage/`.                                                               |
+| Bibliotecas internas    | `src/libraries/*`                                       | Capacidades agnósticas e portáveis (`typst`, `code-editor`, `document-extractor`, `bipartite-graph`), importadas exclusivamente via `'libraries/<lib>'`.               |
+| Compilação Typst        | Web Worker (`src/libraries/typst/core/typst.worker.ts`) | Compilação isolada (`@myriaddreamin/typst.ts`, Typst >= 0.14 com Tagged PDF) e sanitização SVG via `DOMPurify`.                                                        |
+| IA (OpenCode)           | Cliente → Proxy `/api/opencode/*`                       | Classificação, edição cirúrgica, transferência de template e pesquisa web em `src/services/opencode/`, com validação estrita via **Zod**.                              |
+| i18n                    | SSR + Cliente (`src/i18n/`, `src/locales/`)             | Detecção `Cookie (lng)` → `Accept-Language` → `"pt"`, dicionários `pt`/`en` tipados e troca instantânea via `LanguageSwitcher`.                                        |
+| Preferências e segredos | Cliente (`src/stores/settingsStore.ts`)                 | API key (`sessionStorage`/`localStorage`) e seleção de modelos.                                                                                                        |
 
 ## Mapa de rotas (`src/routes.ts`)
 

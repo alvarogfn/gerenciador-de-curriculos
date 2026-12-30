@@ -31,7 +31,7 @@ import {
   hasMasterProfileContent,
 } from '@/services/storage/masterResumeExport';
 import { buildJobSlug, createResumeFromTemplate } from '@/services/storage/resumeRepository';
-import { getTypstEngine } from '@/services/typst/engine';
+import { getTypstEngine } from 'libraries/typst';
 import type { MasterResumeProfile } from '@/types/domain';
 
 function newId(): string {
@@ -102,7 +102,10 @@ function MasterResumeContent() {
   const handleExportMarkdown = () => {
     const md = buildMarkdownFromMasterResume(profile);
     const slug = buildJobSlug(profile.fullName || 'curriculo-mestre');
-    downloadBlob(new Blob([md], { type: 'text/markdown;charset=utf-8' }), `curriculo-mestre-${slug}.md`);
+    downloadBlob(
+      new Blob([md], { type: 'text/markdown;charset=utf-8' }),
+      `curriculo-mestre-${slug}.md`,
+    );
     showMsg('ok', 'Markdown exportado.');
   };
 
@@ -115,10 +118,7 @@ function MasterResumeContent() {
       const result = await engine.exportPdf(typstCode);
       const slug = buildJobSlug(profile.fullName || 'curriculo-mestre');
       const copy = new Uint8Array(result.pdfBytes);
-      downloadBlob(
-        new Blob([copy], { type: 'application/pdf' }),
-        `curriculo-mestre-${slug}.pdf`,
-      );
+      downloadBlob(new Blob([copy], { type: 'application/pdf' }), `curriculo-mestre-${slug}.pdf`);
       showMsg('ok', 'PDF gerado e baixado no estilo padrão.');
     } catch (err) {
       showMsg('err', err instanceof Error ? err.message : 'Não foi possível gerar o PDF.');
@@ -222,7 +222,11 @@ function MasterResumeContent() {
             onClick={handleSave}
             disabled={saving}
           >
-            {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
+            {saving ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Save className="h-3.5 w-3.5" />
+            )}
             Salvar Perfil
           </button>
         </div>
@@ -260,7 +264,9 @@ function MasterResumeContent() {
           </label>
 
           <label className="space-y-1 text-xs">
-            <span className="font-medium text-slate-700 dark:text-slate-300">Título profissional</span>
+            <span className="font-medium text-slate-700 dark:text-slate-300">
+              Título profissional
+            </span>
             <input
               type="text"
               className="input-base"
@@ -338,7 +344,9 @@ function MasterResumeContent() {
         </div>
 
         <label className="block space-y-1 text-xs">
-          <span className="font-medium text-slate-700 dark:text-slate-300">Resumo profissional</span>
+          <span className="font-medium text-slate-700 dark:text-slate-300">
+            Resumo profissional
+          </span>
           <textarea
             className="input-base min-h-24 resize-y"
             value={profile.summary}
@@ -511,7 +519,14 @@ function MasterResumeContent() {
             onClick={() =>
               updateField('education', [
                 ...profile.education,
-                { id: newId(), institution: '', degree: '', period: '', location: '', highlights: [] },
+                {
+                  id: newId(),
+                  institution: '',
+                  degree: '',
+                  period: '',
+                  location: '',
+                  highlights: [],
+                },
               ])
             }
           >
@@ -550,7 +565,9 @@ function MasterResumeContent() {
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <label className="space-y-1 text-xs">
-                    <span className="font-medium text-slate-700 dark:text-slate-300">Instituição</span>
+                    <span className="font-medium text-slate-700 dark:text-slate-300">
+                      Instituição
+                    </span>
                     <input
                       type="text"
                       className="input-base"
@@ -567,7 +584,9 @@ function MasterResumeContent() {
                     />
                   </label>
                   <label className="space-y-1 text-xs">
-                    <span className="font-medium text-slate-700 dark:text-slate-300">Curso / Grau</span>
+                    <span className="font-medium text-slate-700 dark:text-slate-300">
+                      Curso / Grau
+                    </span>
                     <input
                       type="text"
                       className="input-base"
@@ -943,7 +962,10 @@ function MasterResumeContent() {
               type="button"
               className="btn-secondary text-xs py-1 px-2.5"
               onClick={() =>
-                updateField('languages', [...profile.languages, { id: newId(), name: '', level: '' }])
+                updateField('languages', [
+                  ...profile.languages,
+                  { id: newId(), name: '', level: '' },
+                ])
               }
             >
               <Plus className="h-3.5 w-3.5" />

@@ -26,7 +26,9 @@ stack:
   proibido criar modais com listeners globais manuais.
 - **Painéis redimensionáveis:** usar `react-resizable-panels` v4 (como no
   dashboard `/` e no estúdio `/jobs/:jobId/tailor`).
-- **Editor e diff:** encapsulados em `src/features/typst-editor/`.
+- **Editor, diff e preview:** encapsulados em `libraries/code-editor` e
+  `libraries/typst` (importar somente pela fachada pública `'libraries/<lib>'`);
+  adaptadores de domínio ficam em `src/features/typst-editor/`.
 
 ## Declaração, props e composição
 

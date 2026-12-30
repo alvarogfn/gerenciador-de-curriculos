@@ -1,7 +1,7 @@
 import { db } from '@/db/database';
-import { lintTypstAccessibility } from '@/services/typst/accessibilityLinter';
+import { lintTypstAccessibility } from 'libraries/typst';
 import type { ResumeDocument } from '@/types/domain';
-import { extractFileContent, stripTypstDirectivesForText } from './fileExtractors';
+import { extractFileContent, stripTypstDirectivesForText } from 'libraries/document-extractor';
 
 /**
  * Computes a deterministic SHA-256 hex hash of resume content for cache invalidation.

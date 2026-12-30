@@ -1,4 +1,4 @@
-import type { ITypstEngine, TypstCompileResult, TypstPdfResult } from '@/services/typst/engine';
+import type { ITypstEngine, TypstCompileResult, TypstPdfResult } from 'libraries/typst';
 
 export function createTypstEngineStub(overrides: Partial<ITypstEngine> = {}): ITypstEngine {
   return {

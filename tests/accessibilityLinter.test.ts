@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lintTypstAccessibility } from '@/services/typst/accessibilityLinter';
+import { lintTypstAccessibility } from 'libraries/typst';
 import { DEFAULT_RESUME_TEMPLATE } from '@/services/typst/templates/accessibleStarter';
 
 describe('lintTypstAccessibility', () => {

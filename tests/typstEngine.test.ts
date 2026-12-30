@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detectTaggedPdf, splitTypstSvgPages } from '@/services/typst/engine';
+import { detectTaggedPdf, splitTypstSvgPages } from 'libraries/typst';
 
 describe('Typst engine utilities', () => {
   it('splits multi-page SVG documents', () => {

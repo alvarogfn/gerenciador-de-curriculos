@@ -3,7 +3,7 @@ import {
   formatMasterResumeForAI,
   hasMasterProfileContent,
 } from '@/services/storage/masterResumeExport';
-import type { ITypstEngine } from '@/services/typst/engine';
+import type { ITypstEngine } from 'libraries/typst';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { extractTypstCodeBlock, TYPST_ACCESSIBILITY_PROMPT_RULES } from './templateTransfer';
 import { opencodeChatCompletion } from './transport';
@@ -48,7 +48,9 @@ export async function applySurgicalTypstEdit(params: {
 
   const user = [
     params.jobContext ? `## Contexto da Vaga:\n${params.jobContext.slice(0, 2500)}\n` : '',
-    masterContext ? `## Currículo Mestre (Fonte da Verdade):\n${masterContext.slice(0, 4500)}\n` : '',
+    masterContext
+      ? `## Currículo Mestre (Fonte da Verdade):\n${masterContext.slice(0, 4500)}\n`
+      : '',
     params.selectionText?.trim()
       ? `## Trecho Selecionado no Editor:\n\`\`\`typst\n${params.selectionText}\n\`\`\`\n`
       : '',

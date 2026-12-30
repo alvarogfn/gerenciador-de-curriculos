@@ -20,9 +20,9 @@ migrações não destrutivas do Dexie.
 
 ## Substitutos corretos
 
-| Necessidade | O que fazer no lugar do comentário |
-| --- | --- |
-| Explicar um bloco de JSX | Extrair para componente nomeado. |
-| Explicar uma condição ou cálculo complexo | Extrair para função pura em `src/utils/` ou constante nomeada. |
-| Documentar comportamento esperado e edge cases | Escrever casos de teste descritivos em `*.spec.ts(x)`. |
-| Documentar contrato e invariantes de serviço/utilitário | Usar JSDoc conciso com `@param`, `@returns` e `@throws`. |
+| Necessidade                                             | O que fazer no lugar do comentário                             |
+| ------------------------------------------------------- | -------------------------------------------------------------- |
+| Explicar um bloco de JSX                                | Extrair para componente nomeado.                               |
+| Explicar uma condição ou cálculo complexo               | Extrair para função pura em `src/utils/` ou constante nomeada. |
+| Documentar comportamento esperado e edge cases          | Escrever casos de teste descritivos em `*.spec.ts(x)`.         |
+| Documentar contrato e invariantes de serviço/utilitário | Usar JSDoc conciso com `@param`, `@returns` e `@throws`.       |

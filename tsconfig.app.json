@@ -17,7 +17,8 @@
     "baseUrl": ".",
     "rootDirs": [".", "./.react-router/types"],
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": ["src/*"],
+      "libraries/*": ["src/libraries/*"]
     }
   },
   "include": ["src", ".react-router/types/**/*"],

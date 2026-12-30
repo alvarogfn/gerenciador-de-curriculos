@@ -70,7 +70,9 @@ export function lintTypstAccessibility(code: string): AccessibilityIssue[] {
   }
 
   // Rule 2: #set text(lang: "pt" | "en" | ...)
-  const hasLang = /#set\s+text\s*\([\s\S]*?\blang\s*:\s*["'][a-z]{2}(?:-[A-Z]{2})?["']/.test(cleaned);
+  const hasLang = /#set\s+text\s*\([\s\S]*?\blang\s*:\s*["'][a-z]{2}(?:-[A-Z]{2})?["']/.test(
+    cleaned,
+  );
   if (!hasLang) {
     issues.push({
       ruleId: 'document-lang',

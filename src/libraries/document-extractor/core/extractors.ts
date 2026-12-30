@@ -1,15 +1,6 @@
-import DOMPurify from 'dompurify';
 import mammoth from 'mammoth';
-
-export type SupportedFormat = 'typst' | 'pdf' | 'docx' | 'markdown' | 'text';
-
-export interface ExtractedFileContent {
-  format: SupportedFormat;
-  plainText: string;
-  typstCode: string;
-  htmlPreview?: string;
-  isDraftOnly: boolean;
-}
+import { sanitizeHtml } from './sanitize';
+import type { ExtractedFileContent, SupportedFormat, TextItemLike } from './types';
 
 export function detectFormat(fileName: string): SupportedFormat {
   const ext = fileName.toLowerCase().split('.').pop() ?? '';
@@ -21,8 +12,8 @@ export function detectFormat(fileName: string): SupportedFormat {
 }
 
 /**
- * Removes purely stylistic Typst directives (#set, #show, #import) so keyword
- * classification focuses on the candidate's actual content.
+ * Removes purely stylistic Typst directives so downstream text classification
+ * focuses on document content rather than styling boilerplate.
  */
 export function stripTypstDirectivesForText(source: string): string {
   return source
@@ -39,15 +30,10 @@ export function stripTypstDirectivesForText(source: string): string {
     .trim();
 }
 
-interface TextItemLike {
-  str: string;
-  transform: number[];
-}
-
 /**
  * Groups PDF.js text items by vertical y coordinate to preserve lines and bullets.
  */
-export function groupPdfItemsIntoLines(items: TextItemLike[]): string {
+export function groupPdfItemsIntoLines(items: readonly TextItemLike[]): string {
   const lines = new Map<number, Array<{ x: number; str: string }>>();
 
   for (const item of items) {
@@ -55,15 +41,15 @@ export function groupPdfItemsIntoLines(items: TextItemLike[]): string {
     const x = item.transform[4] ?? 0;
     const y = Math.round((item.transform[5] ?? 0) / 3) * 3;
     const bucket = lines.get(y) ?? [];
-    bucket.push({ x, str: item.str });
+    bucket.push({ str: item.str, x });
     lines.set(y, bucket);
   }
 
   return Array.from(lines.entries())
-    .sort((a, b) => b[0] - a[0]) // top-to-bottom in PDF coordinates
+    .toSorted((a, b) => b[0] - a[0])
     .map(([, segments]) =>
       segments
-        .sort((a, b) => a.x - b.x)
+        .toSorted((a, b) => a.x - b.x)
         .map((s) => s.str)
         .join(' ')
         .replace(/\s+/g, ' ')
@@ -100,19 +86,21 @@ async function extractPdfText(file: File): Promise<string> {
   return pageTexts.filter(Boolean).join('\n\n');
 }
 
-async function extractDocxContent(file: File): Promise<{ plainText: string; htmlPreview?: string }> {
+async function extractDocxContent(
+  file: File,
+): Promise<{ readonly htmlPreview?: string; readonly plainText: string }> {
   const arrayBuffer = await file.arrayBuffer();
   const rawResult = await mammoth.extractRawText({ arrayBuffer });
   let htmlPreview: string | undefined;
   try {
     const htmlResult = await mammoth.convertToHtml({ arrayBuffer });
-    htmlPreview = DOMPurify.sanitize(htmlResult.value);
+    htmlPreview = sanitizeHtml(htmlResult.value);
   } catch {
     htmlPreview = undefined;
   }
   return {
-    plainText: rawResult.value.trim(),
     htmlPreview,
+    plainText: rawResult.value.trim(),
   };
 }
 
@@ -123,9 +111,9 @@ export async function extractFileContent(file: File): Promise<ExtractedFileConte
     const text = await file.text();
     return {
       format,
-      typstCode: text,
-      plainText: stripTypstDirectivesForText(text),
       isDraftOnly: false,
+      plainText: stripTypstDirectivesForText(text),
+      typstCode: text,
     };
   }
 
@@ -133,35 +121,35 @@ export async function extractFileContent(file: File): Promise<ExtractedFileConte
     const plainText = await extractPdfText(file);
     return {
       format,
-      typstCode: '',
-      plainText,
       isDraftOnly: true,
+      plainText,
+      typstCode: '',
     };
   }
 
   if (format === 'docx') {
-    const { plainText, htmlPreview } = await extractDocxContent(file);
+    const { htmlPreview, plainText } = await extractDocxContent(file);
     return {
       format,
-      typstCode: '',
-      plainText,
       htmlPreview,
       isDraftOnly: true,
+      plainText,
+      typstCode: '',
     };
   }
 
   const text = await file.text();
   return {
     format,
-    typstCode: '',
-    plainText: text.trim(),
     isDraftOnly: true,
+    plainText: text.trim(),
+    typstCode: '',
   };
 }
 
 /**
  * Escapes characters with special meaning in Typst markup mode so imported
- * plain text from PDF/DOCX/TXT compiles cleanly without syntax errors.
+ * plain text compiles cleanly without syntax errors.
  */
 export function escapeTypstText(text: string): string {
   return text
@@ -179,11 +167,11 @@ export function escapeTypstText(text: string): string {
 }
 
 /**
- * Converts extracted plain text from an uploaded resume (.pdf, .docx, .md, .txt)
- * into a clean, accessible, compilable Typst document preserving the real content.
+ * Converts extracted plain text into an accessible, compilable Typst document
+ * preserving bullet lists and original text lines.
  */
 export function buildTypstFromPlainText(title: string, plainText: string): string {
-  const safeTitle = title.replace(/"/g, '\\"').trim() || 'Currículo';
+  const safeTitle = title.replace(/"/g, '\\"').trim() || 'Documento';
   const lines = plainText
     .split(/\r?\n/)
     .map((line) => line.trim())
@@ -191,7 +179,6 @@ export function buildTypstFromPlainText(title: string, plainText: string): strin
 
   const bodyLines = lines.map((line) => {
     if (!line) return '';
-    // Preserve obvious bullet points as native Typst lists
     if (/^[•●▪▸►\-*]\s+/.test(line)) {
       const content = line.replace(/^[•●▪▸►\-*]\s+/, '').trim();
       return `- ${escapeTypstText(content)}`;
@@ -214,9 +201,8 @@ export function buildTypstFromPlainText(title: string, plainText: string): strin
 
 #show heading.where(level: 1): set text(size: 16pt, weight: "bold")
 
-= ${escapeTypstText(title.trim() || 'Currículo')}
+= ${escapeTypstText(title.trim() || 'Documento')}
 
 ${bodyLines.join('\n').trim()}
 `;
 }
-

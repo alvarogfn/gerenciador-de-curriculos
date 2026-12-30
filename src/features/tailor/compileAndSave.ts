@@ -1,13 +1,10 @@
 import { db } from '@/db/database';
-import {
-  downloadBlob,
-  writeFileToConnectedFolder,
-} from '@/services/storage/localFolderSync';
+import { downloadBlob, writeFileToConnectedFolder } from '@/services/storage/localFolderSync';
 import {
   buildTailoredFileBaseName,
   createResumeFromTemplate,
 } from '@/services/storage/resumeRepository';
-import { getTypstEngine } from '@/services/typst/engine';
+import { getTypstEngine } from 'libraries/typst';
 import type { JobPosting, ResumeDocument } from '@/types/domain';
 
 export interface CompileAndSaveResult {

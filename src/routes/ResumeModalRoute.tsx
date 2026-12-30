@@ -16,18 +16,20 @@ import { useEffect, useMemo, useState } from 'react';
 import { Group, Panel, Separator } from 'react-resizable-panels';
 import { Link, useParams } from 'react-router';
 import { db } from '@/db/database';
+import {
+  getTypstEngine,
+  lintTypstAccessibility,
+  TypstPreviewPane,
+  useTypstCompiler,
+} from 'libraries/typst';
 import { InlineDiffController } from '@/features/typst-editor/InlineDiffController';
 import { exportPdfBlob, printPdfBytes } from '@/features/typst-editor/pdfExportActions';
 import { TypstCodeEditor } from '@/features/typst-editor/TypstCodeEditor';
-import { TypstPreviewPane } from '@/features/typst-editor/TypstPreviewPane';
-import { useTypstCompiler } from '@/features/typst-editor/useTypstCompiler';
 import { VersionHistoryPanel } from '@/features/typst-editor/VersionHistoryPanel';
 import { applySurgicalTypstEdit } from '@/services/opencode/surgicalEditor';
-import { buildTypstFromPlainText } from '@/services/storage/fileExtractors';
+import { buildTypstFromPlainText } from 'libraries/document-extractor';
 import { updateResumeTypstCode } from '@/services/storage/resumeRepository';
 import { createSnapshot } from '@/services/storage/snapshotRepository';
-import { lintTypstAccessibility } from '@/services/typst/accessibilityLinter';
-import { getTypstEngine } from '@/services/typst/engine';
 import { STARTER_TEMPLATES } from '@/services/typst/templates/accessibleStarter';
 import type { ResumeSnapshot } from '@/types/domain';
 
@@ -345,7 +347,11 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
       {/* Page Toolbar */}
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-2">
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
-          <Link to="/resumes" className="btn-ghost p-1.5 shrink-0" aria-label="Voltar para currículos">
+          <Link
+            to="/resumes"
+            className="btn-ghost p-1.5 shrink-0"
+            aria-label="Voltar para currículos"
+          >
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <input
@@ -404,7 +410,9 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
           <button
             type="button"
             className={`btn-secondary text-xs py-1 px-2.5 ${
-              historyOpen ? 'border-teal-500 bg-teal-50 text-teal-900 dark:bg-teal-950/60 dark:text-teal-200' : ''
+              historyOpen
+                ? 'border-teal-500 bg-teal-50 text-teal-900 dark:bg-teal-950/60 dark:text-teal-200'
+                : ''
             }`}
             onClick={() => setHistoryOpen((v) => !v)}
           >
@@ -412,7 +420,10 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
             Histórico
           </button>
 
-          <Link to="/resumes/create?mode=draft" className="btn-secondary text-xs py-1 px-2.5 no-underline">
+          <Link
+            to="/resumes/create?mode=draft"
+            className="btn-secondary text-xs py-1 px-2.5 no-underline"
+          >
             <Sparkles className="h-3.5 w-3.5 text-teal-700" />
             Clonar Esboço
           </Link>

@@ -3,7 +3,8 @@
 ## Motor e modo escuro
 
 - O projeto usa **UnoCSS com `presetWind4`** e modo escuro via
-  **`dark: 'class'`** controlado por `src/components/layout/ThemeToggle.tsx`.
+  **`dark: 'class'`** controlado por `src/components/layout/ThemeToggle.tsx`
+  (ao lado de `LanguageSwitcher.tsx`).
 - Toda superfície, texto, borda e estado interativo deve suportar tema claro e
   escuro de forma consistente (tokens semânticos / CSS variables ou pares
   explícitos com `dark:`). Nunca assumir fundo branco ou texto preto fixo.

@@ -24,15 +24,17 @@ Com `verbatimModuleSyntax: true`, tipos sempre usam `import type` /
 
 ```ts
 // ✗ mistura tipo com import de valor
-import { Resume, saveResume } from "services/storage/resumeRepository";
+import { Resume, saveResume } from 'services/storage/resumeRepository';
 
 // ✓
-import type { Resume } from "db/database";
-import { saveResume } from "services/storage/resumeRepository";
+import type { Resume } from 'db/database';
+import { saveResume } from 'services/storage/resumeRepository';
 ```
 
 Import relativo fica dentro da própria pasta; ao atravessar diretórios, prefira
-o alias configurado no `tsconfig.json`.
+os aliases `@/*` e `libraries/*` configurados no `tsconfig.app.json` /
+`tsconfig.test.json`. Bibliotecas internas em `src/libraries/<lib>/` são sempre
+importadas pela fachada única `'libraries/<lib>'`.
 
 ## Constantes de módulo e contratos explícitos
 

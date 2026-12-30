@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildTypstFromPlainText, escapeTypstText } from '@/services/storage/fileExtractors';
-import { lintTypstAccessibility } from '@/services/typst/accessibilityLinter';
+import { buildTypstFromPlainText, escapeTypstText } from 'libraries/document-extractor';
+import { lintTypstAccessibility } from 'libraries/typst';
 
 describe('buildTypstFromPlainText', () => {
   it('escapes Typst special characters cleanly', () => {

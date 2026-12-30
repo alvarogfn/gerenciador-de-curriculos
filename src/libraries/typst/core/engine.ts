@@ -106,7 +106,7 @@ export class TypstWorkerEngine implements ITypstEngine {
 
   private ensureWorker(): Worker {
     if (!this.worker) {
-      this.worker = new Worker(new URL('../../workers/typst.worker.ts', import.meta.url), {
+      this.worker = new Worker(new URL('./typst.worker.ts', import.meta.url), {
         type: 'module',
       });
       this.worker.onmessage = (event: MessageEvent<TypstWorkerResponse>) => {

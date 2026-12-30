@@ -12,12 +12,13 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { BipartiteGraph, type BipartiteEdge, type BipartiteNode } from 'libraries/bipartite-graph';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { ClientOnly } from '@/components/ui/ClientOnly';
 import { db } from '@/db/database';
 import { evaluateResumeJobMatch } from '@/services/opencode/classifier';
 import { isJobFrozen } from '@/services/storage/jobRepository';
-import type { JobPosting, MatchEvaluation, ResumeDocument } from '@/types/domain';
+import type { MatchEvaluation } from '@/types/domain';
 
 function scoreColor(score: number): string {
   if (score >= 80) return '#059669'; // emerald-600
@@ -73,30 +74,28 @@ function MatchesContent() {
     return [...visibleMatches].sort((a, b) => b.scorePercent - a.scorePercent)[0] ?? null;
   }, [selectedMatchId, matchById, visibleMatches]);
 
-  // SVG bipartite layout calculations
-  const SVG_WIDTH = 760;
-  const LEFT_X = 210;
-  const RIGHT_X = 550;
-  const ROW_H = 68;
-  const PAD_Y = 44;
-  const maxNodes = Math.max(resumes.length, jobs.length, 1);
-  const SVG_HEIGHT = Math.max(260, PAD_Y * 2 + (maxNodes - 1) * ROW_H + 36);
+  const leftNodes = useMemo<BipartiteNode[]>(
+    () => resumes.map((r) => ({ id: r.id, title: r.title })),
+    [resumes],
+  );
 
-  const resumePos = useMemo(() => {
-    const map = new Map<string, { x: number; y: number; doc: ResumeDocument }>();
-    resumes.forEach((doc, idx) => {
-      map.set(doc.id, { x: LEFT_X, y: PAD_Y + idx * ROW_H, doc });
-    });
-    return map;
-  }, [resumes]);
+  const rightNodes = useMemo<BipartiteNode[]>(
+    () => jobs.map((j) => ({ id: j.id, subtitle: j.company, title: j.title })),
+    [jobs],
+  );
 
-  const jobPos = useMemo(() => {
-    const map = new Map<string, { x: number; y: number; job: JobPosting }>();
-    jobs.forEach((job, idx) => {
-      map.set(job.id, { x: RIGHT_X, y: PAD_Y + idx * ROW_H, job });
-    });
-    return map;
-  }, [jobs]);
+  const graphEdges = useMemo<BipartiteEdge[]>(
+    () =>
+      visibleMatches.map((m) => ({
+        color: scoreColor(m.scorePercent),
+        fromId: m.resumeId,
+        id: m.id,
+        label: `${m.scorePercent}%`,
+        toId: m.jobId,
+        weight: m.scorePercent,
+      })),
+    [visibleMatches],
+  );
 
   const handleEvaluateMissing = async () => {
     if (resumes.length === 0 || jobs.length === 0) return;
@@ -244,172 +243,24 @@ function MatchesContent() {
               </span>
             </div>
 
-            <svg
-              viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
-              className="w-full min-w-[600px] select-none"
-              role="img"
-              aria-label="Grafo de aderência entre currículos e vagas"
-            >
-              {/* Curved Edges */}
-              {visibleMatches.map((m) => {
-                const from = resumePos.get(m.resumeId);
-                const to = jobPos.get(m.jobId);
-                if (!from || !to) return null;
-
-                const isActive = activeMatch?.id === m.id;
-                const stroke = scoreColor(m.scorePercent);
-                const midX = (from.x + to.x) / 2;
-                const d = `M ${from.x} ${from.y} C ${midX} ${from.y}, ${midX} ${to.y}, ${to.x} ${to.y}`;
-                const labelX = midX;
-                const labelY = (from.y + to.y) / 2;
-
-                return (
-                  <g
-                    key={m.id}
-                    className="cursor-pointer"
-                    onClick={() => setSelectedMatchId(m.id)}
-                  >
-                    {/* Wide invisible hit target */}
-                    <path d={d} fill="none" stroke="transparent" strokeWidth={14} />
-                    <path
-                      d={d}
-                      fill="none"
-                      stroke={stroke}
-                      strokeWidth={isActive ? 4 : Math.max(1.5, m.scorePercent / 28)}
-                      strokeOpacity={isActive ? 1 : 0.45}
-                      className="transition-all"
-                    />
-                    <g transform={`translate(${labelX}, ${labelY})`}>
-                      <rect
-                        x={-20}
-                        y={-10}
-                        width={40}
-                        height={20}
-                        rx={10}
-                        fill={isActive ? stroke : '#ffffff'}
-                        stroke={stroke}
-                        strokeWidth={isActive ? 2 : 1}
-                      />
-                      <text
-                        textAnchor="middle"
-                        dominantBaseline="central"
-                        fontSize={10}
-                        fontWeight={700}
-                        fill={isActive ? '#ffffff' : stroke}
-                      >
-                        {m.scorePercent}%
-                      </text>
-                    </g>
-                  </g>
-                );
-              })}
-
-              {/* Resume Nodes (Left) */}
-              {resumes.map((r) => {
-                const pos = resumePos.get(r.id)!;
-                const isSelected = selectedResumeId === r.id;
-                const isDimmed = selectedResumeId !== null && !isSelected;
-                const shortTitle = r.title.length > 24 ? `${r.title.slice(0, 23)}…` : r.title;
-                return (
-                  <g
-                    key={r.id}
-                    className="cursor-pointer"
-                    opacity={isDimmed ? 0.35 : 1}
-                    onClick={() => {
-                      setSelectedResumeId(isSelected ? null : r.id);
-                      setSelectedJobId(null);
-                    }}
-                  >
-                    <rect
-                      x={12}
-                      y={pos.y - 20}
-                      width={LEFT_X - 18}
-                      height={40}
-                      rx={10}
-                      fill={isSelected ? '#f0fdfa' : '#ffffff'}
-                      stroke={isSelected ? '#0f766e' : '#cbd5e1'}
-                      strokeWidth={isSelected ? 2 : 1}
-                    />
-                    <text
-                      x={24}
-                      y={pos.y}
-                      dominantBaseline="central"
-                      fontSize={12}
-                      fontWeight={600}
-                      fill="#0f172a"
-                    >
-                      {shortTitle}
-                    </text>
-                    <circle
-                      cx={LEFT_X}
-                      cy={pos.y}
-                      r={6}
-                      fill={isSelected ? '#0f766e' : '#14b8a6'}
-                      stroke="#ffffff"
-                      strokeWidth={2}
-                    />
-                  </g>
-                );
-              })}
-
-              {/* Job Nodes (Right) */}
-              {jobs.map((j) => {
-                const pos = jobPos.get(j.id)!;
-                const isSelected = selectedJobId === j.id;
-                const isDimmed = selectedJobId !== null && !isSelected;
-                const shortTitle = j.title.length > 22 ? `${j.title.slice(0, 21)}…` : j.title;
-                const shortCompany = j.company.length > 24 ? `${j.company.slice(0, 23)}…` : j.company;
-                return (
-                  <g
-                    key={j.id}
-                    className="cursor-pointer"
-                    opacity={isDimmed ? 0.35 : 1}
-                    onClick={() => {
-                      setSelectedJobId(isSelected ? null : j.id);
-                      setSelectedResumeId(null);
-                    }}
-                  >
-                    <rect
-                      x={RIGHT_X + 6}
-                      y={pos.y - 20}
-                      width={SVG_WIDTH - RIGHT_X - 18}
-                      height={40}
-                      rx={10}
-                      fill={isSelected ? '#f8fafc' : '#ffffff'}
-                      stroke={isSelected ? '#0f172a' : '#cbd5e1'}
-                      strokeWidth={isSelected ? 2 : 1}
-                    />
-                    <text
-                      x={RIGHT_X + 18}
-                      y={pos.y - 6}
-                      dominantBaseline="central"
-                      fontSize={12}
-                      fontWeight={600}
-                      fill="#0f172a"
-                    >
-                      {shortTitle}
-                    </text>
-                    <text
-                      x={RIGHT_X + 18}
-                      y={pos.y + 9}
-                      dominantBaseline="central"
-                      fontSize={10}
-                      fill="#64748b"
-                    >
-                      {shortCompany}
-                    </text>
-                    <circle
-                      cx={RIGHT_X}
-                      cy={pos.y}
-                      r={6}
-                      fill={isSelected ? '#0f172a' : '#475569'}
-                      stroke="#ffffff"
-                      strokeWidth={2}
-                    />
-                  </g>
-                );
-              })}
-            </svg>
+            <BipartiteGraph
+              activeEdgeId={activeMatch?.id ?? null}
+              ariaLabel="Grafo de aderência entre currículos e vagas"
+              edges={graphEdges}
+              leftNodes={leftNodes}
+              onSelectEdge={(edgeId) => setSelectedMatchId(edgeId)}
+              onSelectLeft={(id) => {
+                setSelectedResumeId((prev) => (prev === id ? null : id));
+                setSelectedJobId(null);
+              }}
+              onSelectRight={(id) => {
+                setSelectedJobId((prev) => (prev === id ? null : id));
+                setSelectedResumeId(null);
+              }}
+              rightNodes={rightNodes}
+              selectedLeftId={selectedResumeId}
+              selectedRightId={selectedJobId}
+            />
           </div>
 
           {/* Detail Inspector Panel */}

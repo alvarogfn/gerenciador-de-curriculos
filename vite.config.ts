@@ -11,6 +11,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+      libraries: fileURLToPath(new URL('./src/libraries', import.meta.url)),
     },
     dedupe: [
       '@lezer/common',

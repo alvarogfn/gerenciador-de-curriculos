@@ -30,17 +30,24 @@ Testar isoladamente, sem DOM:
 - **Não medir CSS individual (`getComputedStyle`) nem afirmar nomes internos de
   classes** em specs de componente.
 
-## 3. Fronteiras mockadas
+## 3. Fronteiras mockadas e hub de testes
 
+- **Hub único:** importe `describe`, `it`, `expect`, `render`, `userEvent` e
+  `page` exclusivamente de `@/test/tools` (enforçado pelo `oxlint`). Use
+  `'vitest'` apenas para `vi`.
 - **OpenCode API:** mockar exclusivamente na fronteira de `transport.ts` (nunca
   espalhar mocks de `fetch` pelos componentes).
-- **Typst Engine:** injetar dublê que implemente `ITypstEngine` em testes de
-  editor/preview para manter a suíte rápida e determinística.
-- **Dexie:** usar banco isolado por teste com limpeza entre casos.
+- **Typst Engine:** usar `createTypstEngineStub` de
+  `src/test/stubs/typstEngineStub.ts` (implementa `ITypstEngine`) para evitar
+  WASM em testes de UI.
+- **Dexie:** roda em IndexedDB real no Chromium (Vitest Browser Mode), limpo
+  automaticamente em `src/test/setup.ts`.
+- **Contratos de bibliotecas:** cada `src/libraries/<lib>/` mantém sua própria
+  spec colocalizada (`*.spec.ts(x)`).
 
 ## Ordem de verificação e CI
 
-1. Análise estática (formatação, lint e typecheck).
-2. Testes unitários e de componente.
-3. Acessibilidade.
-4. Build de produção (incluindo SSR).
+1. `pnpm fmt:check` e `pnpm lint` (`oxfmt` + `oxlint`).
+2. `pnpm typecheck` (`react-router typegen` + `app`/`node`/`test`).
+3. `pnpm test:run` (Vitest Browser Mode em Chromium real).
+4. `pnpm build` (cliente + SSR).

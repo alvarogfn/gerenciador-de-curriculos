@@ -9,8 +9,8 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import type { AccessibilityIssue } from '@/services/typst/accessibilityLinter';
-import type { TypstDiagnostic } from '@/services/typst/engine';
+import type { AccessibilityIssue } from '../core/accessibilityLinter';
+import type { TypstDiagnostic } from '../core/engine';
 
 export interface TypstPreviewPaneProps {
   svgPages: string[];
@@ -168,9 +168,7 @@ export function TypstPreviewPane({
           <div className="flex h-full items-center justify-center">
             <div className="card-surface max-w-sm p-6 text-center">
               <p className="text-sm font-medium text-slate-800">
-                {isCompiling
-                  ? 'Compilando visualização…'
-                  : 'Preview disponível após compilação'}
+                {isCompiling ? 'Compilando visualização…' : 'Preview disponível após compilação'}
               </p>
               <p className="mt-1 text-xs text-slate-500">
                 A visualização é atualizada automaticamente enquanto você edita.

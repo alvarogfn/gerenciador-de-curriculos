@@ -11,8 +11,9 @@ inline na rota.
 
 Antes de escrever JSX novo:
 
-1. Inspecione `src/components/ui/`, `src/components/layout/` e
-   `src/features/<domínio>/` para reutilizar componentes existentes.
+1. Inspecione `src/components/ui/`, `src/components/layout/`,
+   `src/libraries/<lib>/react/` e `src/features/<domínio>/` para reutilizar
+   componentes existentes.
 2. Inspecione o tema/configuração do UnoCSS para reutilizar tokens semânticos e
    pares claro/escuro existentes.
 3. Verifique `package.json` para aproveitar bibliotecas já instaladas antes de

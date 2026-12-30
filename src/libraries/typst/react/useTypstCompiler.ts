@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getTypstEngine, type TypstDiagnostic } from '@/services/typst/engine';
+import { getTypstEngine, type TypstDiagnostic } from '../core/engine';
 
 export function useTypstCompiler(code: string, debounceMs = 300) {
   const [svgPages, setSvgPages] = useState<string[]>([]);
