@@ -76,21 +76,22 @@ export function AppHeader() {
 
   return (
     <>
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 py-2.5 backdrop-blur-sm">
-        <Link to="/" className="flex items-center gap-2.5 text-slate-900 no-underline">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-700 text-white shadow-sm">
-            <FileCode2 className="h-4.5 w-4.5" />
-          </div>
-          <div>
-            <div className="text-sm font-semibold leading-tight tracking-tight">CurriculoTypst</div>
-            <div className="text-[11px] text-slate-500 leading-tight">
-              Currículos em Typst &amp; gestão de vagas
+      <header className="shrink-0 border-b border-slate-200 bg-white/95 px-4 py-2.5 backdrop-blur-sm space-y-2.5">
+        {/* Row 1: Brand (left) + Navigation (right) */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link to="/" className="flex items-center gap-2.5 text-slate-900 no-underline">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-700 text-white shadow-sm">
+              <FileCode2 className="h-4.5 w-4.5" />
             </div>
-          </div>
-        </Link>
+            <div>
+              <div className="text-sm font-semibold leading-tight tracking-tight">CurriculoTypst</div>
+              <div className="text-[11px] text-slate-500 leading-tight">
+                Currículos em Typst &amp; gestão de vagas
+              </div>
+            </div>
+          </Link>
 
-        <div className="flex flex-wrap items-center justify-end gap-2 ml-auto">
-          <nav aria-label="Navegação principal" className="flex items-center gap-1">
+          <nav aria-label="Navegação principal" className="flex flex-wrap items-center justify-end gap-1 ml-auto">
             {[
               { to: '/', label: 'Início', icon: LayoutDashboard, end: true },
               { to: '/resumes', label: 'Currículos', icon: FileText, end: false },
@@ -114,15 +115,10 @@ export function AppHeader() {
               </NavLink>
             ))}
           </nav>
+        </div>
 
-          <div className="hidden h-5 w-px bg-slate-200 sm:block" aria-hidden="true" />
-
-          {backupMsg && (
-            <span className="badge-base bg-emerald-50 text-emerald-800 border border-emerald-200">
-              {backupMsg}
-            </span>
-          )}
-
+        {/* Row 2: Utility actions (left-aligned) */}
+        <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2">
           {folderStatus.supported ? (
             <button
               type="button"
@@ -199,6 +195,12 @@ export function AppHeader() {
             <Settings className="h-3.5 w-3.5" />
             {apiKey ? 'OpenCode conectado' : 'Configurar OpenCode'}
           </button>
+
+          {backupMsg && (
+            <span className="badge-base bg-emerald-50 text-emerald-800 border border-emerald-200">
+              {backupMsg}
+            </span>
+          )}
         </div>
       </header>
 
