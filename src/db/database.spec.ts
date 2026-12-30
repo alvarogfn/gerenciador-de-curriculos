@@ -1,5 +1,4 @@
-import 'fake-indexeddb/auto';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from '@/test/tools';
 import { CurriculoDatabase } from '@/db/database';
 import {
   buildJobSlug,
@@ -56,7 +55,11 @@ describe('CurriculoDatabase (Dexie v4)', () => {
       companySummary: 'Acme builds tools.',
       glassdoorInsights: { summary: 'Good culture', pros: ['Remote'], cons: [] },
       linkedinInsights: { summary: 'Growing', recentHighlights: [] },
-      interviewTips: { likelyTopics: ['Architecture'], sampleQuestions: [], preparationChecklist: [] },
+      interviewTips: {
+        likelyTopics: ['Architecture'],
+        sampleQuestions: [],
+        preparationChecklist: [],
+      },
       sources: [],
       generatedAt: now,
     });

@@ -1,5 +1,4 @@
-import 'fake-indexeddb/auto';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from '@/test/tools';
 import { db } from '@/db/database';
 import { evaluateResumeJobMatchDetailed } from '@/services/opencode/classifier';
 import {

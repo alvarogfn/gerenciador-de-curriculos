@@ -1,8 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import {
-  extractTypstCodeBlock,
-  extractPreamble,
-} from '@/services/opencode/templateTransfer';
+import { describe, expect, it } from '@/test/tools';
+import { extractTypstCodeBlock, extractPreamble } from '@/services/opencode/templateTransfer';
 import { extractJsonFromText, resolveOpencodeBaseUrl } from '@/services/opencode/transport';
 
 describe('OpenCode transport & parsing helpers', () => {
@@ -10,9 +7,15 @@ describe('OpenCode transport & parsing helpers', () => {
     expect(resolveOpencodeBaseUrl('server-proxy', '', 'https://opencode.ai')).toBe('/api/opencode');
     expect(resolveOpencodeBaseUrl('vite-proxy', '', 'https://opencode.ai')).toBe('/__opencode');
     expect(
-      resolveOpencodeBaseUrl('custom-proxy', 'https://my-proxy.example.com///', 'https://opencode.ai'),
+      resolveOpencodeBaseUrl(
+        'custom-proxy',
+        'https://my-proxy.example.com///',
+        'https://opencode.ai',
+      ),
     ).toBe('https://my-proxy.example.com');
-    expect(resolveOpencodeBaseUrl('direct', '', 'https://opencode.ai/')).toBe('https://opencode.ai');
+    expect(resolveOpencodeBaseUrl('direct', '', 'https://opencode.ai/')).toBe(
+      'https://opencode.ai',
+    );
   });
 
   it('extracts JSON wrapped in markdown fences', () => {
