@@ -23,6 +23,7 @@ import {
 } from '@/services/storage/localFolderSync';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { SettingsDialog } from './SettingsDialog';
+import { ThemeToggle } from './ThemeToggle';
 
 export function AppHeader() {
   const apiKey = useSettingsStore((s) => s.apiKey);
@@ -92,7 +93,10 @@ export function AppHeader() {
             </div>
           </Link>
 
-          <nav aria-label="Navegação principal" className="flex flex-wrap items-center justify-end gap-1 ml-auto">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 ml-auto">
+            <ThemeToggle />
+            <div className="h-5 w-px bg-slate-200 dark:bg-slate-700" aria-hidden="true" />
+            <nav aria-label="Navegação principal" className="flex flex-wrap items-center justify-end gap-1">
             {[
               { to: '/', label: 'Início', icon: LayoutDashboard, end: true },
               { to: '/resumes', label: 'Currículos', icon: FileText, end: false },
@@ -106,8 +110,8 @@ export function AppHeader() {
                 className={({ isActive }) =>
                   `inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors no-underline ${
                     isActive
-                      ? 'bg-teal-50 text-teal-800 border border-teal-200/80'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-transparent'
+                      ? 'bg-teal-50 text-teal-800 border border-teal-200/80 dark:bg-teal-950/70 dark:text-teal-300 dark:border-teal-800'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-transparent dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100'
                   }`
                 }
               >
@@ -115,7 +119,8 @@ export function AppHeader() {
                 {label}
               </NavLink>
             ))}
-          </nav>
+            </nav>
+          </div>
         </div>
 
         {/* Row 2: Utility actions (left-aligned) */}

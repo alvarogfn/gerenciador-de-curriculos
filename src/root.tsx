@@ -30,16 +30,20 @@ export const links: LinksFunction = () => [
   },
 ];
 
+// Applies saved theme or OS preference before first paint to prevent flash
+const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('curriculo-typst:theme');var d=s?s==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('dark',d);}catch(e){}})();`;
+
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <Meta />
         <Links />
       </head>
-      <body className="bg-[#F6F5F1] text-slate-900 font-sans antialiased">
+      <body className="bg-[#F6F5F1] text-slate-900 dark:bg-[#0b1120] dark:text-slate-100 font-sans antialiased">
         {children}
         <ScrollRestoration />
         <Scripts />
@@ -64,10 +68,10 @@ export function ErrorBoundary({ error }: { error: unknown }) {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#F6F5F1] p-6">
+    <main className="flex min-h-screen items-center justify-center bg-[#F6F5F1] dark:bg-[#0b1120] p-6">
       <div className="card-surface max-w-md p-6 text-center space-y-2">
-        <h1 className="text-lg font-semibold text-slate-900">{title}</h1>
-        <p className="text-sm text-slate-600">{details}</p>
+        <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{title}</h1>
+        <p className="text-sm text-slate-600 dark:text-slate-300">{details}</p>
         <a href="/" className="btn-primary inline-flex mt-2">
           Voltar ao início
         </a>

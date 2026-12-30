@@ -9,6 +9,17 @@
   --text-muted: #475569;
 }
 
+html.dark {
+  color-scheme: dark;
+  --surface-canvas: #0b1120;
+  --surface-card: #0f172a;
+  --border-subtle: #1e293b;
+  --accent-primary: #14b8a6;
+  --accent-primary-hover: #2dd4bf;
+  --text-primary: #f1f5f9;
+  --text-muted: #94a3b8;
+}
+
 html,
 body,
 #root {
@@ -63,6 +74,77 @@ dialog::backdrop {
   color: #94a3b8 !important;
 }
 
+/* Dark mode surfaces & CodeMirror */
+html.dark [class*='bg-[#F6F5F1]'] {
+  background-color: var(--surface-canvas) !important;
+}
+
+html.dark [class*='bg-[#E8E6DF]'] {
+  background-color: #0f172a !important;
+}
+
+html.dark header {
+  background-color: rgba(15, 23, 42, 0.94) !important;
+  border-color: #1e293b !important;
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/95 {
+  background-color: #0f172a;
+}
+
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/70,
+html.dark .bg-slate-50\/80 {
+  background-color: #131c2e;
+}
+
+html.dark .bg-slate-100 {
+  background-color: #1e293b;
+}
+
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-200\/90,
+html.dark .border-slate-300 {
+  border-color: #334155;
+}
+
+html.dark .text-slate-900,
+html.dark .text-slate-800 {
+  color: #f1f5f9;
+}
+
+html.dark .text-slate-700,
+html.dark .text-slate-600 {
+  color: #cbd5e1;
+}
+
+html.dark .text-slate-500,
+html.dark .text-slate-400 {
+  color: #94a3b8;
+}
+
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-100:hover {
+  background-color: #1e293b;
+}
+
+html.dark .cm-editor {
+  background-color: #0f172a;
+  color: #e2e8f0;
+}
+
+html.dark .cm-gutters {
+  background-color: #131c2e !important;
+  border-right-color: #1e293b !important;
+  color: #64748b !important;
+}
+
+html.dark .cm-activeLine {
+  background-color: rgba(30, 41, 59, 0.55) !important;
+}
+
 /* Resizable panel separators (react-resizable-panels v4) */
 [data-separator] {
   position: relative;
@@ -88,6 +170,10 @@ dialog::backdrop {
   border-radius: 9999px;
   background-color: #cbd5e1;
   transition: background-color 150ms ease, transform 150ms ease;
+}
+
+html.dark [data-separator]::after {
+  background-color: #334155;
 }
 
 [data-separator][aria-orientation='vertical']::after {
@@ -129,7 +215,7 @@ dialog::backdrop {
   background-color: rgba(100, 116, 139, 0.7);
 }
 
-/* Typst SVG Preview page shadows */
+/* Typst SVG Preview keeps white paper background in both light and dark modes */
 .typst-svg-page svg {
   display: block;
   width: 100%;
