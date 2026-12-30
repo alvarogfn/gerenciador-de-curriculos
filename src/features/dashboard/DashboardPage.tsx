@@ -26,15 +26,17 @@ export function DashboardPage() {
     <div className="flex h-screen flex-col overflow-hidden bg-[#F6F5F1]">
       <AppHeader />
       <main className="min-h-0 flex-1 overflow-hidden">
-        <Group orientation="horizontal" className="h-full w-full">
-          <Panel defaultSize={48} minSize={28} className="min-w-0 overflow-hidden">
-            <ResumeColumn resumes={resumes} matches={matches} focusedJob={focusedJob} />
-          </Panel>
-          <Separator aria-label="Redimensionar colunas" />
-          <Panel defaultSize={52} minSize={28} className="min-w-0 overflow-hidden">
-            <JobColumn jobs={jobs} resumes={resumes} matches={matches} />
-          </Panel>
-        </Group>
+        <div className="page-container h-full overflow-hidden">
+          <Group orientation="horizontal" className="h-full w-full">
+            <Panel defaultSize={30} minSize={20} className="min-w-0 overflow-hidden">
+              <ResumeColumn resumes={resumes} matches={matches} focusedJob={focusedJob} />
+            </Panel>
+            <Separator aria-label="Redimensionar colunas" />
+            <Panel defaultSize={70} minSize={35} className="min-w-0 overflow-hidden">
+              <JobColumn jobs={jobs} resumes={resumes} matches={matches} />
+            </Panel>
+          </Group>
+        </div>
       </main>
     </div>
   );

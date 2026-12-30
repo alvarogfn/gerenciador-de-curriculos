@@ -76,7 +76,8 @@ export function AppHeader() {
 
   return (
     <>
-      <header className="shrink-0 border-b border-slate-200 bg-white/95 px-4 py-2.5 backdrop-blur-sm space-y-2.5">
+      <header className="shrink-0 border-b border-slate-200 bg-white/95 py-2.5 backdrop-blur-sm">
+        <div className="page-container px-4 space-y-2.5">
         {/* Row 1: Brand (left) + Navigation (right) */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link to="/" className="flex items-center gap-2.5 text-slate-900 no-underline">
@@ -201,6 +202,7 @@ export function AppHeader() {
               {backupMsg}
             </span>
           )}
+        </div>
         </div>
       </header>
 

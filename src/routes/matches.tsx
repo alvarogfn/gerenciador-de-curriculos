@@ -136,7 +136,7 @@ function MatchesContent() {
   const activeJob = activeMatch ? jobById.get(activeMatch.jobId) : undefined;
 
   return (
-    <div className="mx-auto max-w-7xl p-4 sm:p-6 space-y-5">
+    <div className="page-container p-4 sm:p-6 space-y-5">
       {/* Header bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>

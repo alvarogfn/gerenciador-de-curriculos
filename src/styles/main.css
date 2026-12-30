@@ -19,6 +19,18 @@ body,
   color: var(--text-primary);
 }
 
+.page-container {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+}
+
+@media (min-width: 640px) {
+  .page-container {
+    width: min(100%, calc(100vw - 2rem));
+  }
+}
+
 /* Native dialog scroll containment per Modern Web Guidance */
 dialog:modal {
   overscroll-behavior: contain;

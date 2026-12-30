@@ -19,8 +19,13 @@ export default function ResumesListRoute() {
   const focusedJob = jobs.find((j) => j.id === focusedJobId) ?? jobs[0] ?? null;
 
   return (
-    <div className="mx-auto flex h-full max-w-5xl flex-col overflow-hidden">
-      <ResumeColumn resumes={resumes} matches={matches} focusedJob={focusedJob} />
+    <div className="page-container flex h-full flex-col overflow-hidden">
+      <ResumeColumn
+        resumes={resumes}
+        matches={matches}
+        focusedJob={focusedJob}
+        variant="page"
+      />
     </div>
   );
 }

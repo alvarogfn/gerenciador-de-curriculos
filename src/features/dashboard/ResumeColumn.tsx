@@ -19,6 +19,7 @@ export interface ResumeColumnProps {
   resumes: ResumeDocument[];
   matches: MatchEvaluation[];
   focusedJob: JobPosting | null;
+  variant?: 'column' | 'page';
 }
 
 function getScoreBadgeClass(score: number): string {
@@ -27,7 +28,13 @@ function getScoreBadgeClass(score: number): string {
   return 'bg-rose-50 text-rose-800 border border-rose-200';
 }
 
-export function ResumeColumn({ resumes, matches, focusedJob }: ResumeColumnProps) {
+export function ResumeColumn({
+  resumes,
+  matches,
+  focusedJob,
+  variant = 'column',
+}: ResumeColumnProps) {
+  const isPage = variant === 'page';
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [query, setQuery] = useState('');
@@ -96,8 +103,17 @@ export function ResumeColumn({ resumes, matches, focusedJob }: ResumeColumnProps
   };
 
   return (
-    <section className="flex h-full flex-col bg-[#F6F5F1] overflow-hidden" aria-label="Currículos">
-      <div className="border-b border-slate-200 bg-white px-4 py-3 space-y-2.5">
+    <section
+      className={`flex h-full flex-col bg-[#F6F5F1] ${isPage ? 'p-4 sm:p-6 gap-4 overflow-auto' : 'overflow-hidden'}`}
+      aria-label="Currículos"
+    >
+      <div
+        className={
+          isPage
+            ? 'card-surface w-full md:w-fit md:min-w-[400px] md:max-w-[540px] p-3.5 space-y-2.5 shrink-0'
+            : 'border-b border-slate-200 bg-white px-4 py-3 space-y-2.5'
+        }
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-semibold text-slate-900">
@@ -145,7 +161,7 @@ export function ResumeColumn({ resumes, matches, focusedJob }: ResumeColumnProps
           />
         </div>
 
-        {/* Multi-upload dropzone (RF-1) */}
+        {/* Multi-upload dropzone */}
         <div
           onDragOver={(e) => {
             e.preventDefault();
@@ -198,12 +214,20 @@ export function ResumeColumn({ resumes, matches, focusedJob }: ResumeColumnProps
         )}
       </div>
 
-      {/* List */}
-      <div className="flex-1 overflow-auto p-3 space-y-2.5">
+      {/* List / Grid */}
+      <div
+        className={
+          isPage
+            ? filtered.length === 0
+              ? 'w-full'
+              : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 items-start'
+            : 'flex-1 overflow-auto p-3 space-y-2.5'
+        }
+      >
         {filtered.length === 0 ? (
           <div className="card-surface p-6 text-center text-sm text-slate-500">
             Nenhum currículo ainda. Envie arquivos acima ou clique em <strong>Novo</strong> para
-            começar com um template Typst acessível.
+            começar.
           </div>
         ) : (
           filtered.map((resume) => {

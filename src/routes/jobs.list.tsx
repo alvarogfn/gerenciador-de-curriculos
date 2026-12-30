@@ -16,8 +16,8 @@ export default function JobsListRoute() {
   const matches = useLiveQuery(() => db.matches.toArray(), []) ?? [];
 
   return (
-    <div className="mx-auto flex h-full max-w-5xl flex-col overflow-hidden">
-      <JobColumn jobs={jobs} resumes={resumes} matches={matches} />
+    <div className="page-container flex h-full flex-col overflow-hidden">
+      <JobColumn jobs={jobs} resumes={resumes} matches={matches} variant="page" />
     </div>
   );
 }
