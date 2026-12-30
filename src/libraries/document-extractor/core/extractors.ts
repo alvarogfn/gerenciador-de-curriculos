@@ -1,5 +1,5 @@
 import mammoth from 'mammoth';
-import { sanitizeHtml } from './sanitize';
+import { sanitizeHtml } from '@/utils/sanitize';
 import type { ExtractedFileContent, SupportedFormat, TextItemLike } from './types';
 
 export function detectFormat(fileName: string): SupportedFormat {
@@ -69,19 +69,20 @@ async function extractPdfText(file: File): Promise<string> {
   const buffer = await file.arrayBuffer();
   const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer) });
   const pdf = await loadingTask.promise;
-  const pageTexts: string[] = [];
-
-  for (let i = 1; i <= pdf.numPages; i++) {
-    const page = await pdf.getPage(i);
-    const content = await page.getTextContent();
-    const items: TextItemLike[] = [];
-    for (const item of content.items) {
-      if ('str' in item && 'transform' in item && typeof item.str === 'string') {
-        items.push({ str: item.str, transform: item.transform });
+  const pageIndices = Array.from({ length: pdf.numPages }, (_, index) => index + 1);
+  const pageTexts = await Promise.all(
+    pageIndices.map(async (pageNumber) => {
+      const page = await pdf.getPage(pageNumber);
+      const content = await page.getTextContent();
+      const items: TextItemLike[] = [];
+      for (const item of content.items) {
+        if ('str' in item && 'transform' in item && typeof item.str === 'string') {
+          items.push({ str: item.str, transform: item.transform });
+        }
       }
-    }
-    pageTexts.push(groupPdfItemsIntoLines(items));
-  }
+      return groupPdfItemsIntoLines(items);
+    }),
+  );
 
   return pageTexts.filter(Boolean).join('\n\n');
 }

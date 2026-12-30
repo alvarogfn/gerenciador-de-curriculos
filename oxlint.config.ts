@@ -13,6 +13,10 @@ const ENCAPSULATED_EXTERNAL_PATTERNS = [
     group: ['pdfjs-dist', 'pdfjs-dist/*', 'mammoth'],
     message: "Importe extratores de documento exclusivamente via 'libraries/document-extractor'.",
   },
+  {
+    group: ['dompurify'],
+    message: "Importe sanitizeHtml/sanitizeSvg exclusivamente via '@/utils/sanitize'.",
+  },
 ];
 
 const DEEP_LIBRARY_IMPORT_PATTERNS = [
@@ -55,7 +59,13 @@ export default defineConfig({
     },
     {
       files: ['src/**/*.ts', 'src/**/*.tsx'],
-      excludeFiles: ['src/libraries/**', 'src/routes/**', 'src/features/**', 'src/components/**'],
+      excludeFiles: [
+        'src/libraries/**',
+        'src/routes/**',
+        'src/features/**',
+        'src/components/**',
+        'src/utils/sanitize.ts',
+      ],
       rules: {
         'no-restricted-imports': [
           'error',

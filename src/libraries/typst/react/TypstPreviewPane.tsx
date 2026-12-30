@@ -1,4 +1,3 @@
-import DOMPurify from 'dompurify';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -8,7 +7,8 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { sanitizeSvg } from '@/utils/sanitize';
 import type { AccessibilityIssue } from '../core/accessibilityLinter';
 import type { TypstDiagnostic } from '../core/engine';
 
@@ -23,6 +23,11 @@ export interface TypstPreviewPaneProps {
   isExporting?: boolean;
 }
 
+interface SanitizedPageEntry {
+  readonly html: { readonly __html: string };
+  readonly key: string;
+}
+
 export function TypstPreviewPane({
   svgPages,
   isCompiling,
@@ -35,16 +40,30 @@ export function TypstPreviewPane({
 }: TypstPreviewPaneProps) {
   const [zoom, setZoom] = useState(1);
 
-  const sanitizedPages = useMemo(
-    () =>
-      svgPages.map((svg) =>
-        DOMPurify.sanitize(svg, {
-          USE_PROFILES: { svg: true, svgFilters: true },
-          ADD_TAGS: ['use', 'style'],
-          ADD_ATTR: ['xlink:href', 'href', 'viewBox', 'preserveAspectRatio', 'data-tid'],
-        }),
-      ),
-    [svgPages],
+  const sanitizedPages = useMemo<readonly SanitizedPageEntry[]>(() => {
+    const seen = new Map<string, number>();
+    return svgPages.map((svg) => {
+      const clean = sanitizeSvg(svg);
+      const count = (seen.get(clean) ?? 0) + 1;
+      seen.set(clean, count);
+      return {
+        html: { __html: clean },
+        key: `${clean.length}:${clean.slice(0, 24)}:${clean.slice(-24)}:${count}`,
+      };
+    });
+  }, [svgPages]);
+
+  const handleZoomOut = useCallback(() => {
+    setZoom((z) => Math.max(0.5, Number((z - 0.1).toFixed(2))));
+  }, []);
+
+  const handleZoomIn = useCallback(() => {
+    setZoom((z) => Math.min(2, Number((z + 0.1).toFixed(2))));
+  }, []);
+
+  const containerStyle = useMemo(
+    () => ({ maxWidth: `${Math.round(780 * zoom)}px`, width: `${Math.round(100 * zoom)}%` }),
+    [zoom],
   );
 
   const errorDiagnostics = diagnostics.filter((d) => d.severity === 'error');
@@ -92,7 +111,7 @@ export function TypstPreviewPane({
             type="button"
             className="btn-ghost p-1.5"
             aria-label="Diminuir zoom"
-            onClick={() => setZoom((z) => Math.max(0.5, Number((z - 0.1).toFixed(2))))}
+            onClick={handleZoomOut}
           >
             <ZoomOut className="h-4 w-4" />
           </button>
@@ -103,7 +122,7 @@ export function TypstPreviewPane({
             type="button"
             className="btn-ghost p-1.5"
             aria-label="Aumentar zoom"
-            onClick={() => setZoom((z) => Math.min(2, Number((z + 0.1).toFixed(2))))}
+            onClick={handleZoomIn}
           >
             <ZoomIn className="h-4 w-4" />
           </button>
@@ -139,8 +158,8 @@ export function TypstPreviewPane({
         <div className="border-b border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800 max-h-28 overflow-auto">
           <div className="font-semibold mb-1">Diagnósticos do compilador Typst:</div>
           <ul className="list-disc pl-4 space-y-0.5 font-mono">
-            {errorDiagnostics.slice(0, 6).map((d, i) => (
-              <li key={`${d.message}-${i}`}>
+            {errorDiagnostics.slice(0, 6).map((d) => (
+              <li key={`${d.line ?? 0}:${d.column ?? 0}:${d.message}`}>
                 {d.line ? `L${d.line}: ` : ''}
                 {d.message}
               </li>
@@ -154,13 +173,13 @@ export function TypstPreviewPane({
         {sanitizedPages.length > 0 ? (
           <div
             className="mx-auto flex flex-col items-center gap-5 transition-transform origin-top"
-            style={{ width: `${Math.round(100 * zoom)}%`, maxWidth: `${Math.round(780 * zoom)}px` }}
+            style={containerStyle}
           >
-            {sanitizedPages.map((svgHtml, index) => (
+            {sanitizedPages.map((entry) => (
               <div
-                key={index}
+                key={entry.key}
                 className="typst-svg-page w-full rounded-sm bg-white shadow-[0_6px_24px_rgba(15,23,42,0.12)] ring-1 ring-slate-900/5 overflow-hidden"
-                dangerouslySetInnerHTML={{ __html: svgHtml }}
+                dangerouslySetInnerHTML={entry.html}
               />
             ))}
           </div>
