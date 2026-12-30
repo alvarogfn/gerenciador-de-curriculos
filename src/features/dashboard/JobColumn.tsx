@@ -5,6 +5,7 @@ import {
   ExternalLink,
   Filter,
   Loader2,
+  Lock,
   Plus,
   Search,
   Sparkles,
@@ -14,7 +15,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Popover } from '@/components/ui/Popover';
 import { evaluateResumeJobMatch } from '@/services/opencode/classifier';
-import { deleteJob, updateJobStatus } from '@/services/storage/jobRepository';
+import { deleteJob, isJobFrozen, updateJobStatus } from '@/services/storage/jobRepository';
 import { useSettingsStore } from '@/stores/settingsStore';
 import {
   APPLICATION_STATUS_META,
@@ -111,6 +112,10 @@ export function JobColumn({ jobs, resumes, matches, variant = 'column' }: JobCol
   };
 
   const handleAnalyzeJob = async (job: JobPosting) => {
+    if (isJobFrozen(job)) {
+      setAnalyzeError('Esta vaga está congelada com um currículo vinculado.');
+      return;
+    }
     if (resumes.length === 0) {
       setAnalyzeError('Envie ao menos um currículo na coluna esquerda para analisar a aderência.');
       return;
@@ -389,7 +394,13 @@ export function JobColumn({ jobs, resumes, matches, variant = 'column' }: JobCol
                 </div>
 
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {isJobFrozen(job) && (
+                      <span className="badge-base border border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-200">
+                        <Lock className="h-3 w-3" />
+                        Congelada
+                      </span>
+                    )}
                     {best && (
                       <span className="badge-base bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">
                         Melhor match: {best.scorePercent}%
@@ -415,13 +426,23 @@ export function JobColumn({ jobs, resumes, matches, variant = 'column' }: JobCol
                       e.stopPropagation();
                       void handleAnalyzeJob(job);
                     }}
-                    disabled={isAnalyzing}
+                    disabled={isAnalyzing || isJobFrozen(job)}
+                    title={
+                      isJobFrozen(job)
+                        ? 'Vaga congelada com currículo vinculado'
+                        : 'Analisar aderência dos currículos'
+                    }
                     className="btn-secondary text-xs py-1 px-2.5"
                   >
                     {isAnalyzing ? (
                       <>
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
                         Analisando…
+                      </>
+                    ) : isJobFrozen(job) ? (
+                      <>
+                        <Lock className="h-3.5 w-3.5 text-amber-700" />
+                        Avaliação pausada
                       </>
                     ) : (
                       <>

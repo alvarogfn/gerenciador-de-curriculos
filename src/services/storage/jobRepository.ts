@@ -41,6 +41,38 @@ export async function updateJobStatus(id: string, status: ApplicationStatus): Pr
   await db.jobs.update(id, { status, updatedAt: Date.now() });
 }
 
+export function isJobFrozen(job: Pick<JobPosting, 'appliedResumeId'> | undefined | null): boolean {
+  return Boolean(job?.appliedResumeId);
+}
+
+export async function linkResumeToJob(jobId: string, resumeId: string): Promise<void> {
+  const job = await db.jobs.get(jobId);
+  if (!job) {
+    throw new Error('Vaga não encontrada.');
+  }
+  const now = Date.now();
+  const nextStatus: ApplicationStatus =
+    job.status === 'saved' || job.status === 'tailoring' ? 'applied' : job.status;
+  await db.jobs.update(jobId, {
+    appliedResumeId: resumeId,
+    appliedAt: now,
+    status: nextStatus,
+    updatedAt: now,
+  });
+}
+
+export async function unlinkResumeFromJob(jobId: string): Promise<void> {
+  const job = await db.jobs.get(jobId);
+  if (!job) {
+    throw new Error('Vaga não encontrada.');
+  }
+  await db.jobs.update(jobId, {
+    appliedResumeId: undefined,
+    appliedAt: undefined,
+    updatedAt: Date.now(),
+  });
+}
+
 export async function deleteJob(id: string): Promise<void> {
   await db.transaction('rw', db.jobs, db.matches, db.researchReports, async () => {
     await db.matches.where('jobId').equals(id).delete();

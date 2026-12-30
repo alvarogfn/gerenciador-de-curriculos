@@ -16,10 +16,11 @@ export interface ModalRouteDialogProps {
   title: string;
   headerActions?: ReactNode;
   children: ReactNode;
-  size?: 'lg' | 'xl' | 'full';
+  size?: 'sm' | 'lg' | 'xl' | 'full';
 }
 
 const SIZE_CLASSES: Record<NonNullable<ModalRouteDialogProps['size']>, string> = {
+  sm: 'w-[min(460px,94vw)] max-h-[85vh]',
   lg: 'w-[min(920px,96vw)] max-h-[90vh]',
   xl: 'w-[min(1220px,96vw)] h-[min(860px,92vh)]',
   full: 'w-[96vw] h-[94vh]',

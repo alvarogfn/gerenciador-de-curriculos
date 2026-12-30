@@ -95,6 +95,12 @@ export async function evaluateResumeJobMatchDetailed(
   resume: ResumeDocument,
   options: EvaluateMatchOptions = {},
 ): Promise<EvaluateMatchWithRunResult> {
+  if (job.appliedResumeId) {
+    throw new Error(
+      'Esta vaga está congelada com um currículo vinculado. Desvincule o currículo para avaliar a aderência novamente.',
+    );
+  }
+
   const resumeText = (options.overrideResumeText ?? (resume.plainTextCache || resume.typstCode)).trim();
   const contentHash = await computeContentHash(`${job.id}::${job.description}::${resumeText}`);
   const matchId = `${job.id}::${resume.id}`;

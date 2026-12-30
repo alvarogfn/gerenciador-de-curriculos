@@ -4,6 +4,7 @@ import {
   FileBarChart2,
   FileCode2,
   Loader2,
+  Lock,
   Network,
   RefreshCw,
   Sparkles,
@@ -15,6 +16,7 @@ import { AppHeader } from '@/components/layout/AppHeader';
 import { ClientOnly } from '@/components/ui/ClientOnly';
 import { db } from '@/db/database';
 import { evaluateResumeJobMatch } from '@/services/opencode/classifier';
+import { isJobFrozen } from '@/services/storage/jobRepository';
 import type { JobPosting, MatchEvaluation, ResumeDocument } from '@/types/domain';
 
 function scoreColor(score: number): string {
@@ -102,6 +104,7 @@ function MatchesContent() {
     setIsEvaluatingAll(true);
     try {
       for (const job of jobs) {
+        if (isJobFrozen(job)) continue;
         for (const resume of resumes) {
           const id = `${job.id}::${resume.id}`;
           if (!matchById.has(id)) {
@@ -120,7 +123,7 @@ function MatchesContent() {
     if (!activeMatch) return;
     const job = jobById.get(activeMatch.jobId);
     const resume = resumeById.get(activeMatch.resumeId);
-    if (!job || !resume) return;
+    if (!job || !resume || isJobFrozen(job)) return;
     setError(null);
     setIsRecalculating(true);
     try {
@@ -132,9 +135,13 @@ function MatchesContent() {
     }
   };
 
-  const missingPairsCount = Math.max(0, resumes.length * jobs.length - matches.length);
+  const unfrozenJobs = jobs.filter((j) => !isJobFrozen(j));
+  const missingPairsCount = unfrozenJobs.reduce((acc, job) => {
+    return acc + resumes.filter((r) => !matchById.has(`${job.id}::${r.id}`)).length;
+  }, 0);
   const activeResume = activeMatch ? resumeById.get(activeMatch.resumeId) : undefined;
   const activeJob = activeMatch ? jobById.get(activeMatch.jobId) : undefined;
+  const activeJobFrozen = isJobFrozen(activeJob);
 
   return (
     <div className="page-container p-4 sm:p-6 space-y-5">
@@ -514,12 +521,32 @@ function MatchesContent() {
                   </div>
                 )}
 
+                {activeJobFrozen && (
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50/80 px-2.5 py-2 text-[11px] text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+                    <span className="inline-flex items-center gap-1 font-medium">
+                      <Lock className="h-3.5 w-3.5 shrink-0" />
+                      Vaga congelada (currículo vinculado)
+                    </span>
+                    <Link
+                      to={`/jobs/${activeJob.id}`}
+                      className="underline font-semibold text-inherit shrink-0"
+                    >
+                      Gerenciar
+                    </Link>
+                  </div>
+                )}
+
                 <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
                   <button
                     type="button"
                     className="btn-secondary text-xs py-1.5 px-2.5"
                     onClick={handleRecalculateActive}
-                    disabled={isRecalculating}
+                    disabled={isRecalculating || activeJobFrozen}
+                    title={
+                      activeJobFrozen
+                        ? 'Desvincule o currículo na vaga para recalcular'
+                        : 'Recalcular aderência'
+                    }
                   >
                     {isRecalculating ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />

@@ -75,6 +75,8 @@ export interface JobPosting {
   status: ApplicationStatus;
   notes?: string;
   researchReportId?: string;
+  appliedResumeId?: string;
+  appliedAt?: number;
   createdAt: number;
   updatedAt: number;
 }
