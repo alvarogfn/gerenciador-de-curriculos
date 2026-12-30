@@ -94,7 +94,7 @@ export function resolveProviderApiKey(request: Request, provider: ApiProvider): 
     return validateApiKeyFormat(headerKey);
   }
   const envName = ENV_KEY_BY_PROVIDER[provider];
-  const envKey = process.env[envName];
+  const envKey = typeof process !== 'undefined' ? process.env[envName] : undefined;
   if (envKey && envKey.trim() !== '') {
     return validateApiKeyFormat(envKey);
   }
