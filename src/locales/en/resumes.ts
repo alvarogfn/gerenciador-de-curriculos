@@ -34,6 +34,13 @@ export const resumesEn = {
   sourceAi: 'Before AI',
   sourceManual: 'Manual',
   sourceRestore: 'Backup',
+  themesCard: {
+    cta: 'Open Themes',
+    description:
+      'Manage Typst templates with double-mustache placeholders linked to your Master Resume.',
+    summary: '{{total}} theme(s) available ({{custom}} custom)',
+    title: 'Resume Themes',
+  },
   viewEditor: 'Editor',
   viewPreview: 'Preview',
   viewSplit: 'Split',

@@ -31,6 +31,13 @@ export const resumesPt = {
   sourceAi: 'Antes da IA',
   sourceManual: 'Manual',
   sourceRestore: 'Backup',
+  themesCard: {
+    cta: 'Abrir Temas',
+    description:
+      'Gerencie templates Typst com placeholders double mustache vinculados ao Currículo Mestre.',
+    summary: '{{total}} tema(s) disponível(is) ({{custom}} personalizado(s))',
+    title: 'Temas de Currículo',
+  },
   viewEditor: 'Editor',
   viewPreview: 'Preview',
   viewSplit: 'Split',
