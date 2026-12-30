@@ -145,9 +145,9 @@ export function JobColumn({ jobs, matches, resumes, variant = 'column' }: JobCol
           isPage
             ? cx(
                 cardStyles(),
-                'w-full md:w-fit md:min-w-[400px] md:max-w-[540px] p-3.5 space-y-2.5 shrink-0',
+                'mb-3 w-full md:w-fit md:min-w-[400px] md:max-w-[540px] p-3.5 space-y-2.5 shrink-0',
               )
-            : 'border-b border-slate-200 bg-white px-4 py-3 space-y-2.5'
+            : cx(cardStyles(), 'mx-3 mt-3 mb-3 px-4 py-3 space-y-2.5 shrink-0')
         }
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -299,7 +299,7 @@ export function JobColumn({ jobs, matches, resumes, variant = 'column' }: JobCol
             ? filteredJobs.length === 0
               ? 'w-full'
               : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 items-start'
-            : 'flex-1 overflow-auto p-3 space-y-2.5'
+            : 'flex-1 overflow-auto px-3 pb-3 space-y-2.5'
         }
       >
         {filteredJobs.length === 0 ? (
