@@ -1,14 +1,6 @@
 import { buttonStyles } from '@/components/ui/button/styles';
 import { cx } from 'cva';
-import {
-  Briefcase,
-  FileCode2,
-  FileText,
-  LayoutDashboard,
-  Network,
-  Settings,
-  ShieldCheck,
-} from 'lucide-react';
+import { Briefcase, FileCode2, FileText, LayoutDashboard, Network, Settings } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink } from 'react-router';
 import { useSettingsStore } from '@/stores/settings-store';
@@ -51,7 +43,6 @@ export function AppHeader() {
             >
               {[
                 { end: true, icon: LayoutDashboard, label: t('nav.home'), to: '/' },
-                { end: false, icon: ShieldCheck, label: t('nav.master'), to: '/master-resume' },
                 { end: false, icon: FileText, label: t('nav.resumes'), to: '/resumes' },
                 { end: false, icon: Briefcase, label: t('nav.jobs'), to: '/jobs' },
                 { end: false, icon: Network, label: t('nav.matches'), to: '/matches' },

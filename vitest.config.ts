@@ -15,6 +15,8 @@ export default defineConfig({
       '@codemirror/state',
       '@codemirror/view',
       'codemirror-lang-typst/lezer',
+      'dexie',
+      'dexie-react-hooks',
       'react',
       'react-dom',
       'react-router',
