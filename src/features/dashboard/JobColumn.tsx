@@ -1,9 +1,12 @@
 import {
   Briefcase,
+  Check,
   ChevronDown,
   ExternalLink,
+  Filter,
   Loader2,
   Plus,
+  Search,
   Sparkles,
   Trash2,
 } from 'lucide-react';
@@ -37,6 +40,7 @@ export function JobColumn({ jobs, resumes, matches }: JobColumnProps) {
 
   const [showForm, setShowForm] = useState(false);
   const [statusFilter, setStatusFilter] = useState<ApplicationStatus | 'all'>('all');
+  const [query, setQuery] = useState('');
   const [analyzingJobId, setAnalyzingJobId] = useState<string | null>(null);
   const [analyzeError, setAnalyzeError] = useState<string | null>(null);
 
@@ -59,9 +63,36 @@ export function JobColumn({ jobs, resumes, matches }: JobColumnProps) {
     return map;
   }, [matches]);
 
+  const statusCounts = useMemo(() => {
+    const counts: Record<ApplicationStatus, number> = {
+      saved: 0,
+      tailoring: 0,
+      applied: 0,
+      interview: 0,
+      offer: 0,
+      rejected: 0,
+      archived: 0,
+    };
+    for (const j of jobs) {
+      counts[j.status] = (counts[j.status] ?? 0) + 1;
+    }
+    return counts;
+  }, [jobs]);
+
   const filteredJobs = useMemo(() => {
-    return jobs.filter((j) => statusFilter === 'all' || j.status === statusFilter);
-  }, [jobs, statusFilter]);
+    const q = query.trim().toLowerCase();
+    return jobs.filter((j) => {
+      if (statusFilter !== 'all' && j.status !== statusFilter) return false;
+      if (!q) return true;
+      const statusLabel = APPLICATION_STATUS_META[j.status].label.toLowerCase();
+      return (
+        j.title.toLowerCase().includes(q) ||
+        j.company.toLowerCase().includes(q) ||
+        (j.location?.toLowerCase().includes(q) ?? false) ||
+        statusLabel.includes(q)
+      );
+    });
+  }, [jobs, statusFilter, query]);
 
   const handleCreateJob = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -123,37 +154,123 @@ export function JobColumn({ jobs, resumes, matches }: JobColumnProps) {
           </button>
         </div>
 
-        {/* Status filter pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-          <button
-            type="button"
-            onClick={() => setStatusFilter('all')}
-            className={`badge-base cursor-pointer border ${
-              statusFilter === 'all'
-                ? 'bg-slate-900 text-white border-slate-900'
-                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-            }`}
-          >
-            Todas
-          </button>
-          {STATUS_OPTIONS.map((st) => {
-            const meta = APPLICATION_STATUS_META[st];
-            return (
-              <button
-                key={st}
-                type="button"
-                onClick={() => setStatusFilter(st)}
-                className={`badge-base cursor-pointer border ${
-                  statusFilter === st
-                    ? 'bg-slate-900 text-white border-slate-900'
-                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-                }`}
-              >
-                {meta.label}
-              </button>
-            );
-          })}
+        {/* Search + Status filter dropdown (Floating UI Popover) */}
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1 min-w-0">
+            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
+            <input
+              type="search"
+              className="input-base pl-8 py-1.5 text-xs"
+              placeholder="Buscar por nome, empresa, local ou status…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+
+          <Popover
+            placement="bottom-end"
+            className="w-52"
+            trigger={({ ref, onClick, 'aria-expanded': expanded, 'aria-controls': controls }) => {
+              const activeMeta =
+                statusFilter === 'all' ? null : APPLICATION_STATUS_META[statusFilter];
+              return (
+                <button
+                  ref={ref}
+                  type="button"
+                  onClick={onClick}
+                  aria-expanded={expanded}
+                  aria-controls={controls}
+                  aria-label="Filtrar vagas por status"
+                  className={`btn-secondary shrink-0 text-xs py-1.5 px-2.5 ${
+                    activeMeta ? 'border-teal-400 bg-teal-50/70 text-teal-900' : ''
+                  }`}
+                >
+                  {activeMeta ? (
+                    <span className={`h-2 w-2 rounded-full ${activeMeta.dotClass}`} />
+                  ) : (
+                    <Filter className="h-3.5 w-3.5 text-slate-500" />
+                  )}
+                  <span>{activeMeta ? activeMeta.label : 'Status'}</span>
+                  <ChevronDown className="h-3.5 w-3.5 opacity-70" />
+                </button>
+              );
+            }}
+            content={({ close }) => (
+              <div className="flex flex-col gap-0.5" role="listbox" aria-label="Filtrar por status">
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={statusFilter === 'all'}
+                  onClick={() => {
+                    setStatusFilter('all');
+                    close();
+                  }}
+                  className={`flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs hover:bg-slate-100 cursor-pointer ${
+                    statusFilter === 'all' ? 'font-semibold bg-slate-50 text-slate-900' : 'text-slate-700'
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-slate-300" />
+                    Todas
+                  </span>
+                  <span className="flex items-center gap-1.5 text-[11px] text-slate-500">
+                    {jobs.length}
+                    {statusFilter === 'all' && <Check className="h-3.5 w-3.5 text-teal-700" />}
+                  </span>
+                </button>
+
+                <div className="my-1 border-t border-slate-100" />
+
+                {STATUS_OPTIONS.map((st) => {
+                  const meta = APPLICATION_STATUS_META[st];
+                  const selected = statusFilter === st;
+                  return (
+                    <button
+                      key={st}
+                      type="button"
+                      role="option"
+                      aria-selected={selected}
+                      onClick={() => {
+                        setStatusFilter(st);
+                        close();
+                      }}
+                      className={`flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs hover:bg-slate-100 cursor-pointer ${
+                        selected ? 'font-semibold bg-slate-50 text-slate-900' : 'text-slate-700'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2">
+                        <span className={`h-2 w-2 rounded-full ${meta.dotClass}`} />
+                        {meta.label}
+                      </span>
+                      <span className="flex items-center gap-1.5 text-[11px] text-slate-500">
+                        {statusCounts[st]}
+                        {selected && <Check className="h-3.5 w-3.5 text-teal-700" />}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          />
         </div>
+
+        {(statusFilter !== 'all' || query.trim()) && (
+          <div className="flex items-center justify-between text-[11px] text-slate-500">
+            <span>
+              Mostrando <strong>{filteredJobs.length}</strong> de {jobs.length} vaga(s)
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setStatusFilter('all');
+                setQuery('');
+              }}
+              className="text-teal-700 hover:underline cursor-pointer font-medium"
+            >
+              Limpar filtros
+            </button>
+          </div>
+        )}
 
         {showForm && (
           <form onSubmit={handleCreateJob} className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2.5">
