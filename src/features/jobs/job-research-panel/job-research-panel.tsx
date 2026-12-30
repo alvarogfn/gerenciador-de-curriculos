@@ -12,8 +12,17 @@ export interface JobResearchPanelProps {
   report?: JobResearchReport;
 }
 
+const PROVIDER_LABELS: Record<string, string> = {
+  anthropic: 'Anthropic Claude',
+  gemini: 'Google Gemini',
+  openai: 'OpenAI ChatGPT',
+  opencode: 'OpenCode',
+};
+
 export function JobResearchPanel({ job, report }: JobResearchPanelProps) {
   const enableLocalLlm = useSettingsStore((s) => s.ai.local.enableLocalLlm);
+  const llmProvider = useSettingsStore((s) => s.ai.api.llmProvider);
+  const providerLabel = PROVIDER_LABELS[llmProvider] ?? llmProvider;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<null | string>(null);
   const [costHint, setCostHint] = useState<null | string>(null);
@@ -25,15 +34,15 @@ export function JobResearchPanel({ job, report }: JobResearchPanelProps) {
       const provider = await checkWebSearchProvider();
       setCostHint(
         provider.available
-          ? `Até 4 buscas (~US$ ${provider.estimatedCostPerRunUsd.toFixed(2)})`
-          : 'Executando pesquisa web…',
+          ? `Executando pesquisa web via ${PROVIDER_LABELS[provider.provider ?? llmProvider] ?? providerLabel}…`
+          : 'Pesquisa web indisponível no modo LLM local.',
       );
       await researchJobPosting(job);
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : 'Erro ao pesquisar informações da vaga via OpenCode Web Search.',
+          : `Erro ao pesquisar informações da vaga via ${providerLabel}.`,
       );
     } finally {
       setLoading(false);
@@ -49,8 +58,7 @@ export function JobResearchPanel({ job, report }: JobResearchPanelProps) {
             Pesquisa da Empresa &amp; Entrevista
           </h2>
           <p className="text-[11px] text-slate-500">
-            Glassdoor, LinkedIn, cultura e perguntas prováveis via OpenCode Web Search (~US$
-            0.04/execução)
+            Glassdoor, LinkedIn, cultura e perguntas prováveis via {providerLabel} (Web Search)
           </p>
         </div>
 
