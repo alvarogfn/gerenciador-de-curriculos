@@ -1,10 +1,10 @@
 import { ArrowLeft, FileCode2, Loader2, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { transferDraftIntoTemplate } from '@/services/opencode/templateTransfer';
+import { transferDraftIntoTemplate } from '@/services/opencode/template-transfer';
 import { useResumes } from '@/services/storage/hooks';
-import { createResumeFromTemplate } from '@/services/storage/resumeRepository';
-import { STARTER_TEMPLATES } from '@/services/typst/templates/accessibleStarter';
+import { createResumeFromTemplate } from '@/services/storage/resume-repository';
+import { STARTER_TEMPLATES } from '@/services/typst/templates/accessible-starter';
 
 export default function ResumesCreateRoute() {
   const navigate = useNavigate();

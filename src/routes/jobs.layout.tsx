@@ -1,6 +1,6 @@
 import { Outlet } from 'react-router';
-import { AppHeader } from '@/components/layout/AppHeader';
-import { ClientOnly } from '@/components/ui/ClientOnly';
+import { AppHeader } from '@/components/layout/app-header/app-header';
+import { ClientOnly } from '@/components/ui/client-only/client-only';
 
 export default function JobsLayout() {
   return (

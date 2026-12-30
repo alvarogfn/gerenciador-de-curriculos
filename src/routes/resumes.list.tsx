@@ -1,6 +1,6 @@
-import { ResumeColumn } from '@/features/dashboard/ResumeColumn';
+import { ResumeColumn } from '@/features/dashboard/resume-column/resume-column';
 import { useJobs, useMatches, useResumes } from '@/services/storage/hooks';
-import { useSettingsStore } from '@/stores/settingsStore';
+import { useSettingsStore } from '@/stores/settings-store';
 
 export default function ResumesListRoute() {
   const resumes = useResumes();

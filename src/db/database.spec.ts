@@ -4,7 +4,7 @@ import {
   buildJobSlug,
   buildTailoredFileBaseName,
   computeContentHash,
-} from '@/services/storage/resumeRepository';
+} from '@/services/storage/resume-repository';
 
 describe('CurriculoDatabase (Dexie v4)', () => {
   it('stores and retrieves records across all 6 tables', async () => {

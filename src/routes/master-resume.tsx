@@ -19,17 +19,17 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { AppHeader } from '@/components/layout/AppHeader';
-import { ClientOnly } from '@/components/ui/ClientOnly';
+import { AppHeader } from '@/components/layout/app-header/app-header';
+import { ClientOnly } from '@/components/ui/client-only/client-only';
 import { saveMasterProfile, useMasterProfile } from '@/services/storage/hooks';
-import { downloadBlob } from '@/services/storage/localFolderSync';
+import { downloadBlob } from '@/services/storage/local-folder-sync';
 import {
   buildMarkdownFromMasterResume,
   buildTypstFromMasterResume,
   createEmptyMasterProfile,
   hasMasterProfileContent,
-} from '@/services/storage/masterResumeExport';
-import { buildJobSlug, createResumeFromTemplate } from '@/services/storage/resumeRepository';
+} from '@/services/storage/master-resume-export';
+import { buildJobSlug, createResumeFromTemplate } from '@/services/storage/resume-repository';
 import { getTypstEngine } from 'libraries/typst';
 import type { MasterResumeProfile } from '@/types/domain';
 
@@ -56,13 +56,14 @@ function MasterResumeContent() {
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   useEffect(() => {
-    if (stored === undefined && hydrated) return;
-    if (!hydrated) {
+    if (hydrated || stored === undefined) return;
+    const timer = window.setTimeout(() => {
       if (stored) {
         setProfile(stored);
       }
       setHydrated(true);
-    }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [stored, hydrated]);
 
   const showMsg = (type: 'ok' | 'err', text: string) => {

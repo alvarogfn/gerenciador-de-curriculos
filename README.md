@@ -1,6 +1,6 @@
 # CurriculoTypst
 
-Gestor *local-first* de currículos em **Typst** e acompanhamento de vagas com análise de aderência via **OpenCode**, rodando 100% no navegador.
+Gestor _local-first_ de currículos em **Typst** e acompanhamento de vagas com análise de aderência via **OpenCode**, rodando 100% no navegador.
 
 🔗 **Website (GitHub Pages):** https://alvarogfn.github.io/gerenciador-de-curriculos/
 
@@ -40,4 +40,4 @@ pnpm lint                # ESLint
 pnpm build               # Build de produção
 ```
 
-> **Nota sobre IA no GitHub Pages:** como o GitHub Pages é hospedagem estática pura e a API pública da OpenCode omite cabeçalhos CORS nas respostas efetivas, os recursos locais (editor Typst, compilação WASM, PDF, upload, IndexedDB e backup) funcionam diretamente no site. Para usar IA/pesquisa web no GitHub Pages, configure o modo `custom-proxy` nas Configurações apontando para um micro-proxy *stateless* próprio.
+> **Nota sobre IA no GitHub Pages:** como o GitHub Pages é hospedagem estática pura e a API pública da OpenCode omite cabeçalhos CORS nas respostas efetivas, os recursos locais (editor Typst, compilação WASM, PDF, upload, IndexedDB e backup) funcionam diretamente no site. Para usar IA/pesquisa web no GitHub Pages, configure o modo `custom-proxy` nas Configurações apontando para um micro-proxy _stateless_ próprio.

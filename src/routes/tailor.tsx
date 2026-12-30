@@ -1,5 +1,5 @@
-import { ClientOnly } from '@/components/ui/ClientOnly';
-import { TailorWorkspacePage } from './TailorWorkspacePage';
+import { ClientOnly } from '@/components/ui/client-only/client-only';
+import { TailorWorkspacePage } from '../features/tailor/tailor-workspace/tailor-workspace';
 
 export default function TailorPage() {
   return (

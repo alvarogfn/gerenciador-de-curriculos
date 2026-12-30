@@ -1,8 +1,8 @@
 import { ArrowLeft, Briefcase, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { createJob } from '@/services/storage/jobRepository';
-import { useSettingsStore } from '@/stores/settingsStore';
+import { createJob } from '@/services/storage/job-repository';
+import { useSettingsStore } from '@/stores/settings-store';
 import { APPLICATION_STATUS_META, type ApplicationStatus } from '@/types/domain';
 
 const STATUS_OPTIONS = Object.keys(APPLICATION_STATUS_META) as ApplicationStatus[];
@@ -134,7 +134,10 @@ export default function JobsCreateRoute() {
         </div>
 
         <div>
-          <label htmlFor="job-description" className="block text-xs font-medium text-slate-700 mb-1">
+          <label
+            htmlFor="job-description"
+            className="block text-xs font-medium text-slate-700 mb-1"
+          >
             Descrição completa da vaga *
           </label>
           <textarea
@@ -167,7 +170,11 @@ export default function JobsCreateRoute() {
             Cancelar
           </Link>
           <button type="submit" className="btn-primary" disabled={isSubmitting}>
-            {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Briefcase className="h-4 w-4" />}
+            {isSubmitting ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Briefcase className="h-4 w-4" />
+            )}
             Salvar Vaga
           </button>
         </div>

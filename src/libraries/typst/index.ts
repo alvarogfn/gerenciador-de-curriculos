@@ -1,5 +1,5 @@
-export { lintTypstAccessibility } from './core/accessibilityLinter';
-export type { AccessibilityIssue } from './core/accessibilityLinter';
+export { lintTypstAccessibility } from './core/accessibility-linter';
+export type { AccessibilityIssue } from './core/accessibility-linter';
 export {
   detectTaggedPdf,
   getTypstEngine,
@@ -14,6 +14,6 @@ export type {
   TypstWorkerRequest,
   TypstWorkerResponse,
 } from './core/engine';
-export { TypstPreviewPane } from './react/TypstPreviewPane';
-export type { TypstPreviewPaneProps } from './react/TypstPreviewPane';
-export { useTypstCompiler } from './react/useTypstCompiler';
+export { TypstPreviewPane } from './react/typst-preview-pane/typst-preview-pane';
+export type { TypstPreviewPaneProps } from './react/typst-preview-pane/typst-preview-pane';
+export { useTypstCompiler } from './react/use-typst-compiler';

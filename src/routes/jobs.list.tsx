@@ -1,4 +1,4 @@
-import { JobColumn } from '@/features/dashboard/JobColumn';
+import { JobColumn } from '@/features/dashboard/job-column/job-column';
 import { useJobs, useMatches, useResumes } from '@/services/storage/hooks';
 
 export default function JobsListRoute() {

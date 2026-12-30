@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@/test/tools';
-import { extractTypstCodeBlock, extractPreamble } from '@/services/opencode/templateTransfer';
+import { extractTypstCodeBlock, extractPreamble } from '@/services/opencode/template-transfer';
 import { extractJsonFromText, resolveOpencodeBaseUrl } from '@/services/opencode/transport';
 
 describe('OpenCode transport & parsing helpers', () => {

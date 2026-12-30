@@ -1,5 +1,5 @@
-import { ClientOnly } from '@/components/ui/ClientOnly';
-import { JobModalRoute } from './JobModalRoute';
+import { ClientOnly } from '@/components/ui/client-only/client-only';
+import { JobModalRoute } from '../features/jobs/job-detail/job-detail';
 
 export default function JobPage() {
   return (

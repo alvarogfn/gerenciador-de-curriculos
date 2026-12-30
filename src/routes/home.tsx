@@ -1,5 +1,5 @@
-import { ClientOnly } from '@/components/ui/ClientOnly';
-import { DashboardPage } from '@/features/dashboard/DashboardPage';
+import { ClientOnly } from '@/components/ui/client-only/client-only';
+import { DashboardPage } from '@/features/dashboard/dashboard-page/dashboard-page';
 
 export default function HomeRoute() {
   return (

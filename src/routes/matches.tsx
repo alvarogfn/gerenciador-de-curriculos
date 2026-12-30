@@ -12,11 +12,11 @@ import {
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { BipartiteGraph, type BipartiteEdge, type BipartiteNode } from 'libraries/bipartite-graph';
-import { AppHeader } from '@/components/layout/AppHeader';
-import { ClientOnly } from '@/components/ui/ClientOnly';
+import { AppHeader } from '@/components/layout/app-header/app-header';
+import { ClientOnly } from '@/components/ui/client-only/client-only';
 import { evaluateResumeJobMatch } from '@/services/opencode/classifier';
 import { useJobs, useMatches, useResumes } from '@/services/storage/hooks';
-import { isJobFrozen } from '@/services/storage/jobRepository';
+import { isJobFrozen } from '@/services/storage/job-repository';
 import type { MatchEvaluation } from '@/types/domain';
 
 function scoreColor(score: number): string {
@@ -93,15 +93,17 @@ function MatchesContent() {
     setError(null);
     setIsEvaluatingAll(true);
     try {
+      const tasks: Promise<unknown>[] = [];
       for (const job of jobs) {
         if (isJobFrozen(job)) continue;
         for (const resume of resumes) {
           const id = `${job.id}::${resume.id}`;
           if (!matchById.has(id)) {
-            await evaluateResumeJobMatch(job, resume);
+            tasks.push(evaluateResumeJobMatch(job, resume));
           }
         }
       }
+      await Promise.all(tasks);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao avaliar pares currículo ↔ vaga.');
     } finally {

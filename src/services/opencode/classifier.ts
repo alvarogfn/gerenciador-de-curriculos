@@ -3,9 +3,9 @@ import { db } from '@/db/database';
 import {
   formatMasterResumeForAI,
   hasMasterProfileContent,
-} from '@/services/storage/masterResumeExport';
-import { computeContentHash } from '@/services/storage/resumeRepository';
-import { useSettingsStore } from '@/stores/settingsStore';
+} from '@/services/storage/master-resume-export';
+import { computeContentHash } from '@/services/storage/resume-repository';
+import { useSettingsStore } from '@/stores/settings-store';
 import type { JobPosting, MatchEvaluation, ResumeDocument, ReviewRun } from '@/types/domain';
 import { extractJsonFromText, opencodeChatCompletion, opencodeFetch } from './transport';
 

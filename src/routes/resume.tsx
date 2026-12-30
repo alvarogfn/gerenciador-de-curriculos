@@ -1,5 +1,5 @@
-import { ClientOnly } from '@/components/ui/ClientOnly';
-import { ResumeModalRoute } from './ResumeModalRoute';
+import { ClientOnly } from '@/components/ui/client-only/client-only';
+import { ResumeModalRoute } from '../features/resumes/resume-detail/resume-detail';
 
 export default function ResumePage() {
   return (

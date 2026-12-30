@@ -1,9 +1,16 @@
-import { useSettingsStore } from '@/stores/settingsStore';
+import { useSettingsStore } from '@/stores/settings-store';
 import type { OpencodeTransportMode } from '@/types/domain';
 
 export class OpencodeError extends Error {
   status?: number;
-  code: 'missing-key' | 'unauthorized' | 'rate-limit' | 'cors' | 'not-found' | 'network' | 'invalid-response';
+  code:
+    | 'missing-key'
+    | 'unauthorized'
+    | 'rate-limit'
+    | 'cors'
+    | 'not-found'
+    | 'network'
+    | 'invalid-response';
   retryAfterSeconds?: number;
 
   constructor(
@@ -177,10 +184,7 @@ export async function opencodeChatCompletion(params: {
   };
   const content = data.choices?.[0]?.message?.content;
   if (typeof content !== 'string' || !content.trim()) {
-    throw new OpencodeError(
-      'Resposta vazia recebida do modelo OpenCode.',
-      'invalid-response',
-    );
+    throw new OpencodeError('Resposta vazia recebida do modelo OpenCode.', 'invalid-response');
   }
   return content;
 }

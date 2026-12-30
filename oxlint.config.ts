@@ -152,6 +152,6 @@ export default defineConfig({
     'react-perf/jsx-no-new-object-as-prop': 'warn',
     'react/react-in-jsx-scope': 'off',
     'typescript/no-explicit-any': 'error',
-    'unicorn/filename-case': 'off',
+    'unicorn/filename-case': ['error', { case: 'kebabCase' }],
   },
 });
