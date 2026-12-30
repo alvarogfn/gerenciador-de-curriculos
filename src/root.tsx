@@ -12,7 +12,7 @@ import {
 } from 'react-router';
 
 export const meta: MetaFunction = () => [
-  { title: 'CurriculoTypst — Gestor de Currículos e Vagas' },
+  { title: 'Gerenciador de Currículos' },
   {
     name: 'description',
     content: 'Gestor de currículos em Typst e vagas com análise de aderência via OpenCode.',
