@@ -19,6 +19,7 @@ import { TypstCodeEditor } from '@/features/typst-editor/TypstCodeEditor';
 import { TypstPreviewPane } from '@/features/typst-editor/TypstPreviewPane';
 import { useTypstCompiler } from '@/features/typst-editor/useTypstCompiler';
 import { applySurgicalTypstEdit } from '@/services/opencode/surgicalEditor';
+import { buildTypstFromPlainText } from '@/services/storage/fileExtractors';
 import { lintTypstAccessibility } from '@/services/typst/accessibilityLinter';
 import { getTypstEngine } from '@/services/typst/engine';
 import { STARTER_TEMPLATES } from '@/services/typst/templates/accessibleStarter';
@@ -52,7 +53,13 @@ export function TailorWorkspacePage() {
 
   useEffect(() => {
     if (baseResume) {
-      setCode(baseResume.typstCode || STARTER_TEMPLATES[0].code);
+      if (baseResume.typstCode.trim()) {
+        setCode(baseResume.typstCode);
+      } else if (baseResume.plainTextCache.trim()) {
+        setCode(buildTypstFromPlainText(baseResume.title, baseResume.plainTextCache));
+      } else {
+        setCode(STARTER_TEMPLATES[0].code);
+      }
       const cached = cachedMatches.find((m) => m.resumeId === baseResume.id) ?? null;
       setLiveMatch(cached);
       setPreviousScore(cached?.scorePercent ?? null);

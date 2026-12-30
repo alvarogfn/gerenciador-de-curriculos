@@ -4,6 +4,7 @@ import {
   Code2,
   Columns2,
   Eye,
+  FileText,
   Loader2,
   Save,
   Send,
@@ -19,6 +20,7 @@ import { TypstCodeEditor } from '@/features/typst-editor/TypstCodeEditor';
 import { TypstPreviewPane } from '@/features/typst-editor/TypstPreviewPane';
 import { useTypstCompiler } from '@/features/typst-editor/useTypstCompiler';
 import { applySurgicalTypstEdit } from '@/services/opencode/surgicalEditor';
+import { buildTypstFromPlainText } from '@/services/storage/fileExtractors';
 import { updateResumeTypstCode } from '@/services/storage/resumeRepository';
 import { lintTypstAccessibility } from '@/services/typst/accessibilityLinter';
 import { getTypstEngine } from '@/services/typst/engine';
@@ -32,11 +34,16 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
   const { resumeId } = useParams<{ resumeId: string }>();
 
   const resume = useLiveQuery(() => (resumeId ? db.resumes.get(resumeId) : undefined), [resumeId]);
+  const pdfAsset = useLiveQuery(
+    () => (resume?.pdfAssetId ? db.binaryAssets.get(resume.pdfAssetId) : undefined),
+    [resume?.pdfAssetId],
+  );
 
   const [title, setTitle] = useState('');
   const [code, setCode] = useState('');
   const [selectionText, setSelectionText] = useState('');
   const [viewMode, setViewMode] = useState<'editor' | 'split' | 'preview'>('split');
+  const [showOriginalPdf, setShowOriginalPdf] = useState(false);
   const [aiPrompt, setAiPrompt] = useState('');
   const [isAiRunning, setIsAiRunning] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
@@ -44,10 +51,30 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
   const [isExporting, setIsExporting] = useState(false);
   const [savedFeedback, setSavedFeedback] = useState(false);
 
+  const originalPdfUrl = useMemo(() => {
+    if (!pdfAsset?.blob) return null;
+    return URL.createObjectURL(pdfAsset.blob);
+  }, [pdfAsset?.blob]);
+
+  useEffect(() => {
+    return () => {
+      if (originalPdfUrl) {
+        URL.revokeObjectURL(originalPdfUrl);
+      }
+    };
+  }, [originalPdfUrl]);
+
   useEffect(() => {
     if (resume) {
       setTitle(resume.title);
-      setCode(resume.typstCode || STARTER_TEMPLATES[0].code);
+      if (resume.typstCode.trim()) {
+        setCode(resume.typstCode);
+      } else if (resume.plainTextCache.trim()) {
+        setCode(buildTypstFromPlainText(resume.title, resume.plainTextCache));
+      } else {
+        setCode(STARTER_TEMPLATES[0].code);
+      }
+      setShowOriginalPdf(Boolean(resume.isDraftOnly && resume.pdfAssetId));
     }
   }, [resume?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -187,18 +214,56 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
     </div>
   );
 
-  const previewSection = (
-    <TypstPreviewPane
-      svgPages={svgPages}
-      isCompiling={isCompiling}
-      compileDurationMs={durationMs}
-      diagnostics={diagnostics}
-      accessibilityIssues={accessibilityIssues}
-      onExportPdf={handleExportPdf}
-      onPrintPdf={handlePrintPdf}
-      isExporting={isExporting}
-    />
-  );
+  const previewSection =
+    showOriginalPdf && originalPdfUrl ? (
+      <div className="flex h-full flex-col bg-[#E8E6DF]">
+        <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700">
+            <FileText className="h-3.5 w-3.5 text-teal-700" />
+            PDF Original enviado
+          </span>
+          <button
+            type="button"
+            className="btn-secondary text-xs py-1 px-2.5"
+            onClick={() => setShowOriginalPdf(false)}
+          >
+            Ver Preview Typst
+          </button>
+        </div>
+        <iframe
+          src={originalPdfUrl}
+          title={`PDF original — ${title || resume.title}`}
+          className="h-full w-full flex-1 border-0 bg-white"
+        />
+      </div>
+    ) : (
+      <div className="flex h-full flex-col overflow-hidden">
+        {originalPdfUrl && (
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3 py-1">
+            <span className="text-[11px] text-slate-600">Visualizando versão gerada em Typst</span>
+            <button
+              type="button"
+              className="text-[11px] font-medium text-teal-700 hover:underline cursor-pointer"
+              onClick={() => setShowOriginalPdf(true)}
+            >
+              Ver PDF Original
+            </button>
+          </div>
+        )}
+        <div className="min-h-0 flex-1 overflow-hidden">
+          <TypstPreviewPane
+            svgPages={svgPages}
+            isCompiling={isCompiling}
+            compileDurationMs={durationMs}
+            diagnostics={diagnostics}
+            accessibilityIssues={accessibilityIssues}
+            onExportPdf={handleExportPdf}
+            onPrintPdf={handlePrintPdf}
+            isExporting={isExporting}
+          />
+        </div>
+      </div>
+    );
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-[#F6F5F1]">

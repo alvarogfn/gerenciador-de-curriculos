@@ -158,3 +158,65 @@ export async function extractFileContent(file: File): Promise<ExtractedFileConte
     isDraftOnly: true,
   };
 }
+
+/**
+ * Escapes characters with special meaning in Typst markup mode so imported
+ * plain text from PDF/DOCX/TXT compiles cleanly without syntax errors.
+ */
+export function escapeTypstText(text: string): string {
+  return text
+    .replace(/\\/g, '\\\\')
+    .replace(/#/g, '\\#')
+    .replace(/\$/g, '\\$')
+    .replace(/@/g, '\\@')
+    .replace(/</g, '\\<')
+    .replace(/>/g, '\\>')
+    .replace(/\*/g, '\\*')
+    .replace(/_/g, '\\_')
+    .replace(/`/g, '\\`')
+    .replace(/\[/g, '\\[')
+    .replace(/\]/g, '\\]');
+}
+
+/**
+ * Converts extracted plain text from an uploaded resume (.pdf, .docx, .md, .txt)
+ * into a clean, accessible, compilable Typst document preserving the real content.
+ */
+export function buildTypstFromPlainText(title: string, plainText: string): string {
+  const safeTitle = title.replace(/"/g, '\\"').trim() || 'Currículo';
+  const lines = plainText
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line, idx, arr) => line !== '' || (idx > 0 && arr[idx - 1] !== ''));
+
+  const bodyLines = lines.map((line) => {
+    if (!line) return '';
+    // Preserve obvious bullet points as native Typst lists
+    if (/^[•●▪▸►\-*]\s+/.test(line)) {
+      const content = line.replace(/^[•●▪▸►\-*]\s+/, '').trim();
+      return `- ${escapeTypstText(content)}`;
+    }
+    return `${escapeTypstText(line)} \\`;
+  });
+
+  return `#set document(
+  title: "${safeTitle}",
+  author: "${safeTitle}",
+)
+#set text(
+  lang: "pt",
+  size: 10pt,
+)
+#set page(
+  paper: "a4",
+  margin: (x: 1.8cm, y: 1.6cm),
+)
+
+#show heading.where(level: 1): set text(size: 16pt, weight: "bold")
+
+= ${escapeTypstText(title.trim() || 'Currículo')}
+
+${bodyLines.join('\n').trim()}
+`;
+}
+
