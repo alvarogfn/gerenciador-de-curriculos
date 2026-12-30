@@ -18,7 +18,11 @@ export function JobModalRoute(_props: JobModalRouteProps) {
   const navigate = useNavigate();
 
   const job = useLiveQuery(() => (jobId ? db.jobs.get(jobId) : undefined), [jobId]);
-  const resumes = useLiveQuery(() => db.resumes.orderBy('updatedAt').reverse().toArray(), []) ?? [];
+  const resumes =
+    useLiveQuery(
+      async () => (await db.resumes.toArray()).sort((a, b) => b.updatedAt - a.updatedAt),
+      [],
+    ) ?? [];
   const matches = useLiveQuery(() => (jobId ? db.matches.where('jobId').equals(jobId).toArray() : []), [jobId]) ?? [];
   const report = useLiveQuery(() => (jobId ? db.researchReports.get(jobId) : undefined), [jobId]);
 

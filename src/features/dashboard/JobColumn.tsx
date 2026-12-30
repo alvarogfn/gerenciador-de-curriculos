@@ -41,6 +41,7 @@ export function JobColumn({ jobs, resumes, matches }: JobColumnProps) {
   const [query, setQuery] = useState('');
   const [analyzingJobId, setAnalyzingJobId] = useState<string | null>(null);
   const [analyzeError, setAnalyzeError] = useState<string | null>(null);
+  const [deletedIds, setDeletedIds] = useState<Set<string>>(() => new Set());
 
   const bestMatchByJob = useMemo(() => {
     const map = new Map<string, MatchEvaluation>();
@@ -53,6 +54,11 @@ export function JobColumn({ jobs, resumes, matches }: JobColumnProps) {
     return map;
   }, [matches]);
 
+  const aliveJobs = useMemo(
+    () => jobs.filter((j) => !deletedIds.has(j.id)),
+    [jobs, deletedIds],
+  );
+
   const statusCounts = useMemo(() => {
     const counts: Record<ApplicationStatus, number> = {
       saved: 0,
@@ -63,15 +69,15 @@ export function JobColumn({ jobs, resumes, matches }: JobColumnProps) {
       rejected: 0,
       archived: 0,
     };
-    for (const j of jobs) {
+    for (const j of aliveJobs) {
       counts[j.status] = (counts[j.status] ?? 0) + 1;
     }
     return counts;
-  }, [jobs]);
+  }, [aliveJobs]);
 
   const filteredJobs = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return jobs.filter((j) => {
+    return aliveJobs.filter((j) => {
       if (statusFilter !== 'all' && j.status !== statusFilter) return false;
       if (!q) return true;
       const statusLabel = APPLICATION_STATUS_META[j.status].label.toLowerCase();
@@ -82,7 +88,25 @@ export function JobColumn({ jobs, resumes, matches }: JobColumnProps) {
         statusLabel.includes(q)
       );
     });
-  }, [jobs, statusFilter, query]);
+  }, [aliveJobs, statusFilter, query]);
+
+  const handleDeleteJob = async (id: string) => {
+    setAnalyzeError(null);
+    setDeletedIds((prev) => new Set(prev).add(id));
+    if (focusedJobId === id) {
+      setFocusedJobId(null);
+    }
+    try {
+      await deleteJob(id);
+    } catch (err) {
+      setDeletedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+      setAnalyzeError(err instanceof Error ? err.message : 'Erro ao excluir vaga.');
+    }
+  };
 
   const handleAnalyzeJob = async (job: JobPosting) => {
     if (resumes.length === 0) {
@@ -111,7 +135,7 @@ export function JobColumn({ jobs, resumes, matches }: JobColumnProps) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-slate-900">
             Vagas
-            <span className="ml-2 badge-base bg-slate-100 text-slate-700">{jobs.length}</span>
+            <span className="ml-2 badge-base bg-slate-100 text-slate-700">{aliveJobs.length}</span>
           </h2>
           <button
             type="button"
@@ -335,7 +359,10 @@ export function JobColumn({ jobs, resumes, matches }: JobColumnProps) {
                       type="button"
                       className="btn-ghost p-1 opacity-60 hover:opacity-100 hover:text-rose-700"
                       aria-label={`Excluir vaga ${job.title}`}
-                      onClick={() => void deleteJob(job.id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void handleDeleteJob(job.id);
+                      }}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>

@@ -132,12 +132,12 @@ export async function updateResumeTypstCode(
 }
 
 export async function deleteResume(id: string): Promise<void> {
-  const doc = await db.resumes.get(id);
-  if (doc?.pdfAssetId) {
-    await db.binaryAssets.delete(doc.pdfAssetId);
-  }
-  await db.transaction('rw', db.resumes, db.matches, async () => {
-    await db.resumes.delete(id);
+  await db.transaction('rw', db.resumes, db.matches, db.binaryAssets, async () => {
+    const doc = await db.resumes.get(id);
+    if (doc?.pdfAssetId) {
+      await db.binaryAssets.delete(doc.pdfAssetId);
+    }
     await db.matches.where('resumeId').equals(id).delete();
+    await db.resumes.delete(id);
   });
 }

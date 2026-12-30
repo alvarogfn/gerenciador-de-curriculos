@@ -34,6 +34,7 @@ export function ResumeColumn({ resumes, matches, focusedJob }: ResumeColumnProps
   const [isDragging, setIsDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [deletedIds, setDeletedIds] = useState<Set<string>>(() => new Set());
 
   const matchByResumeId = useMemo(() => {
     const map = new Map<string, MatchEvaluation>();
@@ -48,14 +49,15 @@ export function ResumeColumn({ resumes, matches, focusedJob }: ResumeColumnProps
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const alive = resumes.filter((r) => !deletedIds.has(r.id));
     const list = q
-      ? resumes.filter(
+      ? alive.filter(
           (r) =>
             r.title.toLowerCase().includes(q) ||
             r.fileName.toLowerCase().includes(q) ||
             r.tags.some((t) => t.toLowerCase().includes(q)),
         )
-      : resumes;
+      : alive;
     if (!focusedJob) return list;
     return [...list].sort((a, b) => {
       const sa = matchByResumeId.get(a.id)?.scorePercent ?? -1;
@@ -63,7 +65,22 @@ export function ResumeColumn({ resumes, matches, focusedJob }: ResumeColumnProps
       if (sb !== sa) return sb - sa;
       return b.updatedAt - a.updatedAt;
     });
-  }, [resumes, query, focusedJob, matchByResumeId]);
+  }, [resumes, deletedIds, query, focusedJob, matchByResumeId]);
+
+  const handleDeleteResume = async (id: string) => {
+    setUploadError(null);
+    setDeletedIds((prev) => new Set(prev).add(id));
+    try {
+      await deleteResume(id);
+    } catch (err) {
+      setDeletedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+      setUploadError(err instanceof Error ? err.message : 'Erro ao excluir currículo.');
+    }
+  };
 
   const handleFiles = async (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
@@ -86,7 +103,7 @@ export function ResumeColumn({ resumes, matches, focusedJob }: ResumeColumnProps
             <h2 className="text-sm font-semibold text-slate-900">
               Currículos
               <span className="ml-2 badge-base bg-slate-100 text-slate-700">
-                {resumes.length}
+                {resumes.filter((r) => !deletedIds.has(r.id)).length}
               </span>
             </h2>
             {focusedJob && (
@@ -235,7 +252,7 @@ export function ResumeColumn({ resumes, matches, focusedJob }: ResumeColumnProps
                       aria-label={`Excluir ${resume.title}`}
                       onClick={(e) => {
                         e.stopPropagation();
-                        void deleteResume(resume.id);
+                        void handleDeleteResume(resume.id);
                       }}
                     >
                       <Trash2 className="h-3.5 w-3.5" />

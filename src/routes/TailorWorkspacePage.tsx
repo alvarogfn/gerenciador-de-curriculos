@@ -31,7 +31,11 @@ export function TailorWorkspacePage() {
   const navigate = useNavigate();
 
   const job = useLiveQuery(() => (jobId ? db.jobs.get(jobId) : undefined), [jobId]);
-  const resumes = useLiveQuery(() => db.resumes.orderBy('updatedAt').reverse().toArray(), []) ?? [];
+  const resumes =
+    useLiveQuery(
+      async () => (await db.resumes.toArray()).sort((a, b) => b.updatedAt - a.updatedAt),
+      [],
+    ) ?? [];
   const cachedMatches =
     useLiveQuery(() => (jobId ? db.matches.where('jobId').equals(jobId).toArray() : []), [jobId]) ?? [];
 

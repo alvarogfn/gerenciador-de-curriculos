@@ -43,9 +43,9 @@ export async function updateJobStatus(id: string, status: ApplicationStatus): Pr
 
 export async function deleteJob(id: string): Promise<void> {
   await db.transaction('rw', db.jobs, db.matches, db.researchReports, async () => {
-    await db.jobs.delete(id);
     await db.matches.where('jobId').equals(id).delete();
     await db.researchReports.delete(id);
+    await db.jobs.delete(id);
   });
 }
 

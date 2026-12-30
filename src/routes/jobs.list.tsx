@@ -3,8 +3,16 @@ import { db } from '@/db/database';
 import { JobColumn } from '@/features/dashboard/JobColumn';
 
 export default function JobsListRoute() {
-  const jobs = useLiveQuery(() => db.jobs.orderBy('updatedAt').reverse().toArray(), []) ?? [];
-  const resumes = useLiveQuery(() => db.resumes.orderBy('updatedAt').reverse().toArray(), []) ?? [];
+  const jobs =
+    useLiveQuery(
+      async () => (await db.jobs.toArray()).sort((a, b) => b.updatedAt - a.updatedAt),
+      [],
+    ) ?? [];
+  const resumes =
+    useLiveQuery(
+      async () => (await db.resumes.toArray()).sort((a, b) => b.updatedAt - a.updatedAt),
+      [],
+    ) ?? [];
   const matches = useLiveQuery(() => db.matches.toArray(), []) ?? [];
 
   return (
