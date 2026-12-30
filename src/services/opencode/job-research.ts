@@ -5,51 +5,51 @@ import type { JobPosting, JobResearchReport } from '@/types/domain';
 import { extractJsonFromText, opencodeChatCompletion, opencodeFetch } from './transport';
 
 const WebSearchItemSchema = z.object({
+  content: z.string().optional().default(''),
+  snippet: z.string().optional().default(''),
   title: z.string().default('Fonte'),
   url: z.string().url().or(z.string().min(1)),
-  snippet: z.string().optional().default(''),
-  content: z.string().optional().default(''),
 });
 
 const WebSearchResponseSchema = z.object({
-  results: z.array(WebSearchItemSchema).optional().default([]),
   data: z.array(WebSearchItemSchema).optional().default([]),
+  results: z.array(WebSearchItemSchema).optional().default([]),
 });
 
 const ResearchReportContentSchema = z.object({
   companySummary: z.string().default('Resumo indisponível.'),
   glassdoorInsights: z.object({
-    summary: z.string().default(''),
-    pros: z.array(z.string()).default([]),
     cons: z.array(z.string()).default([]),
+    pros: z.array(z.string()).default([]),
     salarySignals: z.string().optional(),
-  }),
-  linkedinInsights: z.object({
     summary: z.string().default(''),
-    companySizeOrStage: z.string().optional(),
-    recentHighlights: z.array(z.string()).default([]),
   }),
   interviewTips: z.object({
     likelyTopics: z.array(z.string()).default([]),
-    sampleQuestions: z.array(z.string()).default([]),
     preparationChecklist: z.array(z.string()).default([]),
+    sampleQuestions: z.array(z.string()).default([]),
+  }),
+  linkedinInsights: z.object({
+    companySizeOrStage: z.string().optional(),
+    recentHighlights: z.array(z.string()).default([]),
+    summary: z.string().default(''),
   }),
 });
 
 export interface WebSearchProviderStatus {
   available: boolean;
-  provider?: string;
   estimatedCostPerRunUsd: number;
+  provider?: string;
 }
 
 export async function checkWebSearchProvider(): Promise<WebSearchProviderStatus> {
   try {
     const res = await opencodeFetch('/console/api/websearch/provider', { method: 'GET' });
-    const data = (await res.json()) as { provider?: string; enabled?: boolean };
+    const data = (await res.json()) as { enabled?: boolean; provider?: string };
     return {
       available: data.enabled !== false,
-      provider: data.provider ?? 'opencode',
       estimatedCostPerRunUsd: 0.04, // up to 4 queries × $0.01
+      provider: data.provider ?? 'opencode',
     };
   } catch {
     return { available: false, estimatedCostPerRunUsd: 0.04 };
@@ -58,18 +58,18 @@ export async function checkWebSearchProvider(): Promise<WebSearchProviderStatus>
 
 async function runSingleWebSearch(
   query: string,
-): Promise<Array<{ title: string; url: string; snippet: string }>> {
+): Promise<Array<{ snippet: string; title: string; url: string }>> {
   const res = await opencodeFetch('/console/api/websearch', {
+    body: JSON.stringify({ limit: 8, query }),
     method: 'POST',
-    body: JSON.stringify({ query, limit: 8 }),
   });
   const json = await res.json();
   const parsed = WebSearchResponseSchema.parse(json);
   const items = parsed.results.length > 0 ? parsed.results : parsed.data;
   return items.slice(0, 8).map((item) => ({
+    snippet: item.snippet || item.content || '',
     title: item.title,
     url: item.url,
-    snippet: item.snippet || item.content || '',
   }));
 }
 
@@ -86,7 +86,7 @@ export async function researchJobPosting(job: JobPosting): Promise<JobResearchRe
     `${job.company} missão produtos engenharia tecnologia`,
   ];
 
-  const allSources: Array<{ title: string; url: string; snippet: string }> = [];
+  const allSources: Array<{ snippet: string; title: string; url: string }> = [];
   const seenUrls = new Set<string>();
 
   const results = await Promise.all(queries.map((query) => runSingleWebSearch(query)));
@@ -126,8 +126,8 @@ export async function researchJobPosting(job: JobPosting): Promise<JobResearchRe
   const raw = await opencodeChatCompletion({
     model: settings.llmModel,
     system,
-    user,
     temperature: 0.2,
+    user,
   });
 
   const parsed = ResearchReportContentSchema.parse(extractJsonFromText(raw));
@@ -136,8 +136,8 @@ export async function researchJobPosting(job: JobPosting): Promise<JobResearchRe
     id: job.id,
     jobId: job.id,
     ...parsed,
-    sources: allSources.slice(0, 20),
     generatedAt: Date.now(),
+    sources: allSources.slice(0, 20),
   };
 
   await db.researchReports.put(report);

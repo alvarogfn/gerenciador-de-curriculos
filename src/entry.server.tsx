@@ -24,11 +24,20 @@ export default async function handleRequest(
   return new Promise((resolve, reject) => {
     let shellRendered = false;
 
-    const { pipe, abort } = renderToPipeableStream(
+    const { abort, pipe } = renderToPipeableStream(
       <I18nextProvider i18n={i18nInstance}>
         <ServerRouter context={routerContext} url={request.url} />
       </I18nextProvider>,
       {
+        onError(error: unknown) {
+          responseStatusCode = 500;
+          if (shellRendered) {
+            console.error(error);
+          }
+        },
+        onShellError(error: unknown) {
+          reject(error);
+        },
         onShellReady() {
           shellRendered = true;
           const body = new PassThrough();
@@ -42,15 +51,6 @@ export default async function handleRequest(
           );
 
           pipe(body);
-        },
-        onShellError(error: unknown) {
-          reject(error);
-        },
-        onError(error: unknown) {
-          responseStatusCode = 500;
-          if (shellRendered) {
-            console.error(error);
-          }
         },
       },
     );

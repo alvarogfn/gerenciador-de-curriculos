@@ -3,28 +3,28 @@ import type { MasterResumeProfile } from '@/types/domain';
 
 export function createEmptyMasterProfile(): MasterResumeProfile {
   return {
-    id: 'default',
-    fullName: '',
-    headline: '',
-    email: '',
-    phone: '',
-    location: '',
-    linkedin: '',
-    github: '',
-    website: '',
-    summary: '',
-    experiences: [],
-    education: [],
-    projects: [],
-    articles: [],
-    skills: [],
-    languages: [],
     additionalInfo: '',
+    articles: [],
+    education: [],
+    email: '',
+    experiences: [],
+    fullName: '',
+    github: '',
+    headline: '',
+    id: 'default',
+    languages: [],
+    linkedin: '',
+    location: '',
+    phone: '',
+    projects: [],
+    skills: [],
+    summary: '',
     updatedAt: Date.now(),
+    website: '',
   };
 }
 
-export function hasMasterProfileContent(profile: MasterResumeProfile | undefined | null): boolean {
+export function hasMasterProfileContent(profile: MasterResumeProfile | null | undefined): boolean {
   if (!profile) return false;
   return Boolean(
     profile.fullName.trim() ||

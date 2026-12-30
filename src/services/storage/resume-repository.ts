@@ -47,17 +47,17 @@ export async function importResumeFiles(files: File[]): Promise<ResumeDocument[]
       const pdfAssetId = extracted.format === 'pdf' ? `asset-${id}` : undefined;
 
       const doc: ResumeDocument = {
-        id,
-        title,
-        fileName: file.name,
-        sourceFormat: extracted.format,
-        typstCode: extracted.typstCode,
-        plainTextCache: extracted.plainText,
-        isDraftOnly: extracted.isDraftOnly,
-        tags: extracted.isDraftOnly ? ['esboço'] : ['typst'],
         accessibilityIssuesCount,
-        pdfAssetId,
         createdAt: now,
+        fileName: file.name,
+        id,
+        isDraftOnly: extracted.isDraftOnly,
+        pdfAssetId,
+        plainTextCache: extracted.plainText,
+        sourceFormat: extracted.format,
+        tags: extracted.isDraftOnly ? ['esboço'] : ['typst'],
+        title,
+        typstCode: extracted.typstCode,
         updatedAt: now,
       };
 
@@ -87,12 +87,12 @@ export async function importResumeFiles(files: File[]): Promise<ResumeDocument[]
 }
 
 export async function createResumeFromTemplate(params: {
+  baseTemplateResumeId?: string;
+  fileName?: string;
+  tags?: string[];
+  targetJobId?: string;
   title: string;
   typstCode: string;
-  tags?: string[];
-  baseTemplateResumeId?: string;
-  targetJobId?: string;
-  fileName?: string;
 }): Promise<ResumeDocument> {
   const now = Date.now();
   const id = crypto.randomUUID();
@@ -103,18 +103,18 @@ export async function createResumeFromTemplate(params: {
   const accessibilityIssuesCount = lintTypstAccessibility(params.typstCode).length;
 
   const doc: ResumeDocument = {
-    id,
-    title: params.title,
-    fileName,
-    sourceFormat: 'typst',
-    typstCode: params.typstCode,
-    plainTextCache: stripTypstDirectivesForText(params.typstCode),
-    isDraftOnly: false,
-    baseTemplateResumeId: params.baseTemplateResumeId,
-    targetJobId: params.targetJobId,
-    tags: params.tags ?? ['typst'],
     accessibilityIssuesCount,
+    baseTemplateResumeId: params.baseTemplateResumeId,
     createdAt: now,
+    fileName,
+    id,
+    isDraftOnly: false,
+    plainTextCache: stripTypstDirectivesForText(params.typstCode),
+    sourceFormat: 'typst',
+    tags: params.tags ?? ['typst'],
+    targetJobId: params.targetJobId,
+    title: params.title,
+    typstCode: params.typstCode,
     updatedAt: now,
   };
 
@@ -125,15 +125,15 @@ export async function createResumeFromTemplate(params: {
 export async function updateResumeTypstCode(
   id: string,
   typstCode: string,
-  extra?: Partial<Pick<ResumeDocument, 'title' | 'tags' | 'pdfAssetId'>>,
+  extra?: Partial<Pick<ResumeDocument, 'pdfAssetId' | 'tags' | 'title'>>,
 ): Promise<void> {
   const plainTextCache = stripTypstDirectivesForText(typstCode);
   const accessibilityIssuesCount = lintTypstAccessibility(typstCode).length;
   await db.resumes.update(id, {
-    typstCode,
-    plainTextCache,
-    isDraftOnly: false,
     accessibilityIssuesCount,
+    isDraftOnly: false,
+    plainTextCache,
+    typstCode,
     updatedAt: Date.now(),
     ...extra,
   });

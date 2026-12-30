@@ -13,19 +13,19 @@ describe('snapshotRepository', () => {
 
   it('creates snapshots ordered newest first with timestamps and labels', async () => {
     const first = await createSnapshot({
-      resumeId: 'res-1',
-      typstCode: '= Versão 1',
-      source: 'manual',
       label: 'Versão inicial',
+      resumeId: 'res-1',
+      source: 'manual',
+      typstCode: '= Versão 1',
     });
 
     await new Promise((resolve) => setTimeout(resolve, 10));
 
     const second = await createSnapshot({
-      resumeId: 'res-1',
-      typstCode: '= Versão 2',
-      source: 'ai-prompt',
       label: 'Antes da IA',
+      resumeId: 'res-1',
+      source: 'ai-prompt',
+      typstCode: '= Versão 2',
     });
 
     const list = await listSnapshots('res-1');
@@ -40,14 +40,14 @@ describe('snapshotRepository', () => {
   it('skips duplicate snapshot when skipIfUnchanged is true', async () => {
     const s1 = await createSnapshot({
       resumeId: 'res-2',
-      typstCode: '= Mesmo conteúdo',
       source: 'manual',
+      typstCode: '= Mesmo conteúdo',
     });
     const s2 = await createSnapshot({
       resumeId: 'res-2',
-      typstCode: '= Mesmo conteúdo',
-      source: 'ai-prompt',
       skipIfUnchanged: true,
+      source: 'ai-prompt',
+      typstCode: '= Mesmo conteúdo',
     });
 
     expect(s2.id).toBe(s1.id);
@@ -57,8 +57,8 @@ describe('snapshotRepository', () => {
   it('deletes a snapshot cleanly', async () => {
     const snap = await createSnapshot({
       resumeId: 'res-3',
-      typstCode: '= Teste',
       source: 'restore',
+      typstCode: '= Teste',
     });
     expect(await listSnapshots('res-3')).toHaveLength(1);
 

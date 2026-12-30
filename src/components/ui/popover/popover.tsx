@@ -9,15 +9,15 @@ import {
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
 export interface PopoverProps {
-  trigger: (props: {
-    ref: (node: HTMLElement | null) => void;
-    onClick: () => void;
-    'aria-expanded': boolean;
-    'aria-controls': string;
-  }) => ReactNode;
+  className?: string;
   content: (helpers: { close: () => void }) => ReactNode;
   placement?: Placement;
-  className?: string;
+  trigger: (props: {
+    'aria-controls': string;
+    'aria-expanded': boolean;
+    onClick: () => void;
+    ref: (node: HTMLElement | null) => void;
+  }) => ReactNode;
 }
 
 /**
@@ -25,19 +25,19 @@ export interface PopoverProps {
  * (offset, flip, shift, autoUpdate) with light-dismiss on outside click and Escape.
  */
 export function Popover({
-  trigger,
+  className = '',
   content,
   placement = 'bottom-start',
-  className = '',
+  trigger,
 }: PopoverProps) {
   const [open, setOpen] = useState(false);
   const popoverId = useId();
   const wrapperRef = useRef<HTMLDivElement | null>(null);
 
-  const { refs, floatingStyles } = useFloating({
-    placement,
-    open,
+  const { floatingStyles, refs } = useFloating({
     middleware: [offset(6), flip({ padding: 8 }), shift({ padding: 8 })],
+    open,
+    placement,
     whileElementsMounted: autoUpdate,
   });
 
@@ -62,20 +62,20 @@ export function Popover({
   }, [open, refs.floating]);
 
   return (
-    <div ref={wrapperRef} className="relative inline-block">
+    <div className="relative inline-block" ref={wrapperRef}>
       {trigger({
-        ref: refs.setReference,
-        onClick: () => setOpen((v) => !v),
-        'aria-expanded': open,
         'aria-controls': popoverId,
+        'aria-expanded': open,
+        onClick: () => setOpen((v) => !v),
+        ref: refs.setReference,
       })}
 
       {open && (
         <div
+          className={`z-40 min-w-44 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg ${className}`}
           id={popoverId}
           ref={refs.setFloating}
           style={floatingStyles}
-          className={`z-40 min-w-44 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg ${className}`}
         >
           {content({ close: () => setOpen(false) })}
         </div>

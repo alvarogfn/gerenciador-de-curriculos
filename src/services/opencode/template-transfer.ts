@@ -34,9 +34,9 @@ export function extractPreamble(templateTypst: string): string {
  * a new Typst document preserving the design/preamble of a selected template resume.
  */
 export async function transferDraftIntoTemplate(params: {
-  templateTypstCode: string;
   draftText: string;
   targetTitle?: string;
+  templateTypstCode: string;
 }): Promise<string> {
   const settings = useSettingsStore.getState();
   const preamble = extractPreamble(params.templateTypstCode);
@@ -74,8 +74,8 @@ export async function transferDraftIntoTemplate(params: {
   const raw = await opencodeChatCompletion({
     model: settings.codingModel,
     system,
-    user,
     temperature: 0.2,
+    user,
   });
 
   return extractTypstCodeBlock(raw);

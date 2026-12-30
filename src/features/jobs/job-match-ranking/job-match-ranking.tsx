@@ -21,16 +21,16 @@ import type { JobPosting, MatchEvaluation, ResumeDocument } from '@/types/domain
 
 export interface JobMatchRankingProps {
   job: JobPosting;
-  resumes: ResumeDocument[];
   matches: MatchEvaluation[];
+  resumes: ResumeDocument[];
 }
 
-export function JobMatchRanking({ job, resumes, matches }: JobMatchRankingProps) {
+export function JobMatchRanking({ job, matches, resumes }: JobMatchRankingProps) {
   const navigate = useNavigate();
-  const [runningId, setRunningId] = useState<string | null>(null);
+  const [runningId, setRunningId] = useState<null | string>(null);
   const [runningAll, setRunningAll] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [pendingLinkResume, setPendingLinkResume] = useState<ResumeDocument | null>(null);
+  const [error, setError] = useState<null | string>(null);
+  const [pendingLinkResume, setPendingLinkResume] = useState<null | ResumeDocument>(null);
   const [unlinkOpen, setUnlinkOpen] = useState(false);
   const [linkBusy, setLinkBusy] = useState(false);
 
@@ -116,15 +116,15 @@ export function JobMatchRanking({ job, resumes, matches }: JobMatchRankingProps)
           )}
         </div>
         <button
-          type="button"
           className="btn-secondary text-xs py-1 px-2.5"
-          onClick={handleRecalculateAll}
           disabled={runningAll || resumes.length === 0 || frozen}
+          onClick={handleRecalculateAll}
           title={
             frozen
               ? 'Desvincule o currículo para reavaliar a aderência'
               : 'Recalcular aderência de todos os currículos'
           }
+          type="button"
         >
           {runningAll ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -146,8 +146,8 @@ export function JobMatchRanking({ job, resumes, matches }: JobMatchRankingProps)
               Currículo enviado:{' '}
               {linkedResume ? (
                 <Link
-                  to={`/resumes/${linkedResume.id}`}
                   className="underline font-semibold text-inherit"
+                  to={`/resumes/${linkedResume.id}`}
                 >
                   {linkedResume.title}
                 </Link>
@@ -159,9 +159,9 @@ export function JobMatchRanking({ job, resumes, matches }: JobMatchRankingProps)
             </p>
           </div>
           <button
-            type="button"
             className="btn-secondary text-xs py-1 px-2.5 border-amber-300 dark:border-amber-700"
             onClick={() => setUnlinkOpen(true)}
+            type="button"
           >
             <Unlink className="h-3.5 w-3.5" />
             Desvincular
@@ -188,12 +188,12 @@ export function JobMatchRanking({ job, resumes, matches }: JobMatchRankingProps)
 
             return (
               <div
-                key={resume.id}
                 className={`card-surface p-3.5 space-y-2.5 ${
                   isLinked
                     ? 'border-amber-400 bg-amber-50/40 dark:border-amber-600 dark:bg-amber-950/20'
                     : ''
                 }`}
+                key={resume.id}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
@@ -233,15 +233,15 @@ export function JobMatchRanking({ job, resumes, matches }: JobMatchRankingProps)
                     )}
 
                     <button
-                      type="button"
                       className="btn-secondary text-xs py-1 px-2"
-                      onClick={() => handleRecalculateOne(resume)}
                       disabled={isBusy || frozen}
+                      onClick={() => handleRecalculateOne(resume)}
                       title={
                         frozen
                           ? 'Vaga congelada com currículo vinculado'
                           : 'Avaliar aderência deste currículo'
                       }
+                      type="button"
                     >
                       {isBusy ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -252,9 +252,9 @@ export function JobMatchRanking({ job, resumes, matches }: JobMatchRankingProps)
                     </button>
 
                     <Link
-                      to={`/jobs/${job.id}/resume/${resume.id}/reviews`}
                       className="btn-secondary text-xs py-1 px-2 no-underline"
                       title="Ver histórico de relatórios estruturados"
+                      to={`/jobs/${job.id}/resume/${resume.id}/reviews`}
                     >
                       <FileBarChart2 className="h-3.5 w-3.5" />
                       Relatórios
@@ -262,19 +262,19 @@ export function JobMatchRanking({ job, resumes, matches }: JobMatchRankingProps)
 
                     {!frozen ? (
                       <button
-                        type="button"
                         className="btn-secondary text-xs py-1 px-2"
                         onClick={() => setPendingLinkResume(resume)}
                         title="Vincular este currículo como enviado para esta vaga"
+                        type="button"
                       >
                         <Link2 className="h-3.5 w-3.5" />
                         Vincular
                       </button>
                     ) : isLinked ? (
                       <button
-                        type="button"
                         className="btn-secondary text-xs py-1 px-2 border-amber-300 text-amber-900 dark:border-amber-700 dark:text-amber-200"
                         onClick={() => setUnlinkOpen(true)}
+                        type="button"
                       >
                         <Unlink className="h-3.5 w-3.5" />
                         Desvincular
@@ -282,9 +282,9 @@ export function JobMatchRanking({ job, resumes, matches }: JobMatchRankingProps)
                     ) : null}
 
                     <button
-                      type="button"
                       className="btn-primary text-xs py-1 px-2.5"
                       onClick={() => navigate(`/jobs/${job.id}/tailor?baseResumeId=${resume.id}`)}
+                      type="button"
                     >
                       <Wand2 className="h-3.5 w-3.5" />
                       Gerar Currículo
@@ -318,8 +318,8 @@ export function JobMatchRanking({ job, resumes, matches }: JobMatchRankingProps)
                         <span className="text-slate-500 dark:text-slate-400 mr-1">Lacunas:</span>
                         {match.missingKeywords.slice(0, 8).map((kw) => (
                           <span
-                            key={kw}
                             className="badge-base bg-rose-50 text-rose-800 border border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800"
+                            key={kw}
                           >
                             {kw}
                           </span>
@@ -345,31 +345,31 @@ export function JobMatchRanking({ job, resumes, matches }: JobMatchRankingProps)
       )}
 
       <ConfirmDialog
-        open={Boolean(pendingLinkResume)}
-        onClose={() => setPendingLinkResume(null)}
-        onConfirm={handleConfirmLink}
-        title="Vincular currículo e congelar vaga"
+        busy={linkBusy}
+        confirmLabel="Vincular e congelar"
         description={
           pendingLinkResume
             ? `Vincular "${pendingLinkResume.title}" à vaga "${job.title}" (${job.company})?`
             : ''
         }
-        warning="Após vincular, a vaga ficará em estado congelado e novas avaliações de aderência serão bloqueadas para evitar desperdício. Se vincular por engano, você poderá desvincular depois."
-        confirmLabel="Vincular e congelar"
+        onClose={() => setPendingLinkResume(null)}
+        onConfirm={handleConfirmLink}
+        open={Boolean(pendingLinkResume)}
+        title="Vincular currículo e congelar vaga"
         tone="warning"
-        busy={linkBusy}
+        warning="Após vincular, a vaga ficará em estado congelado e novas avaliações de aderência serão bloqueadas para evitar desperdício. Se vincular por engano, você poderá desvincular depois."
       />
 
       <ConfirmDialog
-        open={unlinkOpen}
+        busy={linkBusy}
+        confirmLabel="Desvincular"
+        description={`Desvincular o currículo enviado da vaga "${job.title}" (${job.company})?`}
         onClose={() => setUnlinkOpen(false)}
         onConfirm={handleConfirmUnlink}
+        open={unlinkOpen}
         title="Desvincular currículo da vaga"
-        description={`Desvincular o currículo enviado da vaga "${job.title}" (${job.company})?`}
-        warning="Ao desvincular, a vaga sairá do estado congelado e voltará a permitir avaliações de aderência com IA."
-        confirmLabel="Desvincular"
         tone="danger"
-        busy={linkBusy}
+        warning="Ao desvincular, a vaga sairá do estado congelado e voltará a permitir avaliações de aderência com IA."
       />
     </div>
   );

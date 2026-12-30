@@ -16,16 +16,16 @@ import {
   type TypstWorkerResponse,
 } from './engine';
 
-let compilerPromise: Promise<TypstCompiler> | null = null;
-let rendererPromise: Promise<TypstRenderer> | null = null;
+let compilerPromise: null | Promise<TypstCompiler> = null;
+let rendererPromise: null | Promise<TypstRenderer> = null;
 
-function parseRangePosition(range?: string): { line?: number; column?: number } {
+function parseRangePosition(range?: string): { column?: number; line?: number } {
   if (!range) return {};
   const match = range.match(/(\d+):(\d+)/);
   if (!match) return {};
   return {
-    line: Number.parseInt(match[1], 10),
     column: Number.parseInt(match[2], 10),
+    line: Number.parseInt(match[1], 10),
   };
 }
 
@@ -35,10 +35,10 @@ function normalizeDiagnostics(raw: unknown): TypstDiagnostic[] {
     if (typeof item === 'string') {
       const m = item.match(/:(\d+):(\d+):/);
       return {
-        severity: item.toLowerCase().includes('warning') ? 'warning' : 'error',
-        message: item,
-        line: m ? Number.parseInt(m[1], 10) : undefined,
         column: m ? Number.parseInt(m[2], 10) : undefined,
+        line: m ? Number.parseInt(m[1], 10) : undefined,
+        message: item,
+        severity: item.toLowerCase().includes('warning') ? 'warning' : 'error',
       };
     }
     const obj = item as Record<string, unknown>;
@@ -46,12 +46,12 @@ function normalizeDiagnostics(raw: unknown): TypstDiagnostic[] {
     const pos = parseRangePosition(range);
     const sev = String(obj.severity ?? 'error').toLowerCase();
     return {
-      severity: sev.includes('warn') ? 'warning' : sev.includes('info') ? 'info' : 'error',
+      column: pos.column,
+      line: pos.line,
       message: String(obj.message ?? 'Erro de compilação Typst'),
       path: typeof obj.path === 'string' ? obj.path : undefined,
       range,
-      line: pos.line,
-      column: pos.column,
+      severity: sev.includes('warn') ? 'warning' : sev.includes('info') ? 'info' : 'error',
     };
   });
 }
@@ -61,8 +61,8 @@ async function getCompiler(): Promise<TypstCompiler> {
     compilerPromise = (async () => {
       const compiler = createTypstCompiler();
       await compiler.init({
-        getModule: () => compilerWasmUrl,
         beforeBuild: [initOptions.loadFonts([], { assets: ['text'] })],
+        getModule: () => compilerWasmUrl,
       });
       return compiler;
     })().catch((err) => {
@@ -93,7 +93,7 @@ self.onmessage = async (event: MessageEvent<TypstWorkerRequest>) => {
   const req = event.data;
 
   if (req.type === 'ping') {
-    const response: TypstWorkerResponse = { type: 'pong', compileId: req.compileId };
+    const response: TypstWorkerResponse = { compileId: req.compileId, type: 'pong' };
     self.postMessage(response);
     return;
   }
@@ -105,9 +105,9 @@ self.onmessage = async (event: MessageEvent<TypstWorkerRequest>) => {
 
     if (req.type === 'compile-svg') {
       const compiled = await compiler.compile({
-        mainFilePath: '/main.typ',
-        format: 0, // CompileFormatEnum.vector
         diagnostics: 'full',
+        format: 0, // CompileFormatEnum.vector
+        mainFilePath: '/main.typ',
       });
       const diagnostics = normalizeDiagnostics(compiled.diagnostics);
       let svgPages: string[] = [];
@@ -115,18 +115,18 @@ self.onmessage = async (event: MessageEvent<TypstWorkerRequest>) => {
       if (compiled.result) {
         const renderer = await getRenderer();
         const svg = await renderer.renderSvg({
-          format: 'vector',
           artifactContent: compiled.result,
+          format: 'vector',
         });
         svgPages = splitTypstSvgPages(svg);
       }
 
       const response: TypstWorkerResponse = {
-        type: 'compile-svg-result',
         compileId: req.compileId,
-        svgPages,
         diagnostics,
         durationMs: Math.round(performance.now() - start),
+        svgPages,
+        type: 'compile-svg-result',
       };
       self.postMessage(response);
       return;
@@ -134,19 +134,19 @@ self.onmessage = async (event: MessageEvent<TypstWorkerRequest>) => {
 
     if (req.type === 'export-pdf') {
       const compiled = await compiler.compile({
-        mainFilePath: '/main.typ',
-        format: 1, // CompileFormatEnum.pdf
         diagnostics: 'full',
+        format: 1, // CompileFormatEnum.pdf
+        mainFilePath: '/main.typ',
       });
       const diagnostics = normalizeDiagnostics(compiled.diagnostics);
 
       if (!compiled.result) {
         const firstErr = diagnostics.find((d) => d.severity === 'error')?.message;
         const response: TypstWorkerResponse = {
-          type: 'error',
           compileId: req.compileId,
-          message: firstErr ?? 'Não foi possível gerar o PDF devido a erros no código Typst.',
           diagnostics,
+          message: firstErr ?? 'Não foi possível gerar o PDF devido a erros no código Typst.',
+          type: 'error',
         };
         self.postMessage(response);
         return;
@@ -158,12 +158,12 @@ self.onmessage = async (event: MessageEvent<TypstWorkerRequest>) => {
       new Uint8Array(copy).set(pdfBytes);
 
       const response: TypstWorkerResponse = {
-        type: 'export-pdf-result',
         compileId: req.compileId,
-        pdfBytes: copy,
         diagnostics,
-        isTaggedPdf,
         durationMs: Math.round(performance.now() - start),
+        isTaggedPdf,
+        pdfBytes: copy,
+        type: 'export-pdf-result',
       };
       self.postMessage(response, [copy]);
       return;
@@ -171,10 +171,10 @@ self.onmessage = async (event: MessageEvent<TypstWorkerRequest>) => {
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     const response: TypstWorkerResponse = {
-      type: 'error',
       compileId: req.compileId,
+      diagnostics: [{ message, severity: 'error' }],
       message,
-      diagnostics: [{ severity: 'error', message }],
+      type: 'error',
     };
     self.postMessage(response);
   }

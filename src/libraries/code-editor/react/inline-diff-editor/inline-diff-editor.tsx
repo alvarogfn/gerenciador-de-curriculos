@@ -15,10 +15,10 @@ import { CheckCheck, ChevronDown, ChevronUp, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 export interface InlineDiffControllerProps {
-  originalCode: string;
-  proposedCode: string;
   onApplyFinal: (finalCode: string) => void;
   onCancel: () => void;
+  originalCode: string;
+  proposedCode: string;
 }
 
 /**
@@ -26,10 +26,10 @@ export interface InlineDiffControllerProps {
  * allowing per-hunk accept/reject, Accept All, and Discard without losing history.
  */
 export function InlineDiffController({
-  originalCode,
-  proposedCode,
   onApplyFinal,
   onCancel,
+  originalCode,
+  proposedCode,
 }: InlineDiffControllerProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const viewRef = useRef<EditorView | null>(null);
@@ -48,11 +48,11 @@ export function InlineDiffController({
         keymap.of([...defaultKeymap, ...historyKeymap]),
         EditorView.lineWrapping,
         unifiedMergeView({
-          original: originalCode,
-          highlightChanges: true,
-          gutter: true,
-          mergeControls: true,
           allowInlineDiffs: true,
+          gutter: true,
+          highlightChanges: true,
+          mergeControls: true,
+          original: originalCode,
         }),
         EditorView.updateListener.of((update) => {
           const info = getChunks(update.state);
@@ -62,8 +62,8 @@ export function InlineDiffController({
     });
 
     const view = new EditorView({
-      state,
       parent: containerRef.current,
+      state,
     });
     viewRef.current = view;
     setChunkCount(getChunks(view.state)?.chunks.length ?? 0);
@@ -114,47 +114,47 @@ export function InlineDiffController({
 
         <div className="flex flex-wrap items-center gap-1.5">
           <button
-            type="button"
+            aria-label="Alteração anterior"
             className="btn-secondary text-xs py-1 px-2"
             onClick={() => viewRef.current && goToPreviousChunk(viewRef.current)}
-            aria-label="Alteração anterior"
+            type="button"
           >
             <ChevronUp className="h-3.5 w-3.5" />
           </button>
           <button
-            type="button"
+            aria-label="Próxima alteração"
             className="btn-secondary text-xs py-1 px-2"
             onClick={() => viewRef.current && goToNextChunk(viewRef.current)}
-            aria-label="Próxima alteração"
+            type="button"
           >
             <ChevronDown className="h-3.5 w-3.5" />
           </button>
           <button
-            type="button"
             className="btn-secondary text-xs py-1 px-2"
             onClick={handleRejectCurrent}
+            type="button"
           >
             Rejeitar trecho
           </button>
           <button
-            type="button"
             className="btn-secondary text-xs py-1 px-2"
             onClick={handleApplyCurrent}
+            type="button"
           >
             Aplicar atual
           </button>
           <button
-            type="button"
             className="btn-primary text-xs py-1 px-2.5"
             onClick={handleAcceptAll}
+            type="button"
           >
             <CheckCheck className="h-3.5 w-3.5" />
             Aceitar Tudo
           </button>
           <button
-            type="button"
             className="btn-ghost text-xs py-1 px-2 text-rose-700 hover:bg-rose-50"
             onClick={onCancel}
+            type="button"
           >
             <X className="h-3.5 w-3.5" />
             Descartar
@@ -162,7 +162,7 @@ export function InlineDiffController({
         </div>
       </div>
 
-      <div ref={containerRef} className="flex-1 overflow-hidden" />
+      <div className="flex-1 overflow-hidden" ref={containerRef} />
     </div>
   );
 }

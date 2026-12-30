@@ -5,39 +5,39 @@ import { createSnapshot, deleteSnapshot } from '@/services/storage/snapshot-repo
 import type { ResumeSnapshot, SnapshotSource } from '@/types/domain';
 
 export interface VersionHistoryPanelProps {
-  resumeId: string;
+  activeDiffSnapshotId?: null | string;
   currentCode: string;
-  activeDiffSnapshotId?: string | null;
+  onClose: () => void;
   onCompareSnapshot: (snapshot: ResumeSnapshot) => void;
   onRestoreSnapshot: (snapshot: ResumeSnapshot) => void;
-  onClose: () => void;
+  resumeId: string;
 }
 
-const SOURCE_META: Record<SnapshotSource, { label: string; className: string }> = {
-  manual: {
-    label: 'Manual',
-    className:
-      'bg-teal-50 text-teal-800 border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800',
-  },
+const SOURCE_META: Record<SnapshotSource, { className: string; label: string }> = {
   'ai-prompt': {
-    label: 'Antes da IA',
     className:
       'bg-indigo-50 text-indigo-800 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800',
+    label: 'Antes da IA',
+  },
+  manual: {
+    className:
+      'bg-teal-50 text-teal-800 border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800',
+    label: 'Manual',
   },
   restore: {
-    label: 'Backup',
     className:
       'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800',
+    label: 'Backup',
   },
 };
 
 export function VersionHistoryPanel({
-  resumeId,
-  currentCode,
   activeDiffSnapshotId,
+  currentCode,
+  onClose,
   onCompareSnapshot,
   onRestoreSnapshot,
-  onClose,
+  resumeId,
 }: VersionHistoryPanelProps) {
   const [label, setLabel] = useState('');
   const [saving, setSaving] = useState(false);
@@ -49,10 +49,10 @@ export function VersionHistoryPanel({
     setSaving(true);
     try {
       await createSnapshot({
-        resumeId,
-        typstCode: currentCode,
-        source: 'manual',
         label: label.trim() || undefined,
+        resumeId,
+        source: 'manual',
+        typstCode: currentCode,
       });
       setLabel('');
     } finally {
@@ -71,10 +71,10 @@ export function VersionHistoryPanel({
           Histórico ({snapshots.length})
         </div>
         <button
-          type="button"
+          aria-label="Fechar histórico"
           className="btn-ghost p-1"
           onClick={onClose}
-          aria-label="Fechar histórico"
+          type="button"
         >
           <X className="h-3.5 w-3.5" />
         </button>
@@ -82,17 +82,17 @@ export function VersionHistoryPanel({
 
       {/* Create snapshot form */}
       <form
-        onSubmit={handleSaveSnapshot}
         className="shrink-0 space-y-1.5 border-b border-slate-200 bg-slate-50/70 p-2.5 dark:border-slate-800 dark:bg-slate-800/40"
+        onSubmit={handleSaveSnapshot}
       >
         <input
-          type="text"
           className="input-base py-1 text-xs"
-          placeholder="Descrição opcional (ex: antes de ajustar resumo)"
-          value={label}
           onChange={(e) => setLabel(e.target.value)}
+          placeholder="Descrição opcional (ex: antes de ajustar resumo)"
+          type="text"
+          value={label}
         />
-        <button type="submit" className="btn-primary w-full py-1.5 text-xs" disabled={saving}>
+        <button className="btn-primary w-full py-1.5 text-xs" disabled={saving} type="submit">
           <Camera className="h-3.5 w-3.5" />
           {saving ? 'Salvando…' : 'Salvar Snapshot Agora'}
         </button>
@@ -113,12 +113,12 @@ export function VersionHistoryPanel({
 
             return (
               <div
-                key={snap.id}
                 className={`rounded-lg border p-2.5 space-y-2 transition-colors ${
                   isComparing
                     ? 'border-teal-500 bg-teal-50/50 dark:border-teal-600 dark:bg-teal-950/30'
                     : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900'
                 }`}
+                key={snap.id}
               >
                 <div className="flex items-start justify-between gap-1.5">
                   <div className="min-w-0">
@@ -133,10 +133,10 @@ export function VersionHistoryPanel({
                     </div>
                   </div>
                   <button
-                    type="button"
+                    aria-label={`Excluir snapshot ${snap.label}`}
                     className="btn-ghost p-1 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 shrink-0"
                     onClick={() => void deleteSnapshot(snap.id)}
-                    aria-label={`Excluir snapshot ${snap.label}`}
+                    type="button"
                   >
                     <Trash2 className="h-3 w-3" />
                   </button>
@@ -156,25 +156,25 @@ export function VersionHistoryPanel({
 
                 <div className="flex items-center gap-1.5 pt-0.5">
                   <button
-                    type="button"
                     className="btn-secondary flex-1 py-1 text-[11px]"
-                    onClick={() => onCompareSnapshot(snap)}
                     disabled={isSame}
+                    onClick={() => onCompareSnapshot(snap)}
                     title={
                       isSame
                         ? 'Esta versão é idêntica ao editor atual'
                         : 'Comparar com o código atual no editor'
                     }
+                    type="button"
                   >
                     <GitCompare className="h-3 w-3" />
                     Ver diff
                   </button>
                   <button
-                    type="button"
                     className="btn-secondary flex-1 py-1 text-[11px]"
-                    onClick={() => onRestoreSnapshot(snap)}
                     disabled={isSame}
+                    onClick={() => onRestoreSnapshot(snap)}
                     title="Reverter editor para esta versão (salva backup antes)"
+                    type="button"
                   >
                     <RotateCcw className="h-3 w-3" />
                     Reverter

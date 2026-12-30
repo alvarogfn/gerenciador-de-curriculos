@@ -47,15 +47,15 @@ export function TailorWorkspacePage() {
   const [selectionText, setSelectionText] = useState('');
   const [prompt, setPrompt] = useState('');
   const [isAiRunning, setIsAiRunning] = useState(false);
-  const [aiError, setAiError] = useState<string | null>(null);
-  const [proposedCode, setProposedCode] = useState<string | null>(null);
+  const [aiError, setAiError] = useState<null | string>(null);
+  const [proposedCode, setProposedCode] = useState<null | string>(null);
   const [liveMatch, setLiveMatch] = useState<MatchEvaluation | null>(null);
-  const [previousScore, setPreviousScore] = useState<number | null>(null);
+  const [previousScore, setPreviousScore] = useState<null | number>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<null | string>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [comparingSnapshot, setComparingSnapshot] = useState<ResumeSnapshot | null>(null);
+  const [comparingSnapshot, setComparingSnapshot] = useState<null | ResumeSnapshot>(null);
   const [snapshotFeedback, setSnapshotFeedback] = useState(false);
 
   useEffect(() => {
@@ -80,7 +80,7 @@ export function TailorWorkspacePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [baseResume?.id]);
 
-  const { svgPages, diagnostics, isCompiling, durationMs, exportPdf } = useTypstCompiler(code);
+  const { diagnostics, durationMs, exportPdf, isCompiling, svgPages } = useTypstCompiler(code);
   const accessibilityIssues = useMemo(() => lintTypstAccessibility(code), [code]);
   const a11yErrors = accessibilityIssues.filter((i) => i.severity === 'error');
 
@@ -88,8 +88,8 @@ export function TailorWorkspacePage() {
     if (!baseResume?.id) return;
     await createSnapshot({
       resumeId: baseResume.id,
-      typstCode: code,
       source: 'manual',
+      typstCode: code,
     });
     setSnapshotFeedback(true);
     setTimeout(() => setSnapshotFeedback(false), 2000);
@@ -99,11 +99,11 @@ export function TailorWorkspacePage() {
     if (!baseResume?.id) return;
     if (code !== snapshot.typstCode) {
       await createSnapshot({
-        resumeId: baseResume.id,
-        typstCode: code,
-        source: 'restore',
         label: `Backup antes de reverter para "${snapshot.label}"`,
+        resumeId: baseResume.id,
         skipIfUnchanged: true,
+        source: 'restore',
+        typstCode: code,
       });
     }
     setCode(snapshot.typstCode);
@@ -119,19 +119,19 @@ export function TailorWorkspacePage() {
     try {
       if (baseResume?.id) {
         await createSnapshot({
-          resumeId: baseResume.id,
-          typstCode: code,
-          source: 'ai-prompt',
           label: `Antes da IA: ${instruction.slice(0, 48)}`,
+          resumeId: baseResume.id,
           skipIfUnchanged: true,
+          source: 'ai-prompt',
+          typstCode: code,
         });
       }
       const result = await applySurgicalTypstEdit({
+        engine: getTypstEngine(),
         fullCode: code,
         instruction,
-        selectionText,
         jobContext: `${job.title} — ${job.company}\n${job.description}`,
-        engine: getTypstEngine(),
+        selectionText,
       });
       setComparingSnapshot(null);
       setProposedCode(result.proposedCode);
@@ -149,9 +149,9 @@ export function TailorWorkspacePage() {
     setIsSaving(true);
     try {
       await compileAndSaveTailoredResume({
+        baseTemplateResumeId: baseResume?.id,
         job,
         typstCode: code,
-        baseTemplateResumeId: baseResume?.id,
       });
       navigate('/');
     } catch (err) {
@@ -171,7 +171,7 @@ export function TailorWorkspacePage() {
           <p className="text-xs text-slate-600">
             Volte ao painel principal e selecione uma vaga cadastrada para abrir o Estúdio.
           </p>
-          <Link to="/" className="btn-primary inline-flex">
+          <Link className="btn-primary inline-flex" to="/">
             Voltar ao Dashboard
           </Link>
         </div>
@@ -184,7 +184,7 @@ export function TailorWorkspacePage() {
       {/* Studio Top Bar */}
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-2.5">
         <div className="flex min-w-0 items-center gap-3">
-          <Link to="/" className="btn-ghost p-1.5" aria-label="Voltar ao dashboard">
+          <Link aria-label="Voltar ao dashboard" className="btn-ghost p-1.5" to="/">
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div className="min-w-0">
@@ -210,35 +210,35 @@ export function TailorWorkspacePage() {
           )}
 
           <button
-            type="button"
             className="btn-secondary text-xs py-1.5 px-2.5"
-            onClick={() => void handleQuickSnapshot()}
             disabled={!baseResume?.id}
+            onClick={() => void handleQuickSnapshot()}
             title="Salvar snapshot da versão atual"
+            type="button"
           >
             <Camera className="h-3.5 w-3.5" />
             {snapshotFeedback ? 'Snapshot salvo!' : 'Snapshot'}
           </button>
 
           <button
-            type="button"
             className={`btn-secondary text-xs py-1.5 px-2.5 ${
               historyOpen
                 ? 'border-teal-500 bg-teal-50 text-teal-900 dark:bg-teal-950/60 dark:text-teal-200'
                 : ''
             }`}
-            onClick={() => setHistoryOpen((v) => !v)}
             disabled={!baseResume?.id}
+            onClick={() => setHistoryOpen((v) => !v)}
+            type="button"
           >
             <History className="h-3.5 w-3.5" />
             Histórico
           </button>
 
           <button
-            type="button"
             className="btn-primary text-xs py-1.5 px-3.5"
-            onClick={handleCompileAndSave}
             disabled={isSaving}
+            onClick={handleCompileAndSave}
+            type="button"
           >
             {isSaving ? (
               <>
@@ -263,23 +263,23 @@ export function TailorWorkspacePage() {
 
       {/* 3-Column Resizable Workspace (RF-11) */}
       <main className="min-h-0 flex-1 overflow-hidden">
-        <Group orientation="horizontal" className="h-full w-full">
+        <Group className="h-full w-full" orientation="horizontal">
           {/* Left Column (25%): Job + Keywords + Clickable Suggestions */}
-          <Panel defaultSize={25} minSize={18} className="min-w-0 overflow-hidden bg-white">
+          <Panel className="min-w-0 overflow-hidden bg-white" defaultSize={25} minSize={18}>
             <div className="flex h-full flex-col overflow-auto p-3.5 space-y-4">
               {resumes.length > 0 && (
                 <div>
                   <label
-                    htmlFor="base-resume-select"
                     className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1"
+                    htmlFor="base-resume-select"
                   >
                     Currículo-base
                   </label>
                   <select
-                    id="base-resume-select"
                     className="input-base py-1.5 text-xs"
-                    value={baseResume?.id ?? ''}
+                    id="base-resume-select"
                     onChange={(e) => setSearchParams({ baseResumeId: e.target.value })}
+                    value={baseResume?.id ?? ''}
                   >
                     {resumes.map((r) => (
                       <option key={r.id} value={r.id}>
@@ -309,8 +309,8 @@ export function TailorWorkspacePage() {
                       <div className="flex flex-wrap gap-1">
                         {liveMatch.matchedKeywords.map((kw) => (
                           <span
-                            key={kw}
                             className="badge-base bg-emerald-50 text-emerald-800 border border-emerald-200"
+                            key={kw}
                           >
                             {kw}
                           </span>
@@ -327,15 +327,15 @@ export function TailorWorkspacePage() {
                       <div className="flex flex-wrap gap-1">
                         {liveMatch.missingKeywords.map((kw) => (
                           <button
+                            className="badge-base cursor-pointer bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100"
                             key={kw}
-                            type="button"
                             onClick={() =>
                               setPrompt(
                                 `Incorpore de forma natural e honesta a competência "${kw}" se compatível com a experiência existente.`,
                               )
                             }
-                            className="badge-base cursor-pointer bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100"
                             title="Clique para enviar ao prompt do editor"
+                            type="button"
                           >
                             + {kw}
                           </button>
@@ -351,10 +351,10 @@ export function TailorWorkspacePage() {
                       </h3>
                       {liveMatch.suggestions.map((s) => (
                         <button
-                          key={s.id}
-                          type="button"
-                          onClick={() => setPrompt(s.suggestedPrompt)}
                           className="w-full rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-left transition-colors hover:border-teal-400 hover:bg-teal-50/40 cursor-pointer"
+                          key={s.id}
+                          onClick={() => setPrompt(s.suggestedPrompt)}
+                          type="button"
                         >
                           <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
                             <Sparkles className="h-3.5 w-3.5 text-teal-700 shrink-0" />
@@ -375,7 +375,7 @@ export function TailorWorkspacePage() {
           <Separator aria-label="Redimensionar vaga e editor" />
 
           {/* Middle Column (42%): CodeMirror + Diff Inline (top) & Prompt LLM (bottom) */}
-          <Panel defaultSize={42} minSize={26} className="min-w-0 overflow-hidden bg-white">
+          <Panel className="min-w-0 overflow-hidden bg-white" defaultSize={42} minSize={26}>
             <div className="flex h-full flex-col overflow-hidden">
               <div className="min-h-0 flex-1 overflow-hidden flex flex-col">
                 {comparingSnapshot && (
@@ -384,9 +384,9 @@ export function TailorWorkspacePage() {
                       Comparando atual ↔ <strong>"{comparingSnapshot.label}"</strong>
                     </span>
                     <button
-                      type="button"
                       className="btn-ghost text-[11px] py-0.5 px-2 shrink-0"
                       onClick={() => setComparingSnapshot(null)}
+                      type="button"
                     >
                       Sair
                     </button>
@@ -395,16 +395,14 @@ export function TailorWorkspacePage() {
                 <div className="min-h-0 flex-1 overflow-hidden">
                   {proposedCode !== null || comparingSnapshot !== null ? (
                     <InlineDiffController
-                      originalCode={code}
-                      proposedCode={proposedCode ?? comparingSnapshot!.typstCode}
                       onApplyFinal={async (finalCode) => {
                         if (comparingSnapshot && baseResume?.id && finalCode !== code) {
                           await createSnapshot({
-                            resumeId: baseResume.id,
-                            typstCode: code,
-                            source: 'restore',
                             label: `Backup antes de aplicar diff de "${comparingSnapshot.label}"`,
+                            resumeId: baseResume.id,
                             skipIfUnchanged: true,
+                            source: 'restore',
+                            typstCode: code,
                           });
                         }
                         setCode(finalCode);
@@ -415,25 +413,27 @@ export function TailorWorkspacePage() {
                         setProposedCode(null);
                         setComparingSnapshot(null);
                       }}
+                      originalCode={code}
+                      proposedCode={proposedCode ?? comparingSnapshot!.typstCode}
                     />
                   ) : (
                     <TypstCodeEditor
-                      value={code}
+                      compilerDiagnostics={diagnostics}
                       onChange={setCode}
                       onSelectionChange={setSelectionText}
-                      compilerDiagnostics={diagnostics}
+                      value={code}
                     />
                   )}
                 </div>
               </div>
 
               <TailorPromptBar
-                prompt={prompt}
+                error={aiError}
+                hasSelection={Boolean(selectionText.trim())}
+                isLoading={isAiRunning}
                 onPromptChange={setPrompt}
                 onSubmit={() => void handleRunPrompt()}
-                isLoading={isAiRunning}
-                hasSelection={Boolean(selectionText.trim())}
-                error={aiError}
+                prompt={prompt}
               />
             </div>
           </Panel>
@@ -441,29 +441,28 @@ export function TailorWorkspacePage() {
           <Separator aria-label="Redimensionar editor e preview" />
 
           {/* Right Column (33%): Reevaluate Match Bar (RF-12) + Live SVG Preview */}
-          <Panel defaultSize={33} minSize={22} className="min-w-0 overflow-hidden">
+          <Panel className="min-w-0 overflow-hidden" defaultSize={33} minSize={22}>
             <div className="flex h-full flex-col overflow-hidden">
               {baseResume && (
                 <ReevaluateMatchBar
-                  job={job}
                   baseResume={baseResume}
-                  currentTypstCode={code}
                   currentMatch={liveMatch}
-                  previousScore={previousScore}
+                  currentTypstCode={code}
+                  job={job}
                   onEvaluated={(next) => {
                     setPreviousScore(liveMatch?.scorePercent ?? next.scorePercent);
                     setLiveMatch(next);
                   }}
+                  previousScore={previousScore}
                 />
               )}
 
               <div className="min-h-0 flex-1 overflow-hidden">
                 <TypstPreviewPane
-                  svgPages={svgPages}
-                  isCompiling={isCompiling}
+                  accessibilityIssues={accessibilityIssues}
                   compileDurationMs={durationMs}
                   diagnostics={diagnostics}
-                  accessibilityIssues={accessibilityIssues}
+                  isCompiling={isCompiling}
                   isExporting={isExporting}
                   onExportPdf={async () => {
                     setIsExporting(true);
@@ -483,6 +482,7 @@ export function TailorWorkspacePage() {
                       setIsExporting(false);
                     }
                   }}
+                  svgPages={svgPages}
                 />
               </div>
             </div>
@@ -492,15 +492,15 @@ export function TailorWorkspacePage() {
         {historyOpen && baseResume?.id && (
           <div className="fixed inset-y-0 right-0 z-40 w-72 shadow-2xl">
             <VersionHistoryPanel
-              resumeId={baseResume.id}
-              currentCode={code}
               activeDiffSnapshotId={comparingSnapshot?.id ?? null}
+              currentCode={code}
+              onClose={() => setHistoryOpen(false)}
               onCompareSnapshot={(snap) => {
                 setProposedCode(null);
                 setComparingSnapshot(snap);
               }}
               onRestoreSnapshot={(snap) => void handleRestoreSnapshot(snap)}
-              onClose={() => setHistoryOpen(false)}
+              resumeId={baseResume.id}
             />
           </div>
         )}

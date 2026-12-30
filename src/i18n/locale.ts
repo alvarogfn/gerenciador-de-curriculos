@@ -7,7 +7,7 @@ export function isSupportedLocale(value: unknown): value is Locale {
   return typeof value === 'string' && (SUPPORTED_LOCALES as readonly string[]).includes(value);
 }
 
-export function parseLocaleCookie(cookieHeader: string | null): Locale | null {
+export function parseLocaleCookie(cookieHeader: null | string): Locale | null {
   if (!cookieHeader) return null;
   const parts = cookieHeader.split(';');
   for (const part of parts) {
@@ -27,7 +27,7 @@ export function parseLocaleCookie(cookieHeader: string | null): Locale | null {
   return null;
 }
 
-export function parseAcceptLanguage(header: string | null): Locale | null {
+export function parseAcceptLanguage(header: null | string): Locale | null {
   if (!header) return null;
   const candidates = header
     .split(',')

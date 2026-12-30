@@ -34,7 +34,7 @@ export function stripTypstDirectivesForText(source: string): string {
  * Groups PDF.js text items by vertical y coordinate to preserve lines and bullets.
  */
 export function groupPdfItemsIntoLines(items: readonly TextItemLike[]): string {
-  const lines = new Map<number, Array<{ x: number; str: string }>>();
+  const lines = new Map<number, Array<{ str: string; x: number }>>();
 
   for (const item of items) {
     if (!item.str || !item.str.trim()) continue;

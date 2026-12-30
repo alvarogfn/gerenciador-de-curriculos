@@ -10,63 +10,63 @@ import type { JobPosting, MatchEvaluation, ResumeDocument, ReviewRun } from '@/t
 import { extractJsonFromText, opencodeChatCompletion, opencodeFetch } from './transport';
 
 const StrengthSchema = z.object({
-  id: z.string().optional(),
   category: z
     .enum(['keyword', 'experience', 'metrics', 'structure', 'seniority', 'domain'])
     .default('experience'),
-  title: z.string().min(1),
   evidence: z.string().min(1),
+  id: z.string().optional(),
+  title: z.string().min(1),
 });
 
 const SuggestionSchema = z.object({
-  id: z.string().optional(),
   category: z
     .enum(['keyword', 'experience', 'metrics', 'structure', 'accessibility'])
     .default('keyword'),
-  severity: z.enum(['high', 'medium', 'low']).default('medium'),
-  title: z.string().min(1),
+  id: z.string().optional(),
   rationale: z.string().min(1),
+  severity: z.enum(['high', 'medium', 'low']).default('medium'),
   suggestedPrompt: z.string().min(1),
+  title: z.string().min(1),
 });
 
 const MatchResponseSchema = z.object({
-  scorePercent: z.number().min(0).max(100),
-  verdictSummary: z.string().optional().default(''),
   breakdown: z.object({
-    skillsMatch: z.number().min(0).max(100),
+    domainMatch: z.number().min(0).max(100),
     experienceMatch: z.number().min(0).max(100),
     seniorityMatch: z.number().min(0).max(100),
-    domainMatch: z.number().min(0).max(100),
+    skillsMatch: z.number().min(0).max(100),
   }),
-  strengths: z.array(StrengthSchema).optional().default([]),
   matchedKeywords: z.array(z.string()).default([]),
   missingKeywords: z.array(z.string()).default([]),
+  scorePercent: z.number().min(0).max(100),
+  strengths: z.array(StrengthSchema).optional().default([]),
   suggestions: z.array(SuggestionSchema).default([]),
+  verdictSummary: z.string().optional().default(''),
 });
 
 async function tryDecisionModelScore(
   job: JobPosting,
   resumeText: string,
   decisionModel: string,
-): Promise<number | null> {
+): Promise<null | number> {
   try {
     const res = await opencodeFetch('/inference/systemone/v1/systemone', {
-      method: 'POST',
       body: JSON.stringify({
         model: decisionModel,
-        state: `VAGA: ${job.title} @ ${job.company}\n${job.description.slice(0, 4000)}\n\nCURRICULO:\n${resumeText.slice(0, 6000)}`,
         questions: {
           aderencia: {
-            type: 'score',
             question:
               'Qual o nível de aderência técnica e de experiência do currículo para esta vaga (0 a 100)?',
+            type: 'score',
           },
         },
+        state: `VAGA: ${job.title} @ ${job.company}\n${job.description.slice(0, 4000)}\n\nCURRICULO:\n${resumeText.slice(0, 6000)}`,
       }),
+      method: 'POST',
     });
     const data = (await res.json()) as Record<string, unknown>;
     const rawScore =
-      (data as { answers?: { aderencia?: number | { score?: number } } }).answers?.aderencia ??
+      (data as { answers?: { aderencia?: { score?: number } | number } }).answers?.aderencia ??
       (data as { score?: number }).score;
     const value = typeof rawScore === 'number' ? rawScore : rawScore?.score;
     if (typeof value === 'number' && Number.isFinite(value)) {
@@ -80,10 +80,10 @@ async function tryDecisionModelScore(
 }
 
 export interface EvaluateMatchOptions {
-  overrideResumeText?: string;
   forceRefresh?: boolean;
+  locale?: 'en' | 'pt';
+  overrideResumeText?: string;
   persistToDb?: boolean;
-  locale?: 'pt' | 'en';
 }
 
 export interface EvaluateMatchWithRunResult {
@@ -164,8 +164,8 @@ export async function evaluateResumeJobMatchDetailed(
   let raw = await opencodeChatCompletion({
     model: settings.llmModel,
     system: systemPrompt,
-    user: userPrompt,
     temperature: 0.1,
+    user: userPrompt,
   });
 
   let parsed: z.infer<typeof MatchResponseSchema>;
@@ -176,8 +176,8 @@ export async function evaluateResumeJobMatchDetailed(
       model: settings.llmModel,
       system:
         'Corrija o texto a seguir para retornar APENAS JSON válido seguindo exatamente o schema solicitado.',
-      user: raw,
       temperature: 0,
+      user: raw,
     });
     parsed = MatchResponseSchema.parse(extractJsonFromText(raw));
   }
@@ -193,44 +193,44 @@ export async function evaluateResumeJobMatchDetailed(
   }));
 
   const evaluation: MatchEvaluation = {
-    id: matchId,
-    jobId: job.id,
-    resumeId: resume.id,
-    resumeContentHash: contentHash,
-    scorePercent: finalScore,
     breakdown: {
-      skillsMatch: Math.round(parsed.breakdown.skillsMatch),
+      domainMatch: Math.round(parsed.breakdown.domainMatch),
       experienceMatch: Math.round(parsed.breakdown.experienceMatch),
       seniorityMatch: Math.round(parsed.breakdown.seniorityMatch),
-      domainMatch: Math.round(parsed.breakdown.domainMatch),
+      skillsMatch: Math.round(parsed.breakdown.skillsMatch),
     },
+    evaluatedAt: now,
+    id: matchId,
+    jobId: job.id,
     matchedKeywords: parsed.matchedKeywords,
     missingKeywords: parsed.missingKeywords,
-    suggestions,
     modelUsed,
-    evaluatedAt: now,
+    resumeContentHash: contentHash,
+    resumeId: resume.id,
+    scorePercent: finalScore,
+    suggestions,
   };
 
   const reviewRun: ReviewRun = {
+    breakdown: evaluation.breakdown,
+    evaluatedAt: now,
     id: crypto.randomUUID(),
     jobId: job.id,
-    resumeId: resume.id,
+    matchedKeywords: parsed.matchedKeywords,
+    missingKeywords: parsed.missingKeywords,
+    modelUsed,
     resumeContentHash: contentHash,
+    resumeId: resume.id,
     scorePercent: finalScore,
-    breakdown: evaluation.breakdown,
     strengths: parsed.strengths.map((st, idx) => ({
       ...st,
       id: st.id ?? `${matchId}-str-${idx}`,
     })),
-    matchedKeywords: parsed.matchedKeywords,
-    missingKeywords: parsed.missingKeywords,
     suggestions,
+    usedMasterProfile: useMaster,
     verdictSummary:
       parsed.verdictSummary.trim() ||
       `Aderência estimada em ${finalScore}% com ${parsed.matchedKeywords.length} palavra(s)-chave compatíveis e ${parsed.missingKeywords.length} lacuna(s).`,
-    usedMasterProfile: useMaster,
-    modelUsed,
-    evaluatedAt: now,
   };
 
   if (options.persistToDb !== false) {

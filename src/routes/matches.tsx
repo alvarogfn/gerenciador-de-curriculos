@@ -38,12 +38,12 @@ function MatchesContent() {
   const matches = useMatches();
 
   const [minScore, setMinScore] = useState(0);
-  const [selectedResumeId, setSelectedResumeId] = useState<string | null>(null);
-  const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
-  const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null);
+  const [selectedResumeId, setSelectedResumeId] = useState<null | string>(null);
+  const [selectedJobId, setSelectedJobId] = useState<null | string>(null);
+  const [selectedMatchId, setSelectedMatchId] = useState<null | string>(null);
   const [isEvaluatingAll, setIsEvaluatingAll] = useState(false);
   const [isRecalculating, setIsRecalculating] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<null | string>(null);
 
   const visibleMatches = useMemo(() => {
     return matches.filter((m) => {
@@ -153,25 +153,25 @@ function MatchesContent() {
           <label className="flex items-center gap-2 text-xs text-slate-600">
             <span>Mínimo:</span>
             <input
-              type="range"
-              min={0}
-              max={95}
-              step={5}
-              value={minScore}
-              onChange={(e) => setMinScore(Number(e.target.value))}
               className="w-24 accent-teal-700"
+              max={95}
+              min={0}
+              onChange={(e) => setMinScore(Number(e.target.value))}
+              step={5}
+              type="range"
+              value={minScore}
             />
             <span className="min-w-9 font-mono font-semibold text-slate-800">{minScore}%</span>
           </label>
 
           {(selectedResumeId || selectedJobId) && (
             <button
-              type="button"
               className="btn-secondary text-xs py-1 px-2.5"
               onClick={() => {
                 setSelectedResumeId(null);
                 setSelectedJobId(null);
               }}
+              type="button"
             >
               Mostrar todos
             </button>
@@ -179,10 +179,10 @@ function MatchesContent() {
 
           {missingPairsCount > 0 && (
             <button
-              type="button"
               className="btn-primary text-xs py-1.5 px-3"
-              onClick={handleEvaluateMissing}
               disabled={isEvaluatingAll}
+              onClick={handleEvaluateMissing}
+              type="button"
             >
               {isEvaluatingAll ? (
                 <>
@@ -213,10 +213,10 @@ function MatchesContent() {
             Adicione ao menos um currículo e uma vaga para gerar o grafo.
           </p>
           <div className="flex justify-center gap-2">
-            <Link to="/resumes/create" className="btn-secondary text-xs no-underline">
+            <Link className="btn-secondary text-xs no-underline" to="/resumes/create">
               Novo Currículo
             </Link>
-            <Link to="/jobs/create" className="btn-primary text-xs no-underline">
+            <Link className="btn-primary text-xs no-underline" to="/jobs/create">
               Nova Vaga
             </Link>
           </div>
@@ -296,7 +296,7 @@ function MatchesContent() {
                     { label: 'Senioridade', val: activeMatch.breakdown.seniorityMatch },
                     { label: 'Domínio', val: activeMatch.breakdown.domainMatch },
                   ].map((item) => (
-                    <div key={item.label} className="space-y-0.5">
+                    <div className="space-y-0.5" key={item.label}>
                       <div className="flex justify-between text-xs text-slate-600">
                         <span>{item.label}</span>
                         <strong className="text-slate-900">{item.val}%</strong>
@@ -305,8 +305,8 @@ function MatchesContent() {
                         <div
                           className="h-full rounded-full transition-all"
                           style={{
-                            width: `${item.val}%`,
                             backgroundColor: scoreColor(item.val),
+                            width: `${item.val}%`,
                           }}
                         />
                       </div>
@@ -322,8 +322,8 @@ function MatchesContent() {
                     <div className="flex flex-wrap gap-1">
                       {activeMatch.matchedKeywords.map((kw) => (
                         <span
-                          key={kw}
                           className="badge-base border border-emerald-200 bg-emerald-50 text-emerald-800"
+                          key={kw}
                         >
                           {kw}
                         </span>
@@ -340,8 +340,8 @@ function MatchesContent() {
                     <div className="flex flex-wrap gap-1">
                       {activeMatch.missingKeywords.map((kw) => (
                         <span
-                          key={kw}
                           className="badge-base border border-rose-200 bg-rose-50 text-rose-800"
+                          key={kw}
                         >
                           {kw}
                         </span>
@@ -372,8 +372,8 @@ function MatchesContent() {
                       Vaga congelada (currículo vinculado)
                     </span>
                     <Link
-                      to={`/jobs/${activeJob.id}`}
                       className="underline font-semibold text-inherit shrink-0"
+                      to={`/jobs/${activeJob.id}`}
                     >
                       Gerenciar
                     </Link>
@@ -382,15 +382,15 @@ function MatchesContent() {
 
                 <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
                   <button
-                    type="button"
                     className="btn-secondary text-xs py-1.5 px-2.5"
-                    onClick={handleRecalculateActive}
                     disabled={isRecalculating || activeJobFrozen}
+                    onClick={handleRecalculateActive}
                     title={
                       activeJobFrozen
                         ? 'Desvincule o currículo na vaga para recalcular'
                         : 'Recalcular aderência'
                     }
+                    type="button"
                   >
                     {isRecalculating ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -401,19 +401,19 @@ function MatchesContent() {
                   </button>
 
                   <Link
-                    to={`/jobs/${activeJob.id}/resume/${activeResume.id}/reviews`}
                     className="btn-secondary text-xs py-1.5 px-2.5 no-underline"
+                    to={`/jobs/${activeJob.id}/resume/${activeResume.id}/reviews`}
                   >
                     <FileBarChart2 className="h-3.5 w-3.5" />
                     Relatórios
                   </Link>
 
                   <button
-                    type="button"
                     className="btn-primary text-xs py-1.5 px-3 flex-1"
                     onClick={() =>
                       navigate(`/jobs/${activeJob.id}/tailor?baseResumeId=${activeResume.id}`)
                     }
+                    type="button"
                   >
                     <Wand2 className="h-3.5 w-3.5" />
                     Gerar Currículo

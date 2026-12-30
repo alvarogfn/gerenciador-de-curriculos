@@ -1,27 +1,27 @@
 export type AccessibilityRuleId =
-  | 'document-metadata'
-  | 'document-lang'
-  | 'heading-hierarchy'
-  | 'semantic-lists'
-  | 'image-alt-text'
   | 'decorative-artifact'
-  | 'pua-icons';
+  | 'document-lang'
+  | 'document-metadata'
+  | 'heading-hierarchy'
+  | 'image-alt-text'
+  | 'pua-icons'
+  | 'semantic-lists';
 
 export interface AccessibilityIssue {
+  column: number;
+  line: number;
+  message: string;
   ruleId: AccessibilityRuleId;
   severity: 'error' | 'warning';
-  message: string;
   suggestion: string;
-  line: number;
-  column: number;
 }
 
-function getLineCol(source: string, index: number): { line: number; column: number } {
+function getLineCol(source: string, index: number): { column: number; line: number } {
   const before = source.slice(0, Math.max(0, index));
   const lines = before.split('\n');
   return {
-    line: lines.length,
     column: lines[lines.length - 1].length + 1,
+    line: lines.length,
   };
 }
 
@@ -43,12 +43,12 @@ export function lintTypstAccessibility(code: string): AccessibilityIssue[] {
   const docRuleMatch = cleaned.match(/#set\s+document\s*\(([\s\S]*?)\)/);
   if (!docRuleMatch) {
     issues.push({
+      column: 1,
+      line: 1,
+      message: 'Metadados ausentes: adicione #set document(title: "...", author: "...").',
       ruleId: 'document-metadata',
       severity: 'error',
-      message: 'Metadados ausentes: adicione #set document(title: "...", author: "...").',
       suggestion: 'Inclua título e autor no topo do arquivo para conformidade PDF/UA-1.',
-      line: 1,
-      column: 1,
     });
   } else {
     const args = docRuleMatch[1];
@@ -57,14 +57,14 @@ export function lintTypstAccessibility(code: string): AccessibilityIssue[] {
     if (!hasTitle || !hasAuthor) {
       const pos = getLineCol(cleaned, docRuleMatch.index ?? 0);
       issues.push({
-        ruleId: 'document-metadata',
-        severity: 'error',
+        column: pos.column,
+        line: pos.line,
         message: !hasTitle
           ? '#set document(...) precisa definir title: "..." (obrigatório em PDF/UA-1).'
           : '#set document(...) recomenda definir author: "...".',
+        ruleId: 'document-metadata',
+        severity: 'error',
         suggestion: 'Complete #set document(title: "Currículo - Nome", author: "Nome").',
-        line: pos.line,
-        column: pos.column,
       });
     }
   }
@@ -75,12 +75,12 @@ export function lintTypstAccessibility(code: string): AccessibilityIssue[] {
   );
   if (!hasLang) {
     issues.push({
+      column: 1,
+      line: 1,
+      message: 'Idioma ausente: defina #set text(lang: "pt") (ou "en").',
       ruleId: 'document-lang',
       severity: 'error',
-      message: 'Idioma ausente: defina #set text(lang: "pt") (ou "en").',
       suggestion: 'O idioma orienta leitores de tela e sistemas ATS na pronúncia correta.',
-      line: 1,
-      column: 1,
     });
   }
 
@@ -93,12 +93,12 @@ export function lintTypstAccessibility(code: string): AccessibilityIssue[] {
       const level = headingMatch[1].length;
       if (prevHeadingLevel > 0 && level > prevHeadingLevel + 1) {
         issues.push({
+          column: 1,
+          line: idx + 1,
+          message: `Salto de hierarquia em heading: nível ${prevHeadingLevel} → nível ${level}.`,
           ruleId: 'heading-hierarchy',
           severity: 'error',
-          message: `Salto de hierarquia em heading: nível ${prevHeadingLevel} → nível ${level}.`,
           suggestion: `Use ${'='.repeat(prevHeadingLevel + 1)} em vez de ${'='.repeat(level)}.`,
-          line: idx + 1,
-          column: 1,
         });
       }
       prevHeadingLevel = level;
@@ -107,12 +107,12 @@ export function lintTypstAccessibility(code: string): AccessibilityIssue[] {
     // Fake headings using large bold #text(...)
     if (/#text\s*\([^)]*size\s*:\s*(1[5-9]|[2-9]\d)pt[^)]*weight\s*:\s*["']bold["']/.test(line)) {
       issues.push({
+        column: 1,
+        line: idx + 1,
+        message: 'Possível título simulado com #text(size: ..., weight: "bold").',
         ruleId: 'heading-hierarchy',
         severity: 'warning',
-        message: 'Possível título simulado com #text(size: ..., weight: "bold").',
         suggestion: 'Prefira headings nativos (=, ==, ===) estilizados via #show heading.',
-        line: idx + 1,
-        column: 1,
       });
     }
   });
@@ -122,65 +122,65 @@ export function lintTypstAccessibility(code: string): AccessibilityIssue[] {
     const trimmed = line.trimStart();
     if (/^[•●▪▸►]\s+/.test(trimmed)) {
       issues.push({
+        column: line.indexOf(trimmed) + 1,
+        line: idx + 1,
+        message: 'Marcador manual Unicode detectado em vez de lista nativa do Typst.',
         ruleId: 'semantic-lists',
         severity: 'warning',
-        message: 'Marcador manual Unicode detectado em vez de lista nativa do Typst.',
         suggestion: 'Substitua o símbolo "•" por "-" no início da linha para lista semântica.',
-        line: idx + 1,
-        column: line.indexOf(trimmed) + 1,
       });
     }
   });
 
   // Rule 5: alt: attribute required on #image(...) and #figure(...)
   const imageRegex = /#image\s*\(([^)]*)\)/g;
-  let imgMatch: RegExpExecArray | null;
+  let imgMatch: null | RegExpExecArray;
   while ((imgMatch = imageRegex.exec(cleaned)) !== null) {
     const args = imgMatch[1];
     const hasAlt = /\balt\s*:\s*["'][^"']+["']/.test(args);
     if (!hasAlt) {
       const pos = getLineCol(cleaned, imgMatch.index);
       issues.push({
+        column: pos.column,
+        line: pos.line,
+        message: 'Chamada #image(...) sem texto alternativo alt: "...".',
         ruleId: 'image-alt-text',
         severity: 'error',
-        message: 'Chamada #image(...) sem texto alternativo alt: "...".',
         suggestion: 'Adicione alt: "Descrição concisa" ao argumento de #image(...).',
-        line: pos.line,
-        column: pos.column,
       });
     }
   }
 
   // Rule 6: Decorative #line(...) should be wrapped in pdf.artifact(...)
   const lineRegex = /#line\s*\([^)]*\)/g;
-  let lineMatch: RegExpExecArray | null;
+  let lineMatch: null | RegExpExecArray;
   while ((lineMatch = lineRegex.exec(cleaned)) !== null) {
     const before = cleaned.slice(Math.max(0, lineMatch.index - 40), lineMatch.index);
     if (!before.includes('pdf.artifact')) {
       const pos = getLineCol(cleaned, lineMatch.index);
       issues.push({
+        column: pos.column,
+        line: pos.line,
+        message: 'Linha decorativa #line(...) não está isolada em pdf.artifact(...).',
         ruleId: 'decorative-artifact',
         severity: 'warning',
-        message: 'Linha decorativa #line(...) não está isolada em pdf.artifact(...).',
         suggestion: 'Envolva divisórias visuais em #pdf.artifact(line(length: 100%, ...)).',
-        line: pos.line,
-        column: pos.column,
       });
     }
   }
 
   // Rule 7: Private Use Area (PUA) Unicode icons (U+E000–U+F8FF)
   const puaRegex = /[\uE000-\uF8FF]/g;
-  let puaMatch: RegExpExecArray | null;
+  let puaMatch: null | RegExpExecArray;
   while ((puaMatch = puaRegex.exec(cleaned)) !== null) {
     const pos = getLineCol(cleaned, puaMatch.index);
     issues.push({
+      column: pos.column,
+      line: pos.line,
+      message: 'Glifo Unicode da Private Use Area (PUA) detectado.',
       ruleId: 'pua-icons',
       severity: 'error',
-      message: 'Glifo Unicode da Private Use Area (PUA) detectado.',
       suggestion: 'Remova ícones de fonte PUA ou use rótulos textuais ("GitHub:", "LinkedIn:").',
-      line: pos.line,
-      column: pos.column,
     });
   }
 

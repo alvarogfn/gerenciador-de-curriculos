@@ -7,11 +7,11 @@ export async function listSnapshots(resumeId: string): Promise<ResumeSnapshot[]>
 }
 
 export async function createSnapshot(params: {
-  resumeId: string;
-  typstCode: string;
-  source: SnapshotSource;
   label?: string;
+  resumeId: string;
   skipIfUnchanged?: boolean;
+  source: SnapshotSource;
+  typstCode: string;
 }): Promise<ResumeSnapshot> {
   if (params.skipIfUnchanged) {
     const existing = await listSnapshots(params.resumeId);
@@ -30,12 +30,12 @@ export async function createSnapshot(params: {
         : 'Snapshot manual';
 
   const snapshot: ResumeSnapshot = {
+    createdAt: now,
     id: crypto.randomUUID(),
-    resumeId: params.resumeId,
     label: params.label?.trim() || defaultLabel,
+    resumeId: params.resumeId,
     source: params.source,
     typstCode: params.typstCode,
-    createdAt: now,
   };
 
   await db.snapshots.put(snapshot);

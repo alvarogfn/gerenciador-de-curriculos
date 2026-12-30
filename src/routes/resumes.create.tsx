@@ -15,16 +15,16 @@ export default function ResumesCreateRoute() {
   const typstResumes = resumes.filter((r) => r.typstCode.trim().length > 0);
   const draftResumes = resumes.filter((r) => r.plainTextCache.trim().length > 0);
 
-  const [mode, setMode] = useState<'template' | 'draft'>(initialMode);
+  const [mode, setMode] = useState<'draft' | 'template'>(initialMode);
   const [title, setTitle] = useState('');
   const [templateKey, setTemplateKey] = useState<string>(`builtin:${STARTER_TEMPLATES[0].id}`);
   const [draftId, setDraftId] = useState('');
   const [manualText, setManualText] = useState('');
   const [tagsText, setTagsText] = useState('typst');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<null | string>(null);
 
-  const resolveTemplate = (): { code: string; baseTemplateResumeId?: string } => {
+  const resolveTemplate = (): { baseTemplateResumeId?: string; code: string } => {
     if (templateKey.startsWith('builtin:')) {
       const id = templateKey.replace('builtin:', '');
       const found = STARTER_TEMPLATES.find((t) => t.id === id) ?? STARTER_TEMPLATES[0];
@@ -32,7 +32,7 @@ export default function ResumesCreateRoute() {
     }
     const found = typstResumes.find((r) => r.id === templateKey);
     if (found) {
-      return { code: found.typstCode, baseTemplateResumeId: found.id };
+      return { baseTemplateResumeId: found.id, code: found.typstCode };
     }
     return { code: STARTER_TEMPLATES[0].code };
   };
@@ -61,17 +61,17 @@ export default function ResumesCreateRoute() {
           return;
         }
         typstCode = await transferDraftIntoTemplate({
-          templateTypstCode: resolved.code,
           draftText,
           targetTitle: finalTitle,
+          templateTypstCode: resolved.code,
         });
       }
 
       const created = await createResumeFromTemplate({
+        baseTemplateResumeId: resolved.baseTemplateResumeId,
+        tags: parsedTags.length > 0 ? parsedTags : ['typst'],
         title: finalTitle,
         typstCode,
-        tags: parsedTags.length > 0 ? parsedTags : ['typst'],
-        baseTemplateResumeId: resolved.baseTemplateResumeId,
       });
 
       navigate(`/resumes/${created.id}`);
@@ -85,7 +85,7 @@ export default function ResumesCreateRoute() {
   return (
     <div className="mx-auto max-w-3xl p-4 sm:p-6 space-y-5">
       <div className="flex items-center gap-3">
-        <Link to="/resumes" className="btn-ghost p-1.5" aria-label="Voltar para currículos">
+        <Link aria-label="Voltar para currículos" className="btn-ghost p-1.5" to="/resumes">
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <div>
@@ -99,13 +99,13 @@ export default function ResumesCreateRoute() {
       {/* Mode switch */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <button
-          type="button"
-          onClick={() => setMode('template')}
           className={`card-surface flex items-start gap-3 p-4 text-left transition-all cursor-pointer ${
             mode === 'template'
               ? 'border-teal-500 ring-2 ring-teal-600/20 bg-teal-50/30'
               : 'hover:border-slate-300'
           }`}
+          onClick={() => setMode('template')}
+          type="button"
         >
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-100 text-teal-800">
             <FileCode2 className="h-4.5 w-4.5" />
@@ -119,13 +119,13 @@ export default function ResumesCreateRoute() {
         </button>
 
         <button
-          type="button"
-          onClick={() => setMode('draft')}
           className={`card-surface flex items-start gap-3 p-4 text-left transition-all cursor-pointer ${
             mode === 'draft'
               ? 'border-teal-500 ring-2 ring-teal-600/20 bg-teal-50/30'
               : 'hover:border-slate-300'
           }`}
+          onClick={() => setMode('draft')}
+          type="button"
         >
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-800">
             <Sparkles className="h-4.5 w-4.5" />
@@ -139,54 +139,54 @@ export default function ResumesCreateRoute() {
         </button>
       </div>
 
-      <form onSubmit={handleSubmit} className="card-surface p-5 space-y-4">
+      <form className="card-surface p-5 space-y-4" onSubmit={handleSubmit}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label
-              htmlFor="resume-create-title"
               className="block text-xs font-medium text-slate-700 mb-1"
+              htmlFor="resume-create-title"
             >
               Título do currículo
             </label>
             <input
-              id="resume-create-title"
-              type="text"
               className="input-base"
-              placeholder="Ex: Engenheiro Full-Stack Sênior"
-              value={title}
+              id="resume-create-title"
               onChange={(e) => setTitle(e.target.value)}
+              placeholder="Ex: Engenheiro Full-Stack Sênior"
+              type="text"
+              value={title}
             />
           </div>
           <div>
             <label
-              htmlFor="resume-create-tags"
               className="block text-xs font-medium text-slate-700 mb-1"
+              htmlFor="resume-create-tags"
             >
               Tags (separadas por vírgula)
             </label>
             <input
-              id="resume-create-tags"
-              type="text"
               className="input-base"
-              placeholder="typst, backend, senior"
-              value={tagsText}
+              id="resume-create-tags"
               onChange={(e) => setTagsText(e.target.value)}
+              placeholder="typst, backend, senior"
+              type="text"
+              value={tagsText}
             />
           </div>
         </div>
 
         <div>
           <label
-            htmlFor="resume-create-template"
             className="block text-xs font-medium text-slate-700 mb-1"
+            htmlFor="resume-create-template"
           >
             Modelo / Design Base
           </label>
           <select
-            id="resume-create-template"
             className="input-base"
-            value={templateKey}
+            id="resume-create-template"
             onChange={(e) => setTemplateKey(e.target.value)}
+            value={templateKey}
           >
             <optgroup label="Modelos prontos">
               {STARTER_TEMPLATES.map((t) => (
@@ -211,16 +211,16 @@ export default function ResumesCreateRoute() {
           <div className="space-y-3 border-t border-slate-100 pt-4">
             <div>
               <label
-                htmlFor="resume-create-draft"
                 className="block text-xs font-medium text-slate-700 mb-1"
+                htmlFor="resume-create-draft"
               >
                 Esboço importado (opcional)
               </label>
               <select
-                id="resume-create-draft"
                 className="input-base"
-                value={draftId}
+                id="resume-create-draft"
                 onChange={(e) => setDraftId(e.target.value)}
+                value={draftId}
               >
                 <option value="">— Nenhum (usar texto colado abaixo) —</option>
                 {draftResumes.map((r) => (
@@ -232,18 +232,18 @@ export default function ResumesCreateRoute() {
             </div>
             <div>
               <label
-                htmlFor="resume-create-text"
                 className="block text-xs font-medium text-slate-700 mb-1"
+                htmlFor="resume-create-text"
               >
                 Ou cole o conteúdo do esboço
               </label>
               <textarea
-                id="resume-create-text"
-                rows={7}
                 className="input-base font-mono text-xs"
-                placeholder="Cole experiências, formação e competências…"
-                value={manualText}
+                id="resume-create-text"
                 onChange={(e) => setManualText(e.target.value)}
+                placeholder="Cole experiências, formação e competências…"
+                rows={7}
+                value={manualText}
               />
             </div>
           </div>
@@ -256,10 +256,10 @@ export default function ResumesCreateRoute() {
         )}
 
         <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-4">
-          <Link to="/resumes" className="btn-secondary no-underline">
+          <Link className="btn-secondary no-underline" to="/resumes">
             Cancelar
           </Link>
-          <button type="submit" className="btn-primary" disabled={isSubmitting}>
+          <button className="btn-primary" disabled={isSubmitting} type="submit">
             {isSubmitting ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />

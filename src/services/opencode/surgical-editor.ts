@@ -9,9 +9,9 @@ import { extractTypstCodeBlock, TYPST_ACCESSIBILITY_PROMPT_RULES } from './templ
 import { opencodeChatCompletion } from './transport';
 
 export interface SurgicalEditResult {
-  proposedCode: string;
-  compileDiagnostics: string[];
   autoFixed: boolean;
+  compileDiagnostics: string[];
+  proposedCode: string;
 }
 
 /**
@@ -19,11 +19,11 @@ export interface SurgicalEditResult {
  * Grounds edits against the Master Resume when available to prevent AI hallucinations.
  */
 export async function applySurgicalTypstEdit(params: {
+  engine?: ITypstEngine;
   fullCode: string;
   instruction: string;
-  selectionText?: string;
   jobContext?: string;
-  engine?: ITypstEngine;
+  selectionText?: string;
 }): Promise<SurgicalEditResult> {
   const settings = useSettingsStore.getState();
   const masterProfile = await db.masterProfile.get('default');
@@ -64,8 +64,8 @@ export async function applySurgicalTypstEdit(params: {
   const raw = await opencodeChatCompletion({
     model: settings.codingModel,
     system,
-    user,
     temperature: 0.15,
+    user,
   });
 
   let proposedCode = extractTypstCodeBlock(raw);
@@ -82,8 +82,8 @@ export async function applySurgicalTypstEdit(params: {
           model: settings.codingModel,
           system:
             'Corrija os erros de sintaxe Typst abaixo preservando o conteúdo e as regras de acessibilidade. Retorne APENAS ```typst ... ```.',
-          user: `Erros de compilação:\n${compileDiagnostics.join('\n')}\n\nCódigo:\n\`\`\`typst\n${proposedCode}\n\`\`\``,
           temperature: 0,
+          user: `Erros de compilação:\n${compileDiagnostics.join('\n')}\n\nCódigo:\n\`\`\`typst\n${proposedCode}\n\`\`\``,
         });
         proposedCode = extractTypstCodeBlock(fixRaw);
         autoFixed = true;
@@ -98,8 +98,8 @@ export async function applySurgicalTypstEdit(params: {
   }
 
   return {
-    proposedCode,
-    compileDiagnostics,
     autoFixed,
+    compileDiagnostics,
+    proposedCode,
   };
 }

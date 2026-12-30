@@ -53,7 +53,7 @@ function MasterResumeContent() {
   const [saving, setSaving] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
   const [creatingTypst, setCreatingTypst] = useState(false);
-  const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ text: string; type: 'err' | 'ok' } | null>(null);
 
   useEffect(() => {
     if (hydrated || stored === undefined) return;
@@ -66,8 +66,8 @@ function MasterResumeContent() {
     return () => window.clearTimeout(timer);
   }, [stored, hydrated]);
 
-  const showMsg = (type: 'ok' | 'err', text: string) => {
-    setFeedback({ type, text });
+  const showMsg = (type: 'err' | 'ok', text: string) => {
+    setFeedback({ text, type });
     if (type === 'ok') {
       window.setTimeout(() => setFeedback((cur) => (cur?.text === text ? null : cur)), 3500);
     }
@@ -138,10 +138,10 @@ function MasterResumeContent() {
         ? `Currículo Mestre — ${next.fullName.trim()}`
         : 'Currículo Mestre';
       const doc = await createResumeFromTemplate({
+        fileName: `curriculo-mestre-${buildJobSlug(next.fullName || 'base')}.typ`,
+        tags: ['mestre', 'typst'],
         title,
         typstCode,
-        tags: ['mestre', 'typst'],
-        fileName: `curriculo-mestre-${buildJobSlug(next.fullName || 'base')}.typ`,
       });
       navigate(`/resumes/${doc.id}`);
     } catch (err) {
@@ -179,20 +179,20 @@ function MasterResumeContent() {
 
         <div className="flex flex-wrap items-center gap-2">
           <button
-            type="button"
             className="btn-secondary text-xs py-1.5"
-            onClick={handleExportMarkdown}
             disabled={!activeContent}
+            onClick={handleExportMarkdown}
+            type="button"
           >
             <Download className="h-3.5 w-3.5" />
             Markdown (.md)
           </button>
 
           <button
-            type="button"
             className="btn-secondary text-xs py-1.5"
-            onClick={handleExportPdf}
             disabled={exportingPdf || !activeContent}
+            onClick={handleExportPdf}
+            type="button"
           >
             {exportingPdf ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -203,10 +203,10 @@ function MasterResumeContent() {
           </button>
 
           <button
-            type="button"
             className="btn-secondary text-xs py-1.5"
-            onClick={handleCreateTypstResume}
             disabled={creatingTypst || !activeContent}
+            onClick={handleCreateTypstResume}
+            type="button"
           >
             {creatingTypst ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -217,10 +217,10 @@ function MasterResumeContent() {
           </button>
 
           <button
-            type="button"
             className="btn-primary text-xs py-1.5"
-            onClick={handleSave}
             disabled={saving}
+            onClick={handleSave}
+            type="button"
           >
             {saving ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -255,11 +255,11 @@ function MasterResumeContent() {
           <label className="space-y-1 text-xs">
             <span className="font-medium text-slate-700 dark:text-slate-300">Nome completo</span>
             <input
-              type="text"
               className="input-base"
-              value={profile.fullName}
               onChange={(e) => updateField('fullName', e.target.value)}
               placeholder="Ex: Maria Silva"
+              type="text"
+              value={profile.fullName}
             />
           </label>
 
@@ -268,77 +268,77 @@ function MasterResumeContent() {
               Título profissional
             </span>
             <input
-              type="text"
               className="input-base"
-              value={profile.headline}
               onChange={(e) => updateField('headline', e.target.value)}
               placeholder="Ex: Engenheira de Software Sênior"
+              type="text"
+              value={profile.headline}
             />
           </label>
 
           <label className="space-y-1 text-xs">
             <span className="font-medium text-slate-700 dark:text-slate-300">Localização</span>
             <input
-              type="text"
               className="input-base"
-              value={profile.location}
               onChange={(e) => updateField('location', e.target.value)}
               placeholder="Cidade - UF, Brasil | Remoto"
+              type="text"
+              value={profile.location}
             />
           </label>
 
           <label className="space-y-1 text-xs">
             <span className="font-medium text-slate-700 dark:text-slate-300">E-mail</span>
             <input
-              type="email"
               className="input-base"
-              value={profile.email}
               onChange={(e) => updateField('email', e.target.value)}
               placeholder="seu-email@exemplo.com"
+              type="email"
+              value={profile.email}
             />
           </label>
 
           <label className="space-y-1 text-xs">
             <span className="font-medium text-slate-700 dark:text-slate-300">Telefone</span>
             <input
-              type="text"
               className="input-base"
-              value={profile.phone}
               onChange={(e) => updateField('phone', e.target.value)}
               placeholder="+55 (11) 99999-9999"
+              type="text"
+              value={profile.phone}
             />
           </label>
 
           <label className="space-y-1 text-xs">
             <span className="font-medium text-slate-700 dark:text-slate-300">LinkedIn</span>
             <input
-              type="text"
               className="input-base"
-              value={profile.linkedin}
               onChange={(e) => updateField('linkedin', e.target.value)}
               placeholder="https://linkedin.com/in/seu-perfil"
+              type="text"
+              value={profile.linkedin}
             />
           </label>
 
           <label className="space-y-1 text-xs">
             <span className="font-medium text-slate-700 dark:text-slate-300">GitHub</span>
             <input
-              type="text"
               className="input-base"
-              value={profile.github}
               onChange={(e) => updateField('github', e.target.value)}
               placeholder="https://github.com/seu-usuario"
+              type="text"
+              value={profile.github}
             />
           </label>
 
           <label className="space-y-1 text-xs sm:col-span-2">
             <span className="font-medium text-slate-700 dark:text-slate-300">Site / Portfólio</span>
             <input
-              type="text"
               className="input-base"
-              value={profile.website}
               onChange={(e) => updateField('website', e.target.value)}
               placeholder="https://seu-site.com"
+              type="text"
+              value={profile.website}
             />
           </label>
         </div>
@@ -349,9 +349,9 @@ function MasterResumeContent() {
           </span>
           <textarea
             className="input-base min-h-24 resize-y"
-            value={profile.summary}
             onChange={(e) => updateField('summary', e.target.value)}
             placeholder="Descreva sua trajetória, especialidades e o tipo de desafio que busca."
+            value={profile.summary}
           />
         </label>
       </section>
@@ -364,14 +364,14 @@ function MasterResumeContent() {
             Experiências ({profile.experiences.length})
           </h2>
           <button
-            type="button"
             className="btn-secondary text-xs py-1 px-2.5"
             onClick={() =>
               updateField('experiences', [
                 ...profile.experiences,
-                { id: newId(), role: '', company: '', period: '', technologies: '', bullets: [''] },
+                { bullets: [''], company: '', id: newId(), period: '', role: '', technologies: '' },
               ])
             }
+            type="button"
           >
             <Plus className="h-3.5 w-3.5" />
             Adicionar experiência
@@ -386,15 +386,14 @@ function MasterResumeContent() {
           <div className="space-y-4">
             {profile.experiences.map((exp, idx) => (
               <div
-                key={exp.id}
                 className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3 dark:border-slate-700 dark:bg-slate-800/40"
+                key={exp.id}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Experiência #{idx + 1}
                   </span>
                   <button
-                    type="button"
                     className="btn-ghost text-xs py-1 px-2 text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/60"
                     onClick={() =>
                       updateField(
@@ -402,6 +401,7 @@ function MasterResumeContent() {
                         profile.experiences.filter((x) => x.id !== exp.id),
                       )
                     }
+                    type="button"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     Remover
@@ -412,9 +412,7 @@ function MasterResumeContent() {
                   <label className="space-y-1 text-xs">
                     <span className="font-medium text-slate-700 dark:text-slate-300">Cargo</span>
                     <input
-                      type="text"
                       className="input-base"
-                      value={exp.role}
                       onChange={(e) =>
                         updateField(
                           'experiences',
@@ -424,14 +422,14 @@ function MasterResumeContent() {
                         )
                       }
                       placeholder="Ex: Desenvolvedor(a) Frontend"
+                      type="text"
+                      value={exp.role}
                     />
                   </label>
                   <label className="space-y-1 text-xs">
                     <span className="font-medium text-slate-700 dark:text-slate-300">Empresa</span>
                     <input
-                      type="text"
                       className="input-base"
-                      value={exp.company}
                       onChange={(e) =>
                         updateField(
                           'experiences',
@@ -441,14 +439,14 @@ function MasterResumeContent() {
                         )
                       }
                       placeholder="Ex: Acme Corp"
+                      type="text"
+                      value={exp.company}
                     />
                   </label>
                   <label className="space-y-1 text-xs">
                     <span className="font-medium text-slate-700 dark:text-slate-300">Período</span>
                     <input
-                      type="text"
                       className="input-base"
-                      value={exp.period}
                       onChange={(e) =>
                         updateField(
                           'experiences',
@@ -458,6 +456,8 @@ function MasterResumeContent() {
                         )
                       }
                       placeholder="Ex: Jan 2023 - Atual"
+                      type="text"
+                      value={exp.period}
                     />
                   </label>
                 </div>
@@ -467,9 +467,7 @@ function MasterResumeContent() {
                     Tecnologias utilizadas
                   </span>
                   <input
-                    type="text"
                     className="input-base"
-                    value={exp.technologies}
                     onChange={(e) =>
                       updateField(
                         'experiences',
@@ -479,6 +477,8 @@ function MasterResumeContent() {
                       )
                     }
                     placeholder="Ex: React, TypeScript, Node.js, GraphQL"
+                    type="text"
+                    value={exp.technologies}
                   />
                 </label>
 
@@ -488,7 +488,6 @@ function MasterResumeContent() {
                   </span>
                   <textarea
                     className="input-base min-h-24 resize-y"
-                    value={arrayToLines(exp.bullets)}
                     onChange={(e) =>
                       updateField(
                         'experiences',
@@ -498,6 +497,7 @@ function MasterResumeContent() {
                       )
                     }
                     placeholder="Desenvolvi...&#10;Reduzi o tempo de carregamento em..."
+                    value={arrayToLines(exp.bullets)}
                   />
                 </label>
               </div>
@@ -514,21 +514,21 @@ function MasterResumeContent() {
             Formação Acadêmica ({profile.education.length})
           </h2>
           <button
-            type="button"
             className="btn-secondary text-xs py-1 px-2.5"
             onClick={() =>
               updateField('education', [
                 ...profile.education,
                 {
+                  degree: '',
+                  highlights: [],
                   id: newId(),
                   institution: '',
-                  degree: '',
-                  period: '',
                   location: '',
-                  highlights: [],
+                  period: '',
                 },
               ])
             }
+            type="button"
           >
             <Plus className="h-3.5 w-3.5" />
             Adicionar formação
@@ -541,15 +541,14 @@ function MasterResumeContent() {
           <div className="space-y-4">
             {profile.education.map((edu, idx) => (
               <div
-                key={edu.id}
                 className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3 dark:border-slate-700 dark:bg-slate-800/40"
+                key={edu.id}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Formação #{idx + 1}
                   </span>
                   <button
-                    type="button"
                     className="btn-ghost text-xs py-1 px-2 text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/60"
                     onClick={() =>
                       updateField(
@@ -557,6 +556,7 @@ function MasterResumeContent() {
                         profile.education.filter((x) => x.id !== edu.id),
                       )
                     }
+                    type="button"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     Remover
@@ -569,9 +569,7 @@ function MasterResumeContent() {
                       Instituição
                     </span>
                     <input
-                      type="text"
                       className="input-base"
-                      value={edu.institution}
                       onChange={(e) =>
                         updateField(
                           'education',
@@ -581,6 +579,8 @@ function MasterResumeContent() {
                         )
                       }
                       placeholder="Ex: Universidade Federal..."
+                      type="text"
+                      value={edu.institution}
                     />
                   </label>
                   <label className="space-y-1 text-xs">
@@ -588,9 +588,7 @@ function MasterResumeContent() {
                       Curso / Grau
                     </span>
                     <input
-                      type="text"
                       className="input-base"
-                      value={edu.degree}
                       onChange={(e) =>
                         updateField(
                           'education',
@@ -600,14 +598,14 @@ function MasterResumeContent() {
                         )
                       }
                       placeholder="Ex: Bacharelado em Ciência da Computação"
+                      type="text"
+                      value={edu.degree}
                     />
                   </label>
                   <label className="space-y-1 text-xs">
                     <span className="font-medium text-slate-700 dark:text-slate-300">Período</span>
                     <input
-                      type="text"
                       className="input-base"
-                      value={edu.period}
                       onChange={(e) =>
                         updateField(
                           'education',
@@ -617,14 +615,14 @@ function MasterResumeContent() {
                         )
                       }
                       placeholder="Ex: 2020 - 2024"
+                      type="text"
+                      value={edu.period}
                     />
                   </label>
                   <label className="space-y-1 text-xs">
                     <span className="font-medium text-slate-700 dark:text-slate-300">Local</span>
                     <input
-                      type="text"
                       className="input-base"
-                      value={edu.location}
                       onChange={(e) =>
                         updateField(
                           'education',
@@ -634,6 +632,8 @@ function MasterResumeContent() {
                         )
                       }
                       placeholder="Ex: Belo Horizonte - MG"
+                      type="text"
+                      value={edu.location}
                     />
                   </label>
                 </div>
@@ -644,7 +644,6 @@ function MasterResumeContent() {
                   </span>
                   <textarea
                     className="input-base min-h-16 resize-y"
-                    value={arrayToLines(edu.highlights)}
                     onChange={(e) =>
                       updateField(
                         'education',
@@ -654,6 +653,7 @@ function MasterResumeContent() {
                       )
                     }
                     placeholder="Disciplinas relevantes: Algoritmos, Estruturas de Dados..."
+                    value={arrayToLines(edu.highlights)}
                   />
                 </label>
               </div>
@@ -670,14 +670,14 @@ function MasterResumeContent() {
             Projetos ({profile.projects.length})
           </h2>
           <button
-            type="button"
             className="btn-secondary text-xs py-1 px-2.5"
             onClick={() =>
               updateField('projects', [
                 ...profile.projects,
-                { id: newId(), name: '', stack: '', link: '', period: '', bullets: [''] },
+                { bullets: [''], id: newId(), link: '', name: '', period: '', stack: '' },
               ])
             }
+            type="button"
           >
             <Plus className="h-3.5 w-3.5" />
             Adicionar projeto
@@ -690,15 +690,14 @@ function MasterResumeContent() {
           <div className="space-y-4">
             {profile.projects.map((proj, idx) => (
               <div
-                key={proj.id}
                 className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3 dark:border-slate-700 dark:bg-slate-800/40"
+                key={proj.id}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Projeto #{idx + 1}
                   </span>
                   <button
-                    type="button"
                     className="btn-ghost text-xs py-1 px-2 text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/60"
                     onClick={() =>
                       updateField(
@@ -706,6 +705,7 @@ function MasterResumeContent() {
                         profile.projects.filter((x) => x.id !== proj.id),
                       )
                     }
+                    type="button"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     Remover
@@ -716,9 +716,7 @@ function MasterResumeContent() {
                   <label className="space-y-1 text-xs">
                     <span className="font-medium text-slate-700 dark:text-slate-300">Nome</span>
                     <input
-                      type="text"
                       className="input-base"
-                      value={proj.name}
                       onChange={(e) =>
                         updateField(
                           'projects',
@@ -728,14 +726,14 @@ function MasterResumeContent() {
                         )
                       }
                       placeholder="Nome do projeto"
+                      type="text"
+                      value={proj.name}
                     />
                   </label>
                   <label className="space-y-1 text-xs">
                     <span className="font-medium text-slate-700 dark:text-slate-300">Stack</span>
                     <input
-                      type="text"
                       className="input-base"
-                      value={proj.stack}
                       onChange={(e) =>
                         updateField(
                           'projects',
@@ -745,14 +743,14 @@ function MasterResumeContent() {
                         )
                       }
                       placeholder="React, Node.js, Docker"
+                      type="text"
+                      value={proj.stack}
                     />
                   </label>
                   <label className="space-y-1 text-xs">
                     <span className="font-medium text-slate-700 dark:text-slate-300">Link</span>
                     <input
-                      type="text"
                       className="input-base"
-                      value={proj.link}
                       onChange={(e) =>
                         updateField(
                           'projects',
@@ -762,14 +760,14 @@ function MasterResumeContent() {
                         )
                       }
                       placeholder="https://github.com/..."
+                      type="text"
+                      value={proj.link}
                     />
                   </label>
                   <label className="space-y-1 text-xs">
                     <span className="font-medium text-slate-700 dark:text-slate-300">Período</span>
                     <input
-                      type="text"
                       className="input-base"
-                      value={proj.period}
                       onChange={(e) =>
                         updateField(
                           'projects',
@@ -779,6 +777,8 @@ function MasterResumeContent() {
                         )
                       }
                       placeholder="Ex: 2025 - Atual"
+                      type="text"
+                      value={proj.period}
                     />
                   </label>
                 </div>
@@ -789,7 +789,6 @@ function MasterResumeContent() {
                   </span>
                   <textarea
                     className="input-base min-h-20 resize-y"
-                    value={arrayToLines(proj.bullets)}
                     onChange={(e) =>
                       updateField(
                         'projects',
@@ -799,6 +798,7 @@ function MasterResumeContent() {
                       )
                     }
                     placeholder="O que foi construído e qual o impacto..."
+                    value={arrayToLines(proj.bullets)}
                   />
                 </label>
               </div>
@@ -815,11 +815,11 @@ function MasterResumeContent() {
             Habilidades ({profile.skills.length})
           </h2>
           <button
-            type="button"
             className="btn-secondary text-xs py-1 px-2.5"
             onClick={() =>
-              updateField('skills', [...profile.skills, { id: newId(), category: '', items: '' }])
+              updateField('skills', [...profile.skills, { category: '', id: newId(), items: '' }])
             }
+            type="button"
           >
             <Plus className="h-3.5 w-3.5" />
             Adicionar grupo
@@ -833,11 +833,9 @@ function MasterResumeContent() {
         ) : (
           <div className="space-y-2.5">
             {profile.skills.map((group) => (
-              <div key={group.id} className="grid grid-cols-1 gap-2 sm:grid-cols-12 items-center">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-12 items-center" key={group.id}>
                 <input
-                  type="text"
                   className="input-base sm:col-span-4 text-xs"
-                  value={group.category}
                   onChange={(e) =>
                     updateField(
                       'skills',
@@ -847,11 +845,11 @@ function MasterResumeContent() {
                     )
                   }
                   placeholder="Categoria (ex: Frontend)"
+                  type="text"
+                  value={group.category}
                 />
                 <input
-                  type="text"
                   className="input-base sm:col-span-7 text-xs"
-                  value={group.items}
                   onChange={(e) =>
                     updateField(
                       'skills',
@@ -861,17 +859,19 @@ function MasterResumeContent() {
                     )
                   }
                   placeholder="React, TypeScript, Next.js, UnoCSS"
+                  type="text"
+                  value={group.items}
                 />
                 <button
-                  type="button"
                   className="btn-ghost text-xs py-1.5 px-2 text-rose-600 justify-self-start sm:justify-self-end dark:text-rose-400"
-                  title="Remover grupo"
                   onClick={() =>
                     updateField(
                       'skills',
                       profile.skills.filter((x) => x.id !== group.id),
                     )
                   }
+                  title="Remover grupo"
+                  type="button"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -890,11 +890,11 @@ function MasterResumeContent() {
               Artigos Selecionados ({profile.articles.length})
             </h2>
             <button
-              type="button"
               className="btn-secondary text-xs py-1 px-2.5"
               onClick={() =>
                 updateField('articles', [...profile.articles, { id: newId(), title: '', url: '' }])
               }
+              type="button"
             >
               <Plus className="h-3.5 w-3.5" />
               Adicionar
@@ -905,11 +905,9 @@ function MasterResumeContent() {
           ) : (
             <div className="space-y-2.5">
               {profile.articles.map((art) => (
-                <div key={art.id} className="grid grid-cols-1 gap-2 sm:grid-cols-12 items-center">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-12 items-center" key={art.id}>
                   <input
-                    type="text"
                     className="input-base sm:col-span-6 text-xs"
-                    value={art.title}
                     onChange={(e) =>
                       updateField(
                         'articles',
@@ -919,11 +917,11 @@ function MasterResumeContent() {
                       )
                     }
                     placeholder="Título do artigo"
+                    type="text"
+                    value={art.title}
                   />
                   <input
-                    type="text"
                     className="input-base sm:col-span-5 text-xs"
-                    value={art.url}
                     onChange={(e) =>
                       updateField(
                         'articles',
@@ -933,9 +931,10 @@ function MasterResumeContent() {
                       )
                     }
                     placeholder="https://..."
+                    type="text"
+                    value={art.url}
                   />
                   <button
-                    type="button"
                     className="btn-ghost text-xs py-1.5 px-2 text-rose-600 justify-self-start sm:justify-self-end dark:text-rose-400"
                     onClick={() =>
                       updateField(
@@ -943,6 +942,7 @@ function MasterResumeContent() {
                         profile.articles.filter((x) => x.id !== art.id),
                       )
                     }
+                    type="button"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -959,14 +959,14 @@ function MasterResumeContent() {
               Idiomas ({profile.languages.length})
             </h2>
             <button
-              type="button"
               className="btn-secondary text-xs py-1 px-2.5"
               onClick={() =>
                 updateField('languages', [
                   ...profile.languages,
-                  { id: newId(), name: '', level: '' },
+                  { id: newId(), level: '', name: '' },
                 ])
               }
+              type="button"
             >
               <Plus className="h-3.5 w-3.5" />
               Adicionar
@@ -977,11 +977,9 @@ function MasterResumeContent() {
           ) : (
             <div className="space-y-2.5">
               {profile.languages.map((lang) => (
-                <div key={lang.id} className="grid grid-cols-1 gap-2 sm:grid-cols-12 items-center">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-12 items-center" key={lang.id}>
                   <input
-                    type="text"
                     className="input-base sm:col-span-6 text-xs"
-                    value={lang.name}
                     onChange={(e) =>
                       updateField(
                         'languages',
@@ -991,11 +989,11 @@ function MasterResumeContent() {
                       )
                     }
                     placeholder="Ex: Inglês"
+                    type="text"
+                    value={lang.name}
                   />
                   <input
-                    type="text"
                     className="input-base sm:col-span-5 text-xs"
-                    value={lang.level}
                     onChange={(e) =>
                       updateField(
                         'languages',
@@ -1005,9 +1003,10 @@ function MasterResumeContent() {
                       )
                     }
                     placeholder="Ex: Avançado (C1)"
+                    type="text"
+                    value={lang.level}
                   />
                   <button
-                    type="button"
                     className="btn-ghost text-xs py-1.5 px-2 text-rose-600 justify-self-start sm:justify-self-end dark:text-rose-400"
                     onClick={() =>
                       updateField(
@@ -1015,6 +1014,7 @@ function MasterResumeContent() {
                         profile.languages.filter((x) => x.id !== lang.id),
                       )
                     }
+                    type="button"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -1033,9 +1033,9 @@ function MasterResumeContent() {
         </h2>
         <textarea
           className="input-base min-h-20 resize-y text-xs"
-          value={profile.additionalInfo}
           onChange={(e) => updateField('additionalInfo', e.target.value)}
           placeholder="Certificações, voluntariado, prêmios, disponibilidade ou observações."
+          value={profile.additionalInfo}
         />
       </section>
     </div>

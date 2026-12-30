@@ -194,9 +194,9 @@ export const DEFAULT_RESUME_TEMPLATE = `// Currículo em Typst — tema padrão
 
 export const STARTER_TEMPLATES = [
   {
+    code: DEFAULT_RESUME_TEMPLATE,
+    description: 'Layout A4 em serif com helpers section, entry e skill.',
     id: 'default-theme',
     name: 'Clássico Serif (Padrão)',
-    description: 'Layout A4 em serif com helpers section, entry e skill.',
-    code: DEFAULT_RESUME_TEMPLATE,
   },
 ] as const;

@@ -7,6 +7,16 @@ import wasm from 'vite-plugin-wasm';
 const isVitest = Boolean(process.env.VITEST);
 
 export default defineConfig({
+  build: {
+    target: 'esnext',
+  },
+  optimizeDeps: {
+    exclude: [
+      '@myriaddreamin/typst-ts-web-compiler',
+      '@myriaddreamin/typst-ts-renderer',
+      '@myriaddreamin/typst.ts',
+    ],
+  },
   plugins: [UnoCSS(), wasm(), !isVitest && reactRouter()].filter(Boolean),
   resolve: {
     alias: {
@@ -22,27 +32,17 @@ export default defineConfig({
       '@codemirror/language',
     ],
   },
-  worker: {
-    format: 'es',
-    plugins: () => [wasm()],
-  },
-  optimizeDeps: {
-    exclude: [
-      '@myriaddreamin/typst-ts-web-compiler',
-      '@myriaddreamin/typst-ts-renderer',
-      '@myriaddreamin/typst.ts',
-    ],
-  },
   server: {
     port: 5173,
   },
-  build: {
-    target: 'esnext',
-  },
   test: {
-    globals: true,
     environment: 'node',
-    include: ['src/**/*.test.ts', 'tests/**/*.test.ts'],
     exclude: ['**/*.browser.test.tsx', 'node_modules', 'dist', 'build'],
+    globals: true,
+    include: ['src/**/*.test.ts', 'tests/**/*.test.ts'],
+  },
+  worker: {
+    format: 'es',
+    plugins: () => [wasm()],
   },
 });

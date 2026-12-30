@@ -33,6 +33,7 @@ export default defineConfig({
     suspicious: 'warn',
   },
   ignorePatterns: ['build/**', 'dist/**', '.react-router/**', 'coverage/**', 'docs/**'],
+  jsPlugins: ['eslint-plugin-perfectionist'],
   overrides: [
     {
       files: [
@@ -58,7 +59,6 @@ export default defineConfig({
       },
     },
     {
-      files: ['src/**/*.ts', 'src/**/*.tsx'],
       excludeFiles: [
         'src/libraries/**',
         'src/routes/**',
@@ -66,6 +66,7 @@ export default defineConfig({
         'src/components/**',
         'src/utils/sanitize.ts',
       ],
+      files: ['src/**/*.ts', 'src/**/*.tsx'],
       rules: {
         'no-restricted-imports': [
           'error',
@@ -146,6 +147,13 @@ export default defineConfig({
   plugins: ['typescript', 'react', 'react-perf', 'jsx-a11y', 'unicorn', 'import'],
   rules: {
     'import/no-unassigned-import': 'off',
+    'perfectionist/sort-exports': 'error',
+    'perfectionist/sort-interfaces': 'error',
+    'perfectionist/sort-jsx-props': 'error',
+    'perfectionist/sort-named-exports': 'error',
+    'perfectionist/sort-object-types': 'error',
+    'perfectionist/sort-objects': 'error',
+    'perfectionist/sort-union-types': 'error',
     'react-perf/jsx-no-jsx-as-prop': 'warn',
     'react-perf/jsx-no-new-array-as-prop': 'warn',
     'react-perf/jsx-no-new-function-as-prop': 'warn',

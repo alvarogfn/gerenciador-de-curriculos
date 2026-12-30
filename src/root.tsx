@@ -20,19 +20,19 @@ export const middleware = [i18nextMiddleware];
 export const meta: MetaFunction = () => [
   { title: 'Gerenciador de Currículos' },
   {
-    name: 'description',
     content: 'Gestor de currículos em Typst e vagas com análise de aderência via OpenCode.',
+    name: 'description',
   },
-  { name: 'robots', content: 'noindex, nofollow, noarchive, nosnippet, noimageindex' },
-  { name: 'googlebot', content: 'noindex, nofollow, noarchive, nosnippet' },
+  { content: 'noindex, nofollow, noarchive, nosnippet, noimageindex', name: 'robots' },
+  { content: 'noindex, nofollow, noarchive, nosnippet', name: 'googlebot' },
 ];
 
 export const links: LinksFunction = () => [
-  { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-  { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
+  { href: 'https://fonts.googleapis.com', rel: 'preconnect' },
+  { crossOrigin: 'anonymous', href: 'https://fonts.gstatic.com', rel: 'preconnect' },
   {
-    rel: 'stylesheet',
     href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap',
+    rel: 'stylesheet',
   },
 ];
 

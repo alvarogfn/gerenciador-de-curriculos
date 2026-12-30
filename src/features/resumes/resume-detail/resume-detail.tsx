@@ -45,16 +45,16 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
   const [title, setTitle] = useState('');
   const [code, setCode] = useState('');
   const [selectionText, setSelectionText] = useState('');
-  const [viewMode, setViewMode] = useState<'editor' | 'split' | 'preview'>('split');
+  const [viewMode, setViewMode] = useState<'editor' | 'preview' | 'split'>('split');
   const [showOriginalPdf, setShowOriginalPdf] = useState(false);
   const [aiPrompt, setAiPrompt] = useState('');
   const [isAiRunning, setIsAiRunning] = useState(false);
-  const [aiError, setAiError] = useState<string | null>(null);
-  const [proposedCode, setProposedCode] = useState<string | null>(null);
+  const [aiError, setAiError] = useState<null | string>(null);
+  const [proposedCode, setProposedCode] = useState<null | string>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [savedFeedback, setSavedFeedback] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [comparingSnapshot, setComparingSnapshot] = useState<ResumeSnapshot | null>(null);
+  const [comparingSnapshot, setComparingSnapshot] = useState<null | ResumeSnapshot>(null);
   const [snapshotFeedback, setSnapshotFeedback] = useState(false);
 
   const pdfBlob = pdfAsset?.blob ?? null;
@@ -87,7 +87,7 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
     return () => window.clearTimeout(timer);
   }, [resume?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const { svgPages, diagnostics, isCompiling, durationMs, exportPdf } = useTypstCompiler(code);
+  const { diagnostics, durationMs, exportPdf, isCompiling, svgPages } = useTypstCompiler(code);
   const accessibilityIssues = useMemo(() => lintTypstAccessibility(code), [code]);
 
   const handleSave = async () => {
@@ -101,8 +101,8 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
     if (!resumeId) return;
     await createSnapshot({
       resumeId,
-      typstCode: code,
       source: 'manual',
+      typstCode: code,
     });
     setSnapshotFeedback(true);
     setTimeout(() => setSnapshotFeedback(false), 2000);
@@ -112,11 +112,11 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
     if (!resumeId) return;
     if (code !== snapshot.typstCode) {
       await createSnapshot({
-        resumeId,
-        typstCode: code,
-        source: 'restore',
         label: `Backup antes de reverter para "${snapshot.label}"`,
+        resumeId,
         skipIfUnchanged: true,
+        source: 'restore',
+        typstCode: code,
       });
     }
     setCode(snapshot.typstCode);
@@ -132,18 +132,18 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
     try {
       if (resumeId) {
         await createSnapshot({
-          resumeId,
-          typstCode: code,
-          source: 'ai-prompt',
           label: `Antes da IA: ${aiPrompt.trim().slice(0, 48)}`,
+          resumeId,
           skipIfUnchanged: true,
+          source: 'ai-prompt',
+          typstCode: code,
         });
       }
       const result = await applySurgicalTypstEdit({
+        engine: getTypstEngine(),
         fullCode: code,
         instruction: aiPrompt.trim(),
         selectionText,
-        engine: getTypstEngine(),
       });
       setComparingSnapshot(null);
       setProposedCode(result.proposedCode);
@@ -186,7 +186,7 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
         <div className="card-surface p-6 text-center space-y-3">
           <h1 className="text-base font-semibold text-slate-900">Currículo não encontrado</h1>
           <p className="text-sm text-slate-600">O currículo solicitado não foi encontrado.</p>
-          <Link to="/resumes" className="btn-primary inline-flex no-underline">
+          <Link className="btn-primary inline-flex no-underline" to="/resumes">
             Voltar para Currículos
           </Link>
         </div>
@@ -212,9 +212,9 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
               {new Date(comparingSnapshot.createdAt).toLocaleString('pt-BR')})
             </span>
             <button
-              type="button"
               className="btn-ghost text-[11px] py-0.5 px-2 shrink-0"
               onClick={() => setComparingSnapshot(null)}
+              type="button"
             >
               Sair do diff
             </button>
@@ -223,16 +223,14 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
         <div className="min-h-0 flex-1 overflow-hidden">
           {proposedCode !== null || comparingSnapshot !== null ? (
             <InlineDiffController
-              originalCode={code}
-              proposedCode={proposedCode ?? comparingSnapshot!.typstCode}
               onApplyFinal={async (finalCode) => {
                 if (comparingSnapshot && resumeId && finalCode !== code) {
                   await createSnapshot({
-                    resumeId,
-                    typstCode: code,
-                    source: 'restore',
                     label: `Backup antes de aplicar diff de "${comparingSnapshot.label}"`,
+                    resumeId,
                     skipIfUnchanged: true,
+                    source: 'restore',
+                    typstCode: code,
                   });
                 }
                 setCode(finalCode);
@@ -243,13 +241,15 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
                 setProposedCode(null);
                 setComparingSnapshot(null);
               }}
+              originalCode={code}
+              proposedCode={proposedCode ?? comparingSnapshot!.typstCode}
             />
           ) : (
             <TypstCodeEditor
-              value={code}
+              compilerDiagnostics={diagnostics}
               onChange={setCode}
               onSelectionChange={setSelectionText}
-              compilerDiagnostics={diagnostics}
+              value={code}
             />
           )}
         </div>
@@ -257,26 +257,26 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
 
       {/* Inline AI surgical prompt */}
       <form
-        onSubmit={handleRunAiPrompt}
         className="border-t border-slate-200 bg-slate-50 px-3 py-2 space-y-1.5"
+        onSubmit={handleRunAiPrompt}
       >
         {aiError && <p className="text-xs text-rose-700">{aiError}</p>}
         <div className="flex items-center gap-2">
           <input
-            type="text"
             className="input-base py-1.5 text-xs flex-1"
+            onChange={(e) => setAiPrompt(e.target.value)}
             placeholder={
               selectionText
                 ? 'Prompt IA na seleção ativa (ex: reescreva com métricas de impacto)…'
                 : 'Prompt IA pontual no currículo (ex: adicione seção de certificações)…'
             }
+            type="text"
             value={aiPrompt}
-            onChange={(e) => setAiPrompt(e.target.value)}
           />
           <button
-            type="submit"
             className="btn-primary text-xs py-1.5 px-3"
             disabled={isAiRunning || !aiPrompt.trim()}
+            type="submit"
           >
             {isAiRunning ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -299,17 +299,17 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
             PDF Original enviado
           </span>
           <button
-            type="button"
             className="btn-secondary text-xs py-1 px-2.5"
             onClick={() => setShowOriginalPdf(false)}
+            type="button"
           >
             Ver Preview Typst
           </button>
         </div>
         <iframe
+          className="h-full w-full flex-1 border-0 bg-white"
           src={originalPdfUrl}
           title={`PDF original — ${title || resume.title}`}
-          className="h-full w-full flex-1 border-0 bg-white"
         />
       </div>
     ) : (
@@ -318,9 +318,9 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
           <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3 py-1">
             <span className="text-[11px] text-slate-600">Visualizando versão gerada em Typst</span>
             <button
-              type="button"
               className="text-[11px] font-medium text-teal-700 hover:underline cursor-pointer"
               onClick={() => setShowOriginalPdf(true)}
+              type="button"
             >
               Ver PDF Original
             </button>
@@ -328,14 +328,14 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
         )}
         <div className="min-h-0 flex-1 overflow-hidden">
           <TypstPreviewPane
-            svgPages={svgPages}
-            isCompiling={isCompiling}
+            accessibilityIssues={accessibilityIssues}
             compileDurationMs={durationMs}
             diagnostics={diagnostics}
-            accessibilityIssues={accessibilityIssues}
+            isCompiling={isCompiling}
+            isExporting={isExporting}
             onExportPdf={handleExportPdf}
             onPrintPdf={handlePrintPdf}
-            isExporting={isExporting}
+            svgPages={svgPages}
           />
         </div>
       </div>
@@ -347,49 +347,49 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-2">
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
           <Link
-            to="/resumes"
-            className="btn-ghost p-1.5 shrink-0"
             aria-label="Voltar para currículos"
+            className="btn-ghost p-1.5 shrink-0"
+            to="/resumes"
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <input
+            aria-label="Nome do currículo"
+            className="input-base py-1 text-sm font-medium max-w-md"
+            onChange={(e) => setTitle(e.target.value)}
             type="text"
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className="input-base py-1 text-sm font-medium max-w-md"
-            aria-label="Nome do currículo"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
           <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
             <button
-              type="button"
-              onClick={() => setViewMode('editor')}
               className={`rounded-md px-2 py-1 text-xs font-medium cursor-pointer inline-flex items-center gap-1 ${
                 viewMode === 'editor' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-white'
               }`}
+              onClick={() => setViewMode('editor')}
+              type="button"
             >
               <Code2 className="h-3.5 w-3.5" />
               Editor
             </button>
             <button
-              type="button"
-              onClick={() => setViewMode('split')}
               className={`rounded-md px-2 py-1 text-xs font-medium cursor-pointer inline-flex items-center gap-1 ${
                 viewMode === 'split' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-white'
               }`}
+              onClick={() => setViewMode('split')}
+              type="button"
             >
               <Columns2 className="h-3.5 w-3.5" />
               Split
             </button>
             <button
-              type="button"
-              onClick={() => setViewMode('preview')}
               className={`rounded-md px-2 py-1 text-xs font-medium cursor-pointer inline-flex items-center gap-1 ${
                 viewMode === 'preview' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-white'
               }`}
+              onClick={() => setViewMode('preview')}
+              type="button"
             >
               <Eye className="h-3.5 w-3.5" />
               Preview
@@ -397,37 +397,37 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
           </div>
 
           <button
-            type="button"
             className="btn-secondary text-xs py-1 px-2.5"
             onClick={() => void handleQuickSnapshot()}
             title="Salvar snapshot da versão atual"
+            type="button"
           >
             <Camera className="h-3.5 w-3.5" />
             {snapshotFeedback ? 'Salvo!' : 'Snapshot'}
           </button>
 
           <button
-            type="button"
             className={`btn-secondary text-xs py-1 px-2.5 ${
               historyOpen
                 ? 'border-teal-500 bg-teal-50 text-teal-900 dark:bg-teal-950/60 dark:text-teal-200'
                 : ''
             }`}
             onClick={() => setHistoryOpen((v) => !v)}
+            type="button"
           >
             <History className="h-3.5 w-3.5" />
             Histórico
           </button>
 
           <Link
-            to="/resumes/create?mode=draft"
             className="btn-secondary text-xs py-1 px-2.5 no-underline"
+            to="/resumes/create?mode=draft"
           >
             <Sparkles className="h-3.5 w-3.5 text-teal-700" />
             Clonar Esboço
           </Link>
 
-          <button type="button" className="btn-primary text-xs py-1 px-2.5" onClick={handleSave}>
+          <button className="btn-primary text-xs py-1 px-2.5" onClick={handleSave} type="button">
             <Save className="h-3.5 w-3.5" />
             {savedFeedback ? 'Salvo!' : 'Salvar'}
           </button>
@@ -438,12 +438,12 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
       <div className="min-h-0 flex-1 overflow-hidden flex">
         <div className="min-w-0 flex-1 overflow-hidden">
           {viewMode === 'split' ? (
-            <Group orientation="horizontal" className="h-full w-full">
-              <Panel defaultSize={52} minSize={28} className="min-w-0 overflow-hidden">
+            <Group className="h-full w-full" orientation="horizontal">
+              <Panel className="min-w-0 overflow-hidden" defaultSize={52} minSize={28}>
                 {editorSection}
               </Panel>
               <Separator aria-label="Redimensionar editor e preview" />
-              <Panel defaultSize={48} minSize={28} className="min-w-0 overflow-hidden">
+              <Panel className="min-w-0 overflow-hidden" defaultSize={48} minSize={28}>
                 {previewSection}
               </Panel>
             </Group>
@@ -457,16 +457,16 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
         {historyOpen && resumeId && (
           <div className="w-72 shrink-0 overflow-hidden">
             <VersionHistoryPanel
-              resumeId={resumeId}
-              currentCode={code}
               activeDiffSnapshotId={comparingSnapshot?.id ?? null}
+              currentCode={code}
+              onClose={() => setHistoryOpen(false)}
               onCompareSnapshot={(snap) => {
                 setProposedCode(null);
                 setComparingSnapshot(snap);
                 if (viewMode === 'preview') setViewMode('split');
               }}
               onRestoreSnapshot={(snap) => void handleRestoreSnapshot(snap)}
-              onClose={() => setHistoryOpen(false)}
+              resumeId={resumeId}
             />
           </div>
         )}

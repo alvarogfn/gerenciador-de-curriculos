@@ -1,5 +1,5 @@
 export const settingsPt = {
-  title: 'Configurações OpenCode',
   apiKeyLabel: 'API Key OpenCode',
   save: 'Salvar configurações',
+  title: 'Configurações OpenCode',
 } as const;

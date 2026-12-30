@@ -5,9 +5,9 @@ import { deleteResume, importResumeFiles } from '@/services/storage/resume-repos
 import type { JobPosting, MatchEvaluation, ResumeDocument } from '@/types/domain';
 
 export interface ResumeColumnProps {
-  resumes: ResumeDocument[];
-  matches: MatchEvaluation[];
   focusedJob: JobPosting | null;
+  matches: MatchEvaluation[];
+  resumes: ResumeDocument[];
   variant?: 'column' | 'page';
 }
 
@@ -18,9 +18,9 @@ function getScoreBadgeClass(score: number): string {
 }
 
 export function ResumeColumn({
-  resumes,
-  matches,
   focusedJob,
+  matches,
+  resumes,
   variant = 'column',
 }: ResumeColumnProps) {
   const isPage = variant === 'page';
@@ -29,7 +29,7 @@ export function ResumeColumn({
   const [query, setQuery] = useState('');
   const [isDragging, setIsDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<null | string>(null);
   const [deletedIds, setDeletedIds] = useState<Set<string>>(() => new Set());
 
   const matchByResumeId = useMemo(() => {
@@ -93,8 +93,8 @@ export function ResumeColumn({
 
   return (
     <section
-      className={`flex h-full flex-col bg-surface-page ${isPage ? 'p-4 sm:p-6 gap-4 overflow-auto' : 'overflow-hidden'}`}
       aria-label="Currículos"
+      className={`flex h-full flex-col bg-surface-page ${isPage ? 'p-4 sm:p-6 gap-4 overflow-auto' : 'overflow-hidden'}`}
     >
       <div
         className={
@@ -120,17 +120,17 @@ export function ResumeColumn({
 
           <div className="flex items-center gap-1.5">
             <button
-              type="button"
               className="btn-secondary text-xs py-1 px-2.5"
               onClick={() => navigate('/resumes/create?mode=draft')}
+              type="button"
             >
               <Sparkles className="h-3.5 w-3.5 text-teal-700" />
               Montar de Esboço
             </button>
             <button
-              type="button"
               className="btn-primary text-xs py-1 px-2.5"
               onClick={() => navigate('/resumes/create')}
+              type="button"
             >
               <Plus className="h-3.5 w-3.5" />
               Novo
@@ -142,33 +142,33 @@ export function ResumeColumn({
         <div className="relative">
           <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
           <input
-            type="search"
             className="input-base pl-8 py-1.5 text-xs"
-            placeholder="Buscar currículo por título, arquivo ou tag…"
-            value={query}
             onChange={(e) => setQuery(e.target.value)}
+            placeholder="Buscar currículo por título, arquivo ou tag…"
+            type="search"
+            value={query}
           />
         </div>
 
         {/* Multi-upload dropzone */}
         <button
-          onDragOver={(e) => {
-            e.preventDefault();
-            setIsDragging(true);
-          }}
-          onDragLeave={() => setIsDragging(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setIsDragging(false);
-            void handleFiles(e.dataTransfer.files);
-          }}
-          onClick={() => fileInputRef.current?.click()}
-          type="button"
           className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed px-3 py-2 text-xs transition-colors ${
             isDragging
               ? 'border-teal-600 bg-teal-50 text-teal-800'
               : 'border-slate-300 bg-slate-50/70 text-slate-600 hover:border-teal-500 hover:bg-teal-50/40'
           }`}
+          onClick={() => fileInputRef.current?.click()}
+          onDragLeave={() => setIsDragging(false)}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          onDrop={(e) => {
+            e.preventDefault();
+            setIsDragging(false);
+            void handleFiles(e.dataTransfer.files);
+          }}
+          type="button"
         >
           <UploadCloud className="h-4 w-4 shrink-0" />
           <span>
@@ -177,15 +177,15 @@ export function ResumeColumn({
               : 'Arraste ou clique para enviar (.typ, .pdf, .docx, .md, .txt)'}
           </span>
           <input
-            ref={fileInputRef}
-            type="file"
-            multiple
             accept=".typ,.typst,.pdf,.docx,.md,.txt"
             className="hidden"
+            multiple
             onChange={(e) => {
               void handleFiles(e.target.files);
               e.target.value = '';
             }}
+            ref={fileInputRef}
+            type="file"
           />
         </button>
 
@@ -216,14 +216,14 @@ export function ResumeColumn({
             const match = matchByResumeId.get(resume.id);
             return (
               <article
-                key={resume.id}
                 className="card-surface group p-3.5 transition-all hover:border-teal-400 hover:shadow-sm"
+                key={resume.id}
               >
                 <div className="flex items-start justify-between gap-2">
                   <button
-                    type="button"
-                    onClick={() => navigate(`/resumes/${resume.id}`)}
                     className="flex min-w-0 flex-1 items-start gap-2.5 text-left cursor-pointer"
+                    onClick={() => navigate(`/resumes/${resume.id}`)}
+                    type="button"
                   >
                     <div
                       className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
@@ -256,13 +256,13 @@ export function ResumeColumn({
                       </span>
                     )}
                     <button
-                      type="button"
-                      className="btn-ghost p-1 opacity-60 hover:opacity-100 hover:text-rose-700"
                       aria-label={`Excluir ${resume.title}`}
+                      className="btn-ghost p-1 opacity-60 hover:opacity-100 hover:text-rose-700"
                       onClick={(e) => {
                         e.stopPropagation();
                         void handleDeleteResume(resume.id);
                       }}
+                      type="button"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>

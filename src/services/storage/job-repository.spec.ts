@@ -17,10 +17,10 @@ describe('job resume linking & freeze state', () => {
 
   it('links a resume, freezes the job, and unlinks cleanly', async () => {
     const job = await createJob({
-      title: 'Frontend Senior',
       company: 'Acme',
       description: 'React + TypeScript',
       status: 'tailoring',
+      title: 'Frontend Senior',
     });
 
     expect(isJobFrozen(job)).toBe(false);
@@ -41,10 +41,10 @@ describe('job resume linking & freeze state', () => {
 
   it('preserves advanced statuses when linking a resume', async () => {
     const job = await createJob({
-      title: 'Tech Lead',
       company: 'Beta',
       description: 'Architecture',
       status: 'saved',
+      title: 'Tech Lead',
     });
     await updateJobStatus(job.id, 'interview');
 
@@ -56,24 +56,24 @@ describe('job resume linking & freeze state', () => {
 
   it('blocks AI match evaluation when job is frozen', async () => {
     const job = await createJob({
-      title: 'Backend Engineer',
       company: 'Gamma',
       description: 'Node.js',
+      title: 'Backend Engineer',
     });
     await linkResumeToJob(job.id, 'resume-789');
     const frozenJob = (await db.jobs.get(job.id))!;
 
     const resume: ResumeDocument = {
-      id: 'resume-789',
-      title: 'Currículo Base',
-      fileName: 'base.typ',
-      sourceFormat: 'typst',
-      typstCode: '= Nome',
-      plainTextCache: 'Nome Node.js',
-      isDraftOnly: false,
-      tags: [],
       accessibilityIssuesCount: 0,
       createdAt: Date.now(),
+      fileName: 'base.typ',
+      id: 'resume-789',
+      isDraftOnly: false,
+      plainTextCache: 'Nome Node.js',
+      sourceFormat: 'typst',
+      tags: [],
+      title: 'Currículo Base',
+      typstCode: '= Nome',
       updatedAt: Date.now(),
     };
 

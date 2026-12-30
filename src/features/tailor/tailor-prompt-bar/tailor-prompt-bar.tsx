@@ -1,29 +1,29 @@
 import { Loader2, Send } from 'lucide-react';
 
 export interface TailorPromptBarProps {
-  prompt: string;
+  error: null | string;
+  hasSelection: boolean;
+  isLoading: boolean;
   onPromptChange: (value: string) => void;
   onSubmit: () => void;
-  isLoading: boolean;
-  hasSelection: boolean;
-  error: string | null;
+  prompt: string;
 }
 
 export function TailorPromptBar({
-  prompt,
+  error,
+  hasSelection,
+  isLoading,
   onPromptChange,
   onSubmit,
-  isLoading,
-  hasSelection,
-  error,
+  prompt,
 }: TailorPromptBarProps) {
   return (
     <form
+      className="border-t border-slate-200 bg-slate-50 px-3 py-2.5 space-y-1.5"
       onSubmit={(e) => {
         e.preventDefault();
         onSubmit();
       }}
-      className="border-t border-slate-200 bg-slate-50 px-3 py-2.5 space-y-1.5"
     >
       <div className="flex items-center justify-between text-[11px] text-slate-500">
         <span>
@@ -35,10 +35,7 @@ export function TailorPromptBar({
       {error && <p className="text-xs text-rose-700">{error}</p>}
       <div className="flex items-end gap-2">
         <textarea
-          rows={2}
           className="input-base text-xs py-1.5 resize-none flex-1"
-          placeholder="Ex: Destaque minha experiência com TypeScript e Web Workers nos bullets mais recentes…"
-          value={prompt}
           onChange={(e) => onPromptChange(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
@@ -46,11 +43,14 @@ export function TailorPromptBar({
               onSubmit();
             }
           }}
+          placeholder="Ex: Destaque minha experiência com TypeScript e Web Workers nos bullets mais recentes…"
+          rows={2}
+          value={prompt}
         />
         <button
-          type="submit"
           className="btn-primary text-xs py-2 px-3 shrink-0"
           disabled={isLoading || !prompt.trim()}
+          type="submit"
         >
           {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
           Aplicar

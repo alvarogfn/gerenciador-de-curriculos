@@ -29,7 +29,7 @@ export default function JobResumeReviewsRoute() {
   const { jobId, resumeId } = useParams();
   const navigate = useNavigate();
   const [running, setRunning] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<null | string>(null);
 
   const job = useJob(jobId);
   const resume = useResume(resumeId);
@@ -67,7 +67,7 @@ export default function JobResumeReviewsRoute() {
         <p className="text-sm text-slate-700 dark:text-slate-300">
           Vaga ou currículo não encontrado.
         </p>
-        <Link to="/jobs" className="btn-secondary text-xs no-underline">
+        <Link className="btn-secondary text-xs no-underline" to="/jobs">
           <ArrowLeft className="h-3.5 w-3.5" />
           Voltar para Vagas
         </Link>
@@ -82,16 +82,16 @@ export default function JobResumeReviewsRoute() {
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
             <Link
-              to={`/jobs/${job.id}`}
               className="inline-flex items-center gap-1 hover:text-teal-700 dark:hover:text-teal-400 no-underline text-inherit"
+              to={`/jobs/${job.id}`}
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               {job.title}
             </Link>
             <span>/</span>
             <Link
-              to={`/resumes/${resume.id}`}
               className="hover:text-teal-700 dark:hover:text-teal-400 no-underline text-inherit"
+              to={`/resumes/${resume.id}`}
             >
               {resume.title}
             </Link>
@@ -110,10 +110,10 @@ export default function JobResumeReviewsRoute() {
         </div>
 
         <button
-          type="button"
           className="btn-primary text-xs py-1.5"
-          onClick={handleRunNewReview}
           disabled={running}
+          onClick={handleRunNewReview}
+          type="button"
         >
           {running ? (
             <>
@@ -154,9 +154,9 @@ export default function JobResumeReviewsRoute() {
 
             return (
               <Link
+                className="card-surface block p-4 transition-colors hover:border-teal-300 dark:hover:border-teal-700 no-underline text-inherit"
                 key={run.id}
                 to={`/jobs/${job.id}/resume/${resume.id}/reviews/${run.id}`}
-                className="card-surface block p-4 transition-colors hover:border-teal-300 dark:hover:border-teal-700 no-underline text-inherit"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="space-y-1.5 min-w-0 flex-1">

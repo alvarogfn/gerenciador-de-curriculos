@@ -13,14 +13,14 @@ import type { AccessibilityIssue } from '../../core/accessibility-linter';
 import type { TypstDiagnostic } from '../../core/engine';
 
 export interface TypstPreviewPaneProps {
-  svgPages: string[];
-  isCompiling: boolean;
+  accessibilityIssues: AccessibilityIssue[];
   compileDurationMs?: number;
   diagnostics: TypstDiagnostic[];
-  accessibilityIssues: AccessibilityIssue[];
+  isCompiling: boolean;
+  isExporting?: boolean;
   onExportPdf: () => void;
   onPrintPdf: () => void;
-  isExporting?: boolean;
+  svgPages: string[];
 }
 
 interface SanitizedPageEntry {
@@ -29,14 +29,14 @@ interface SanitizedPageEntry {
 }
 
 export function TypstPreviewPane({
-  svgPages,
-  isCompiling,
+  accessibilityIssues,
   compileDurationMs,
   diagnostics,
-  accessibilityIssues,
+  isCompiling,
+  isExporting = false,
   onExportPdf,
   onPrintPdf,
-  isExporting = false,
+  svgPages,
 }: TypstPreviewPaneProps) {
   const [zoom, setZoom] = useState(1);
 
@@ -108,10 +108,10 @@ export function TypstPreviewPane({
 
         <div className="flex items-center gap-1">
           <button
-            type="button"
-            className="btn-ghost p-1.5"
             aria-label="Diminuir zoom"
+            className="btn-ghost p-1.5"
             onClick={handleZoomOut}
+            type="button"
           >
             <ZoomOut className="h-4 w-4" />
           </button>
@@ -119,29 +119,29 @@ export function TypstPreviewPane({
             {Math.round(zoom * 100)}%
           </span>
           <button
-            type="button"
-            className="btn-ghost p-1.5"
             aria-label="Aumentar zoom"
+            className="btn-ghost p-1.5"
             onClick={handleZoomIn}
+            type="button"
           >
             <ZoomIn className="h-4 w-4" />
           </button>
 
           <button
-            type="button"
             className="btn-secondary text-xs py-1 px-2"
-            onClick={onPrintPdf}
             disabled={isExporting}
+            onClick={onPrintPdf}
             title="Abrir PDF compilado para impressão nativa"
+            type="button"
           >
             <Printer className="h-3.5 w-3.5" />
             Imprimir
           </button>
           <button
-            type="button"
             className="btn-primary text-xs py-1 px-2.5"
-            onClick={onExportPdf}
             disabled={isExporting}
+            onClick={onExportPdf}
+            type="button"
           >
             {isExporting ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -177,9 +177,9 @@ export function TypstPreviewPane({
           >
             {sanitizedPages.map((entry) => (
               <div
-                key={entry.key}
                 className="typst-svg-page w-full rounded-sm bg-white shadow-[0_6px_24px_rgba(15,23,42,0.12)] ring-1 ring-slate-900/5 overflow-hidden"
                 dangerouslySetInnerHTML={entry.html}
+                key={entry.key}
               />
             ))}
           </div>

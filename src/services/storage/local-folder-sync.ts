@@ -1,11 +1,11 @@
 import { db } from '@/db/database';
 
-export type FolderPermissionState = 'granted' | 'prompt' | 'denied' | 'unsupported' | 'none';
+export type FolderPermissionState = 'denied' | 'granted' | 'none' | 'prompt' | 'unsupported';
 
 export interface FolderStatus {
-  supported: boolean;
+  folderName: null | string;
   permission: FolderPermissionState;
-  folderName: string | null;
+  supported: boolean;
 }
 
 interface DirectoryPickerWindow extends Window {
@@ -29,12 +29,12 @@ export function isDirectoryPickerSupported(): boolean {
 export async function getStoredFolderStatus(): Promise<FolderStatus> {
   const supported = isDirectoryPickerSupported();
   if (!supported) {
-    return { supported: false, permission: 'unsupported', folderName: null };
+    return { folderName: null, permission: 'unsupported', supported: false };
   }
 
   const stored = await db.handles.get('resumesDir');
   if (!stored) {
-    return { supported: true, permission: 'none', folderName: null };
+    return { folderName: null, permission: 'none', supported: true };
   }
 
   const handle = stored.handle as PermissionAwareHandle;
@@ -42,36 +42,36 @@ export async function getStoredFolderStatus(): Promise<FolderStatus> {
     try {
       const state = await handle.queryPermission({ mode: 'readwrite' });
       return {
-        supported: true,
-        permission: state,
         folderName: stored.folderName,
+        permission: state,
+        supported: true,
       };
     } catch {
-      return { supported: true, permission: 'prompt', folderName: stored.folderName };
+      return { folderName: stored.folderName, permission: 'prompt', supported: true };
     }
   }
 
-  return { supported: true, permission: 'granted', folderName: stored.folderName };
+  return { folderName: stored.folderName, permission: 'granted', supported: true };
 }
 
 export async function connectLocalFolder(): Promise<FolderStatus> {
   if (!isDirectoryPickerSupported()) {
-    return { supported: false, permission: 'unsupported', folderName: null };
+    return { folderName: null, permission: 'unsupported', supported: false };
   }
 
   try {
     const picker = (window as DirectoryPickerWindow).showDirectoryPicker!;
     const handle = await picker({ mode: 'readwrite' });
     await db.handles.put({
-      key: 'resumesDir',
-      handle,
       folderName: handle.name,
+      handle,
+      key: 'resumesDir',
       updatedAt: Date.now(),
     });
     return {
-      supported: true,
-      permission: 'granted',
       folderName: handle.name,
+      permission: 'granted',
+      supported: true,
     };
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') {
@@ -91,16 +91,16 @@ export async function reconnectStoredFolder(): Promise<FolderStatus> {
   if (typeof handle.requestPermission === 'function') {
     const state = await handle.requestPermission({ mode: 'readwrite' });
     return {
-      supported: true,
-      permission: state,
       folderName: stored.folderName,
+      permission: state,
+      supported: true,
     };
   }
 
   return {
-    supported: true,
-    permission: 'granted',
     folderName: stored.folderName,
+    permission: 'granted',
+    supported: true,
   };
 }
 

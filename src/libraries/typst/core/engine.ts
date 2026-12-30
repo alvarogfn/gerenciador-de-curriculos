@@ -1,64 +1,64 @@
 export interface TypstDiagnostic {
-  severity: 'error' | 'warning' | 'info';
+  column?: number;
+  line?: number;
   message: string;
   path?: string;
   range?: string;
-  line?: number;
-  column?: number;
+  severity: 'error' | 'info' | 'warning';
 }
 
 export interface TypstCompileResult {
   compileId: number;
-  svgPages: string[];
   diagnostics: TypstDiagnostic[];
   durationMs: number;
+  svgPages: string[];
 }
 
 export interface TypstPdfResult {
   compileId: number;
-  pdfBytes: Uint8Array;
   diagnostics: TypstDiagnostic[];
-  isTaggedPdf: boolean;
   durationMs: number;
+  isTaggedPdf: boolean;
+  pdfBytes: Uint8Array;
 }
 
 export interface ITypstEngine {
   compileSvg(code: string, compileId?: number): Promise<TypstCompileResult>;
-  exportPdf(code: string): Promise<TypstPdfResult>;
   dispose(): void;
+  exportPdf(code: string): Promise<TypstPdfResult>;
 }
 
 export interface TypstWorkerRequest {
-  type: 'compile-svg' | 'export-pdf' | 'ping';
-  compileId: number;
   code: string;
+  compileId: number;
+  type: 'compile-svg' | 'export-pdf' | 'ping';
 }
 
 export type TypstWorkerResponse =
   | {
-      type: 'compile-svg-result';
       compileId: number;
-      svgPages: string[];
       diagnostics: TypstDiagnostic[];
       durationMs: number;
-    }
-  | {
-      type: 'export-pdf-result';
-      compileId: number;
-      pdfBytes: ArrayBuffer;
-      diagnostics: TypstDiagnostic[];
       isTaggedPdf: boolean;
-      durationMs: number;
+      pdfBytes: ArrayBuffer;
+      type: 'export-pdf-result';
     }
   | {
-      type: 'error';
       compileId: number;
-      message: string;
       diagnostics: TypstDiagnostic[];
+      durationMs: number;
+      svgPages: string[];
+      type: 'compile-svg-result';
     }
   | {
-      type: 'pong';
       compileId: number;
+      diagnostics: TypstDiagnostic[];
+      message: string;
+      type: 'error';
+    }
+  | {
+      compileId: number;
+      type: 'pong';
     };
 
 /**
@@ -93,14 +93,14 @@ export function detectTaggedPdf(pdfBytes: Uint8Array): boolean {
 }
 
 export class TypstWorkerEngine implements ITypstEngine {
-  private worker: Worker | null = null;
+  private worker: null | Worker = null;
   private nextId = 1;
   private latestSvgCompileId = 0;
   private pending = new Map<
     number,
     {
-      resolve: (value: TypstWorkerResponse) => void;
       reject: (reason?: unknown) => void;
+      resolve: (value: TypstWorkerResponse) => void;
     }
   >();
 
@@ -130,7 +130,7 @@ export class TypstWorkerEngine implements ITypstEngine {
   private send(req: TypstWorkerRequest): Promise<TypstWorkerResponse> {
     const worker = this.ensureWorker();
     return new Promise((resolve, reject) => {
-      this.pending.set(req.compileId, { resolve, reject });
+      this.pending.set(req.compileId, { reject, resolve });
       worker.postMessage(req);
     });
   }
@@ -141,53 +141,53 @@ export class TypstWorkerEngine implements ITypstEngine {
       this.latestSvgCompileId = compileId;
     }
 
-    const res = await this.send({ type: 'compile-svg', compileId, code });
+    const res = await this.send({ code, compileId, type: 'compile-svg' });
 
     // Discard stale compilation results from earlier keystrokes
     if (compileId < this.latestSvgCompileId) {
       return {
         compileId,
-        svgPages: [],
         diagnostics: [],
         durationMs: 0,
+        svgPages: [],
       };
     }
 
     if (res.type === 'compile-svg-result') {
       return {
         compileId: res.compileId,
-        svgPages: res.svgPages,
         diagnostics: res.diagnostics,
         durationMs: res.durationMs,
+        svgPages: res.svgPages,
       };
     }
 
     if (res.type === 'error') {
       return {
         compileId: res.compileId,
-        svgPages: [],
         diagnostics:
           res.diagnostics.length > 0
             ? res.diagnostics
-            : [{ severity: 'error', message: res.message }],
+            : [{ message: res.message, severity: 'error' }],
         durationMs: 0,
+        svgPages: [],
       };
     }
 
-    return { compileId, svgPages: [], diagnostics: [], durationMs: 0 };
+    return { compileId, diagnostics: [], durationMs: 0, svgPages: [] };
   }
 
   async exportPdf(code: string): Promise<TypstPdfResult> {
     const compileId = this.nextId++;
-    const res = await this.send({ type: 'export-pdf', compileId, code });
+    const res = await this.send({ code, compileId, type: 'export-pdf' });
 
     if (res.type === 'export-pdf-result') {
       return {
         compileId: res.compileId,
-        pdfBytes: new Uint8Array(res.pdfBytes),
         diagnostics: res.diagnostics,
-        isTaggedPdf: res.isTaggedPdf,
         durationMs: res.durationMs,
+        isTaggedPdf: res.isTaggedPdf,
+        pdfBytes: new Uint8Array(res.pdfBytes),
       };
     }
 

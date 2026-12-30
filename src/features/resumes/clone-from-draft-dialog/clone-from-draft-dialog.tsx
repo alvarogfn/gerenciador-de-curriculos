@@ -8,11 +8,11 @@ import { STARTER_TEMPLATES } from '@/services/typst/templates/accessible-starter
 import type { ResumeDocument } from '@/types/domain';
 
 export interface CloneFromDraftDialogProps {
-  open: boolean;
-  onClose: () => void;
-  resumes: ResumeDocument[];
-  initialTemplateId?: string;
   initialDraftId?: string;
+  initialTemplateId?: string;
+  onClose: () => void;
+  open: boolean;
+  resumes: ResumeDocument[];
 }
 
 /**
@@ -20,11 +20,11 @@ export interface CloneFromDraftDialogProps {
  * preserving the design/preamble of a selected template resume.
  */
 export function CloneFromDraftDialog({
-  open,
-  onClose,
-  resumes,
-  initialTemplateId,
   initialDraftId,
+  initialTemplateId,
+  onClose,
+  open,
+  resumes,
 }: CloneFromDraftDialogProps) {
   const navigate = useNavigate();
   const typstResumes = resumes.filter((r) => r.typstCode.trim().length > 0);
@@ -37,7 +37,7 @@ export function CloneFromDraftDialog({
   const [draftId, setDraftId] = useState<string>(initialDraftId || draftResumes[0]?.id || '');
   const [manualText, setManualText] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<null | string>(null);
 
   const handleGenerate = async () => {
     setError(null);
@@ -67,16 +67,16 @@ export function CloneFromDraftDialog({
     setIsGenerating(true);
     try {
       const generatedTypst = await transferDraftIntoTemplate({
-        templateTypstCode,
         draftText,
         targetTitle: title,
+        templateTypstCode,
       });
 
       const created = await createResumeFromTemplate({
+        baseTemplateResumeId,
+        tags: ['typst', 'esboço-clonado'],
         title: title.trim() || 'Currículo Gerado',
         typstCode: generatedTypst,
-        tags: ['typst', 'esboço-clonado'],
-        baseTemplateResumeId,
       });
 
       onClose();
@@ -92,10 +92,10 @@ export function CloneFromDraftDialog({
 
   return (
     <ModalRouteDialog
-      open={open}
       onClose={onClose}
-      title="Montar Currículo a partir de Esboço"
+      open={open}
       size="lg"
+      title="Montar Currículo a partir de Esboço"
     >
       <div className="flex-1 overflow-auto p-5 space-y-4">
         <p className="text-sm text-slate-600">
@@ -104,31 +104,31 @@ export function CloneFromDraftDialog({
         </p>
 
         <div>
-          <label htmlFor="clone-title" className="block text-xs font-medium text-slate-700 mb-1">
+          <label className="block text-xs font-medium text-slate-700 mb-1" htmlFor="clone-title">
             Nome do novo currículo
           </label>
           <input
-            id="clone-title"
-            type="text"
             className="input-base"
-            value={title}
+            id="clone-title"
             onChange={(e) => setTitle(e.target.value)}
+            type="text"
+            value={title}
           />
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label
-              htmlFor="clone-template"
               className="block text-xs font-medium text-slate-700 mb-1"
+              htmlFor="clone-template"
             >
               Design / Modelo Typst
             </label>
             <select
-              id="clone-template"
               className="input-base"
-              value={templateKey}
+              id="clone-template"
               onChange={(e) => setTemplateKey(e.target.value)}
+              value={templateKey}
             >
               <optgroup label="Templates de Fábrica (PDF/UA-1)">
                 {STARTER_TEMPLATES.map((t) => (
@@ -150,14 +150,14 @@ export function CloneFromDraftDialog({
           </div>
 
           <div>
-            <label htmlFor="clone-draft" className="block text-xs font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-slate-700 mb-1" htmlFor="clone-draft">
               Esboço Importado (PDF / DOCX / MD / TXT / TYP)
             </label>
             <select
-              id="clone-draft"
               className="input-base"
-              value={draftId}
+              id="clone-draft"
               onChange={(e) => setDraftId(e.target.value)}
+              value={draftId}
             >
               <option value="">— Nenhum (usar texto colado abaixo) —</option>
               {draftResumes.map((r) => (
@@ -170,16 +170,16 @@ export function CloneFromDraftDialog({
         </div>
 
         <div>
-          <label htmlFor="clone-text" className="block text-xs font-medium text-slate-700 mb-1">
+          <label className="block text-xs font-medium text-slate-700 mb-1" htmlFor="clone-text">
             Ou cole o conteúdo do esboço (opcional se selecionou acima)
           </label>
           <textarea
-            id="clone-text"
-            rows={7}
             className="input-base font-mono text-xs"
-            placeholder="Cole aqui experiências, formação, habilidades..."
-            value={manualText}
+            id="clone-text"
             onChange={(e) => setManualText(e.target.value)}
+            placeholder="Cole aqui experiências, formação, habilidades..."
+            rows={7}
+            value={manualText}
           />
         </div>
 
@@ -190,14 +190,14 @@ export function CloneFromDraftDialog({
         )}
 
         <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-4">
-          <button type="button" className="btn-secondary" onClick={onClose} disabled={isGenerating}>
+          <button className="btn-secondary" disabled={isGenerating} onClick={onClose} type="button">
             Cancelar
           </button>
           <button
-            type="button"
             className="btn-primary"
-            onClick={handleGenerate}
             disabled={isGenerating}
+            onClick={handleGenerate}
+            type="button"
           >
             {isGenerating ? (
               <>

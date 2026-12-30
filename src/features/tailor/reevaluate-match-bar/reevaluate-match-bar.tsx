@@ -5,12 +5,12 @@ import { stripTypstDirectivesForText } from 'libraries/document-extractor';
 import type { JobPosting, MatchEvaluation, ResumeDocument } from '@/types/domain';
 
 export interface ReevaluateMatchBarProps {
-  job: JobPosting;
   baseResume: ResumeDocument;
-  currentTypstCode: string;
   currentMatch: MatchEvaluation | null;
-  previousScore: number | null;
+  currentTypstCode: string;
+  job: JobPosting;
   onEvaluated: (next: MatchEvaluation) => void;
+  previousScore: null | number;
 }
 
 /**
@@ -18,15 +18,15 @@ export interface ReevaluateMatchBarProps {
  * displaying the score delta (+X% / -X%) vs previous evaluation.
  */
 export function ReevaluateMatchBar({
-  job,
   baseResume,
-  currentTypstCode,
   currentMatch,
-  previousScore,
+  currentTypstCode,
+  job,
   onEvaluated,
+  previousScore,
 }: ReevaluateMatchBarProps) {
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<null | string>(null);
 
   const handleReevaluate = async () => {
     setError(null);
@@ -34,8 +34,8 @@ export function ReevaluateMatchBar({
     try {
       const plainText = stripTypstDirectivesForText(currentTypstCode);
       const next = await evaluateResumeJobMatch(job, baseResume, {
-        overrideResumeText: plainText,
         forceRefresh: true,
+        overrideResumeText: plainText,
         persistToDb: false,
       });
       onEvaluated(next);
@@ -89,10 +89,10 @@ export function ReevaluateMatchBar({
         </div>
 
         <button
-          type="button"
           className="btn-secondary text-xs py-1 px-2.5"
-          onClick={handleReevaluate}
           disabled={loading}
+          onClick={handleReevaluate}
+          type="button"
         >
           {loading ? (
             <>

@@ -8,7 +8,7 @@ export default function JobsListRoute() {
 
   return (
     <div className="page-container h-full">
-      <JobColumn jobs={jobs} resumes={resumes} matches={matches} variant="page" />
+      <JobColumn jobs={jobs} matches={matches} resumes={resumes} variant="page" />
     </div>
   );
 }

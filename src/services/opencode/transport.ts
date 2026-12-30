@@ -4,19 +4,19 @@ import type { OpencodeTransportMode } from '@/types/domain';
 export class OpencodeError extends Error {
   status?: number;
   code:
-    | 'missing-key'
-    | 'unauthorized'
-    | 'rate-limit'
     | 'cors'
-    | 'not-found'
+    | 'invalid-response'
+    | 'missing-key'
     | 'network'
-    | 'invalid-response';
+    | 'not-found'
+    | 'rate-limit'
+    | 'unauthorized';
   retryAfterSeconds?: number;
 
   constructor(
     message: string,
     code: OpencodeError['code'],
-    options?: { status?: number; retryAfterSeconds?: number },
+    options?: { retryAfterSeconds?: number; status?: number },
   ) {
     super(message);
     this.name = 'OpencodeError';
@@ -118,7 +118,7 @@ export async function opencodeFetch(
         ? `Limite de requisições atingido (HTTP 429). Tente novamente em ${retryAfterSeconds}s.`
         : 'Limite de requisições atingido (HTTP 429). Aguarde antes de tentar novamente.',
       'rate-limit',
-      { status: 429, retryAfterSeconds },
+      { retryAfterSeconds, status: 429 },
     );
   }
 
@@ -164,19 +164,19 @@ export function extractJsonFromText(raw: string): unknown {
 export async function opencodeChatCompletion(params: {
   model: string;
   system: string;
-  user: string;
   temperature?: number;
+  user: string;
 }): Promise<string> {
   const res = await opencodeFetch('/inference/openai/v1/chat/completions', {
-    method: 'POST',
     body: JSON.stringify({
+      messages: [
+        { content: params.system, role: 'system' },
+        { content: params.user, role: 'user' },
+      ],
       model: params.model,
       temperature: params.temperature ?? 0.2,
-      messages: [
-        { role: 'system', content: params.system },
-        { role: 'user', content: params.user },
-      ],
     }),
+    method: 'POST',
   });
 
   const data = (await res.json()) as {

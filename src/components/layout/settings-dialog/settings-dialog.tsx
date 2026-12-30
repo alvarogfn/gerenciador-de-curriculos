@@ -6,14 +6,14 @@ import { useSettingsStore } from '@/stores/settings-store';
 import type { ApiKeyStorageMode } from '@/types/domain';
 
 export interface SettingsDialogProps {
-  open: boolean;
   onClose: () => void;
+  open: boolean;
 }
 
-export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
+export function SettingsDialog({ onClose, open }: SettingsDialogProps) {
   const settings = useSettingsStore();
   const [testing, setTesting] = useState(false);
-  const [testResult, setTestResult] = useState<{ ok: boolean; message: string } | null>(null);
+  const [testResult, setTestResult] = useState<{ message: string; ok: boolean } | null>(null);
 
   const handleTest = async () => {
     setTesting(true);
@@ -21,13 +21,13 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
     try {
       const res = await testOpencodeConnection();
       setTestResult({
-        ok: true,
         message: `Conexão validada! ${res.modelCount} modelo(s) disponíveis.`,
+        ok: true,
       });
     } catch (err) {
       setTestResult({
-        ok: false,
         message: err instanceof Error ? err.message : 'Falha ao conectar com a OpenCode.',
+        ok: false,
       });
     } finally {
       setTesting(false);
@@ -35,39 +35,39 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
   };
 
   return (
-    <ModalRouteDialog open={open} onClose={onClose} title="Configurações OpenCode" size="lg">
+    <ModalRouteDialog onClose={onClose} open={open} size="lg" title="Configurações OpenCode">
       <div className="flex-1 overflow-auto p-5 space-y-5">
         <div className="space-y-2">
-          <label htmlFor="oc-api-key" className="block text-sm font-medium text-slate-800">
+          <label className="block text-sm font-medium text-slate-800" htmlFor="oc-api-key">
             Chave da API OpenCode{' '}
             <span className="text-xs font-normal text-slate-500">
               (opcional se já configurada no servidor)
             </span>
           </label>
           <input
-            id="oc-api-key"
-            type="password"
             className="input-base font-mono"
-            placeholder="oc_sk_..."
-            value={settings.apiKey}
+            id="oc-api-key"
             onChange={(e) => settings.setApiKey(e.target.value)}
+            placeholder="oc_sk_..."
+            type="password"
+            value={settings.apiKey}
           />
           <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-slate-600">
             <label className="inline-flex items-center gap-1.5 cursor-pointer">
               <input
-                type="radio"
-                name="storage-mode"
                 checked={settings.apiKeyStorageMode === 'session'}
+                name="storage-mode"
                 onChange={() => settings.setApiKeyStorageMode('session' as ApiKeyStorageMode)}
+                type="radio"
               />
               Apenas nesta sessão
             </label>
             <label className="inline-flex items-center gap-1.5 cursor-pointer">
               <input
-                type="radio"
-                name="storage-mode"
                 checked={settings.apiKeyStorageMode === 'local'}
+                name="storage-mode"
                 onChange={() => settings.setApiKeyStorageMode('local' as ApiKeyStorageMode)}
+                type="radio"
               />
               Lembrar neste navegador
             </label>
@@ -82,50 +82,50 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
         <div className="grid grid-cols-1 gap-3 border-t border-slate-200 pt-4 sm:grid-cols-3">
           <div>
             <label
-              htmlFor="oc-decision-model"
               className="block text-xs font-medium text-slate-700 mb-1"
+              htmlFor="oc-decision-model"
             >
               Modelo de Avaliação
             </label>
             <input
-              id="oc-decision-model"
-              type="text"
               className="input-base font-mono text-xs"
-              value={settings.decisionModel}
+              id="oc-decision-model"
               onChange={(e) => settings.setDecisionModel(e.target.value)}
+              type="text"
+              value={settings.decisionModel}
             />
           </div>
           <div>
-            <label htmlFor="oc-llm-model" className="block text-xs font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-slate-700 mb-1" htmlFor="oc-llm-model">
               Modelo Geral
             </label>
             <input
-              id="oc-llm-model"
-              type="text"
               className="input-base font-mono text-xs"
-              value={settings.llmModel}
+              id="oc-llm-model"
               onChange={(e) => settings.setLlmModel(e.target.value)}
+              type="text"
+              value={settings.llmModel}
             />
           </div>
           <div>
             <label
-              htmlFor="oc-coding-model"
               className="block text-xs font-medium text-slate-700 mb-1"
+              htmlFor="oc-coding-model"
             >
               Modelo de Edição Typst
             </label>
             <input
-              id="oc-coding-model"
-              type="text"
               className="input-base font-mono text-xs"
-              value={settings.codingModel}
+              id="oc-coding-model"
               onChange={(e) => settings.setCodingModel(e.target.value)}
+              type="text"
+              value={settings.codingModel}
             />
           </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
-          <button type="button" className="btn-secondary" onClick={handleTest} disabled={testing}>
+          <button className="btn-secondary" disabled={testing} onClick={handleTest} type="button">
             {testing ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             Testar Conexão
           </button>

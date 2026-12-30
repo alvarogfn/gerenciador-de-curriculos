@@ -12,7 +12,7 @@ import {
 } from '../../core/layout';
 
 export interface BipartiteGraphProps {
-  readonly activeEdgeId?: string | null;
+  readonly activeEdgeId?: null | string;
   readonly ariaLabel: string;
   readonly edges: readonly BipartiteEdge[];
   readonly leftNodes: readonly BipartiteNode[];
@@ -20,8 +20,8 @@ export interface BipartiteGraphProps {
   readonly onSelectLeft: (nodeId: string) => void;
   readonly onSelectRight: (nodeId: string) => void;
   readonly rightNodes: readonly BipartiteNode[];
-  readonly selectedLeftId?: string | null;
-  readonly selectedRightId?: string | null;
+  readonly selectedLeftId?: null | string;
+  readonly selectedRightId?: null | string;
 }
 
 function BipartiteGraph({

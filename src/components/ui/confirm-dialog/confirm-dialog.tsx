@@ -10,7 +10,7 @@ export interface ConfirmDialogProps {
   readonly confirmLabel: string;
   readonly description: string;
   readonly onClose: () => void;
-  readonly onConfirm: () => void | Promise<void>;
+  readonly onConfirm: () => Promise<void> | void;
   readonly open: boolean;
   readonly title: string;
   readonly tone?: 'danger' | 'warning';

@@ -26,13 +26,13 @@ export default function JobsCreateRoute() {
     setIsSubmitting(true);
     try {
       const created = await createJob({
-        title,
         company,
-        location: locationText,
-        url,
         description,
-        status,
+        location: locationText,
         notes,
+        status,
+        title,
+        url,
       });
       setFocusedJobId(created.id);
       navigate(`/jobs/${created.id}`);
@@ -44,7 +44,7 @@ export default function JobsCreateRoute() {
   return (
     <div className="mx-auto max-w-3xl p-4 sm:p-6 space-y-5">
       <div className="flex items-center gap-3">
-        <Link to="/jobs" className="btn-ghost p-1.5" aria-label="Voltar para vagas">
+        <Link aria-label="Voltar para vagas" className="btn-ghost p-1.5" to="/jobs">
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <div>
@@ -55,74 +55,74 @@ export default function JobsCreateRoute() {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="card-surface p-5 space-y-4">
+      <form className="card-surface p-5 space-y-4" onSubmit={handleSubmit}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="job-title" className="block text-xs font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-slate-700 mb-1" htmlFor="job-title">
               Título da vaga *
             </label>
             <input
-              id="job-title"
-              type="text"
-              required
               className="input-base"
-              placeholder="Ex: Engenheiro Front-end Sênior"
-              value={title}
+              id="job-title"
               onChange={(e) => setTitle(e.target.value)}
+              placeholder="Ex: Engenheiro Front-end Sênior"
+              required
+              type="text"
+              value={title}
             />
           </div>
           <div>
-            <label htmlFor="job-company" className="block text-xs font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-slate-700 mb-1" htmlFor="job-company">
               Empresa *
             </label>
             <input
-              id="job-company"
-              type="text"
-              required
               className="input-base"
-              placeholder="Nome da empresa"
-              value={company}
+              id="job-company"
               onChange={(e) => setCompany(e.target.value)}
+              placeholder="Nome da empresa"
+              required
+              type="text"
+              value={company}
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
-            <label htmlFor="job-location" className="block text-xs font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-slate-700 mb-1" htmlFor="job-location">
               Localização / Modelo
             </label>
             <input
-              id="job-location"
-              type="text"
               className="input-base"
-              placeholder="Remoto · São Paulo"
-              value={locationText}
+              id="job-location"
               onChange={(e) => setLocationText(e.target.value)}
+              placeholder="Remoto · São Paulo"
+              type="text"
+              value={locationText}
             />
           </div>
           <div>
-            <label htmlFor="job-url" className="block text-xs font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-slate-700 mb-1" htmlFor="job-url">
               Link do anúncio
             </label>
             <input
-              id="job-url"
-              type="url"
               className="input-base"
-              placeholder="https://..."
-              value={url}
+              id="job-url"
               onChange={(e) => setUrl(e.target.value)}
+              placeholder="https://..."
+              type="url"
+              value={url}
             />
           </div>
           <div>
-            <label htmlFor="job-status" className="block text-xs font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-slate-700 mb-1" htmlFor="job-status">
               Status
             </label>
             <select
-              id="job-status"
               className="input-base"
-              value={status}
+              id="job-status"
               onChange={(e) => setStatus(e.target.value as ApplicationStatus)}
+              value={status}
             >
               {STATUS_OPTIONS.map((st) => (
                 <option key={st} value={st}>
@@ -135,41 +135,41 @@ export default function JobsCreateRoute() {
 
         <div>
           <label
-            htmlFor="job-description"
             className="block text-xs font-medium text-slate-700 mb-1"
+            htmlFor="job-description"
           >
             Descrição completa da vaga *
           </label>
           <textarea
+            className="input-base"
             id="job-description"
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Cole os requisitos, responsabilidades e diferenciais da vaga…"
             required
             rows={8}
-            className="input-base"
-            placeholder="Cole os requisitos, responsabilidades e diferenciais da vaga…"
             value={description}
-            onChange={(e) => setDescription(e.target.value)}
           />
         </div>
 
         <div>
-          <label htmlFor="job-notes" className="block text-xs font-medium text-slate-700 mb-1">
+          <label className="block text-xs font-medium text-slate-700 mb-1" htmlFor="job-notes">
             Notas pessoais (opcional)
           </label>
           <textarea
-            id="job-notes"
-            rows={2}
             className="input-base"
-            placeholder="Contatos, pretensão salarial, observações…"
-            value={notes}
+            id="job-notes"
             onChange={(e) => setNotes(e.target.value)}
+            placeholder="Contatos, pretensão salarial, observações…"
+            rows={2}
+            value={notes}
           />
         </div>
 
         <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-4">
-          <Link to="/jobs" className="btn-secondary no-underline">
+          <Link className="btn-secondary no-underline" to="/jobs">
             Cancelar
           </Link>
-          <button type="submit" className="btn-primary" disabled={isSubmitting}>
+          <button className="btn-primary" disabled={isSubmitting} type="submit">
             {isSubmitting ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (

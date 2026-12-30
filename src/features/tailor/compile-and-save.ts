@@ -8,11 +8,11 @@ import { getTypstEngine } from 'libraries/typst';
 import type { JobPosting, ResumeDocument } from '@/types/domain';
 
 export interface CompileAndSaveResult {
-  resume: ResumeDocument;
-  pdfFileName: string;
-  typFileName: string;
-  savedToLocalFolder: boolean;
   isTaggedPdf: boolean;
+  pdfFileName: string;
+  resume: ResumeDocument;
+  savedToLocalFolder: boolean;
+  typFileName: string;
 }
 
 /**
@@ -21,9 +21,9 @@ export interface CompileAndSaveResult {
  * and triggers a Blob download named curriculo-<slug-nome-da-vaga>.pdf.
  */
 export async function compileAndSaveTailoredResume(params: {
+  baseTemplateResumeId?: string;
   job: JobPosting;
   typstCode: string;
-  baseTemplateResumeId?: string;
 }): Promise<CompileAndSaveResult> {
   const baseName = buildTailoredFileBaseName(params.job.title);
   const typFileName = `${baseName}.typ`;
@@ -37,12 +37,12 @@ export async function compileAndSaveTailoredResume(params: {
   const pdfBlob = new Blob([pdfCopy], { type: 'application/pdf' });
 
   const resume = await createResumeFromTemplate({
+    baseTemplateResumeId: params.baseTemplateResumeId,
+    fileName: typFileName,
+    tags: ['typst', 'sob-medida'],
+    targetJobId: params.job.id,
     title: `Currículo — ${params.job.title}`,
     typstCode: params.typstCode,
-    fileName: typFileName,
-    baseTemplateResumeId: params.baseTemplateResumeId,
-    targetJobId: params.job.id,
-    tags: ['typst', 'sob-medida'],
   });
 
   const pdfAssetId = `asset-${resume.id}`;
@@ -62,10 +62,10 @@ export async function compileAndSaveTailoredResume(params: {
   downloadBlob(pdfBlob, pdfFileName);
 
   return {
-    resume: { ...resume, pdfAssetId },
-    pdfFileName,
-    typFileName,
-    savedToLocalFolder,
     isTaggedPdf: pdfResult.isTaggedPdf,
+    pdfFileName,
+    resume: { ...resume, pdfAssetId },
+    savedToLocalFolder,
+    typFileName,
   };
 }

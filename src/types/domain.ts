@@ -1,217 +1,217 @@
 export type ApplicationStatus =
-  | 'saved' // Salva / Interesse
-  | 'tailoring' // Adaptando currículo
   | 'applied' // Candidatura enviada
+  | 'archived' // Arquivada
   | 'interview' // Em entrevista
   | 'offer' // Proposta recebida
   | 'rejected' // Encerrada / Rejeitada
-  | 'archived'; // Arquivada
+  | 'saved' // Salva / Interesse
+  | 'tailoring'; // Adaptando currículo
 
 export const APPLICATION_STATUS_META: Record<
   ApplicationStatus,
-  { label: string; colorClass: string; dotClass: string }
+  { colorClass: string; dotClass: string; label: string }
 > = {
-  saved: {
-    label: 'Salva',
-    colorClass: 'bg-slate-100 text-slate-700 border-slate-200',
-    dotClass: 'bg-slate-500',
-  },
-  tailoring: {
-    label: 'Adaptando',
-    colorClass: 'bg-sky-50 text-sky-800 border-sky-200',
-    dotClass: 'bg-sky-500',
-  },
   applied: {
-    label: 'Enviada',
     colorClass: 'bg-indigo-50 text-indigo-800 border-indigo-200',
     dotClass: 'bg-indigo-500',
-  },
-  interview: {
-    label: 'Entrevista',
-    colorClass: 'bg-amber-50 text-amber-800 border-amber-200',
-    dotClass: 'bg-amber-500',
-  },
-  offer: {
-    label: 'Proposta',
-    colorClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-    dotClass: 'bg-emerald-500',
-  },
-  rejected: {
-    label: 'Encerrada',
-    colorClass: 'bg-rose-50 text-rose-800 border-rose-200',
-    dotClass: 'bg-rose-500',
+    label: 'Enviada',
   },
   archived: {
-    label: 'Arquivada',
     colorClass: 'bg-stone-100 text-stone-600 border-stone-200',
     dotClass: 'bg-stone-400',
+    label: 'Arquivada',
+  },
+  interview: {
+    colorClass: 'bg-amber-50 text-amber-800 border-amber-200',
+    dotClass: 'bg-amber-500',
+    label: 'Entrevista',
+  },
+  offer: {
+    colorClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    dotClass: 'bg-emerald-500',
+    label: 'Proposta',
+  },
+  rejected: {
+    colorClass: 'bg-rose-50 text-rose-800 border-rose-200',
+    dotClass: 'bg-rose-500',
+    label: 'Encerrada',
+  },
+  saved: {
+    colorClass: 'bg-slate-100 text-slate-700 border-slate-200',
+    dotClass: 'bg-slate-500',
+    label: 'Salva',
+  },
+  tailoring: {
+    colorClass: 'bg-sky-50 text-sky-800 border-sky-200',
+    dotClass: 'bg-sky-500',
+    label: 'Adaptando',
   },
 };
 
 export interface ResumeDocument {
-  id: string; // crypto.randomUUID()
-  title: string;
-  fileName: string; // ex: "curriculo-backend-senior.typ"
-  sourceFormat: 'typst' | 'pdf' | 'docx' | 'markdown' | 'text';
-  typstCode: string; // Fonte .typ editável (vazio se apenas esboço bruto)
-  plainTextCache: string; // Texto extraído p/ classificador e embeddings
-  isDraftOnly: boolean; // true para esboços importados ainda sem layout Typst
-  baseTemplateResumeId?: string; // Preenchido ao clonar design de outro currículo (RF-5)
-  targetJobId?: string; // Preenchido quando salvo a partir do estúdio (RF-13)
-  tags: string[];
   accessibilityIssuesCount: number;
-  pdfAssetId?: string; // Referência à tabela binaryAssets
+  baseTemplateResumeId?: string; // Preenchido ao clonar design de outro currículo (RF-5)
   createdAt: number;
+  fileName: string; // ex: "curriculo-backend-senior.typ"
+  id: string; // crypto.randomUUID()
+  isDraftOnly: boolean; // true para esboços importados ainda sem layout Typst
+  pdfAssetId?: string; // Referência à tabela binaryAssets
+  plainTextCache: string; // Texto extraído p/ classificador e embeddings
+  sourceFormat: 'docx' | 'markdown' | 'pdf' | 'text' | 'typst';
+  tags: string[];
+  targetJobId?: string; // Preenchido quando salvo a partir do estúdio (RF-13)
+  title: string;
+  typstCode: string; // Fonte .typ editável (vazio se apenas esboço bruto)
   updatedAt: number;
 }
 
 export interface JobPosting {
-  id: string;
-  title: string;
+  appliedAt?: number;
+  appliedResumeId?: string;
   company: string;
-  location?: string;
-  url?: string;
+  createdAt: number;
   description: string;
-  status: ApplicationStatus;
+  id: string;
+  location?: string;
   notes?: string;
   researchReportId?: string;
-  appliedResumeId?: string;
-  appliedAt?: number;
-  createdAt: number;
+  status: ApplicationStatus;
+  title: string;
   updatedAt: number;
+  url?: string;
 }
 
 export interface ImprovementSuggestion {
+  category: 'accessibility' | 'experience' | 'keyword' | 'metrics' | 'structure';
   id: string;
-  category: 'keyword' | 'experience' | 'metrics' | 'structure' | 'accessibility';
-  severity: 'high' | 'medium' | 'low';
-  title: string;
   rationale: string;
+  severity: 'high' | 'low' | 'medium';
   suggestedPrompt: string; // Clique rápido envia ao prompt do editor (RF-6/RF-11)
+  title: string;
 }
 
 export interface MatchEvaluation {
-  id: string; // `${jobId}::${resumeId}`
-  jobId: string;
-  resumeId: string;
-  resumeContentHash: string; // SHA-256 do conteúdo para invalidar cache
-  scorePercent: number; // 0 a 100
   breakdown: {
-    skillsMatch: number;
+    domainMatch: number;
     experienceMatch: number;
     seniorityMatch: number;
-    domainMatch: number;
+    skillsMatch: number;
   };
+  evaluatedAt: number;
+  id: string; // `${jobId}::${resumeId}`
+  jobId: string;
   matchedKeywords: string[];
   missingKeywords: string[];
-  suggestions: ImprovementSuggestion[];
   modelUsed: string;
-  evaluatedAt: number;
+  resumeContentHash: string; // SHA-256 do conteúdo para invalidar cache
+  resumeId: string;
+  scorePercent: number; // 0 a 100
+  suggestions: ImprovementSuggestion[];
 }
 
 export interface JobResearchReport {
-  id: string; // igual a jobId
-  jobId: string;
   companySummary: string;
+  generatedAt: number;
   glassdoorInsights: {
-    summary: string;
-    pros: string[];
     cons: string[];
+    pros: string[];
     salarySignals?: string;
-  };
-  linkedinInsights: {
     summary: string;
-    companySizeOrStage?: string;
-    recentHighlights: string[];
   };
+  id: string; // igual a jobId
   interviewTips: {
     likelyTopics: string[];
-    sampleQuestions: string[];
     preparationChecklist: string[];
+    sampleQuestions: string[];
   };
-  sources: Array<{ title: string; url: string; snippet: string }>;
-  generatedAt: number;
+  jobId: string;
+  linkedinInsights: {
+    companySizeOrStage?: string;
+    recentHighlights: string[];
+    summary: string;
+  };
+  sources: Array<{ snippet: string; title: string; url: string }>;
 }
 
 export interface BinaryAsset {
+  blob: Blob;
   id: string;
   mimeType: string;
-  blob: Blob;
   updatedAt: number;
 }
 
 export interface StoredHandle {
-  key: 'resumesDir';
-  handle: FileSystemDirectoryHandle;
   folderName: string;
+  handle: FileSystemDirectoryHandle;
+  key: 'resumesDir';
   updatedAt: number;
 }
 
 export interface ReviewStrength {
-  id: string;
-  category: 'keyword' | 'experience' | 'metrics' | 'structure' | 'seniority' | 'domain';
-  title: string;
+  category: 'domain' | 'experience' | 'keyword' | 'metrics' | 'seniority' | 'structure';
   evidence: string;
+  id: string;
+  title: string;
 }
 
 export interface ReviewRun {
-  id: string; // crypto.randomUUID()
-  jobId: string;
-  resumeId: string;
-  resumeContentHash: string;
-  scorePercent: number;
   breakdown: {
-    skillsMatch: number;
+    domainMatch: number;
     experienceMatch: number;
     seniorityMatch: number;
-    domainMatch: number;
+    skillsMatch: number;
   };
-  strengths: ReviewStrength[];
+  evaluatedAt: number;
+  id: string; // crypto.randomUUID()
+  jobId: string;
   matchedKeywords: string[];
   missingKeywords: string[];
-  suggestions: ImprovementSuggestion[];
-  verdictSummary: string;
-  usedMasterProfile: boolean;
   modelUsed: string;
-  evaluatedAt: number;
+  resumeContentHash: string;
+  resumeId: string;
+  scorePercent: number;
+  strengths: ReviewStrength[];
+  suggestions: ImprovementSuggestion[];
+  usedMasterProfile: boolean;
+  verdictSummary: string;
 }
 
-export type SnapshotSource = 'manual' | 'ai-prompt' | 'restore';
+export type SnapshotSource = 'ai-prompt' | 'manual' | 'restore';
 
 export interface ResumeSnapshot {
+  createdAt: number;
   id: string; // crypto.randomUUID()
-  resumeId: string;
   label: string;
+  resumeId: string;
   source: SnapshotSource;
   typstCode: string;
-  createdAt: number;
 }
 
 export interface MasterExperienceItem {
-  id: string;
-  role: string;
-  company: string;
-  period: string;
-  technologies: string;
   bullets: string[];
+  company: string;
+  id: string;
+  period: string;
+  role: string;
+  technologies: string;
 }
 
 export interface MasterEducationItem {
+  degree: string;
+  highlights: string[];
   id: string;
   institution: string;
-  degree: string;
-  period: string;
   location: string;
-  highlights: string[];
+  period: string;
 }
 
 export interface MasterProjectItem {
-  id: string;
-  name: string;
-  stack: string;
-  link: string;
-  period: string;
   bullets: string[];
+  id: string;
+  link: string;
+  name: string;
+  period: string;
+  stack: string;
 }
 
 export interface MasterArticleItem {
@@ -221,37 +221,37 @@ export interface MasterArticleItem {
 }
 
 export interface MasterSkillGroup {
-  id: string;
   category: string;
+  id: string;
   items: string;
 }
 
 export interface MasterLanguageItem {
   id: string;
-  name: string;
   level: string;
+  name: string;
 }
 
 export interface MasterResumeProfile {
-  id: 'default';
-  fullName: string;
-  headline: string;
-  email: string;
-  phone: string;
-  location: string;
-  linkedin: string;
-  github: string;
-  website: string;
-  summary: string;
-  experiences: MasterExperienceItem[];
-  education: MasterEducationItem[];
-  projects: MasterProjectItem[];
-  articles: MasterArticleItem[];
-  skills: MasterSkillGroup[];
-  languages: MasterLanguageItem[];
   additionalInfo: string;
+  articles: MasterArticleItem[];
+  education: MasterEducationItem[];
+  email: string;
+  experiences: MasterExperienceItem[];
+  fullName: string;
+  github: string;
+  headline: string;
+  id: 'default';
+  languages: MasterLanguageItem[];
+  linkedin: string;
+  location: string;
+  phone: string;
+  projects: MasterProjectItem[];
+  skills: MasterSkillGroup[];
+  summary: string;
   updatedAt: number;
+  website: string;
 }
 
-export type OpencodeTransportMode = 'server-proxy' | 'vite-proxy' | 'custom-proxy' | 'direct';
-export type ApiKeyStorageMode = 'session' | 'local';
+export type OpencodeTransportMode = 'custom-proxy' | 'direct' | 'server-proxy' | 'vite-proxy';
+export type ApiKeyStorageMode = 'local' | 'session';

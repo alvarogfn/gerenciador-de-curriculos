@@ -15,26 +15,26 @@ describe('SSR resource routes', () => {
     const urlGet = new URL('http://localhost:5173/api/opencode/admin/secret');
     const reqGet = new Request(urlGet);
     const resGet = await opencodeLoader({
+      context: {},
+      params: { '*': 'admin/secret' },
+      pattern: '/api/opencode/*',
       request: reqGet,
       url: urlGet,
-      pattern: '/api/opencode/*',
-      params: { '*': 'admin/secret' },
-      context: {},
     });
     expect(resGet.status).toBe(403);
     expect(resGet.headers.get('X-Robots-Tag')).toContain('noindex');
 
     const urlPost = new URL('http://localhost:5173/api/opencode/other/path');
     const reqPost = new Request(urlPost, {
-      method: 'POST',
       body: JSON.stringify({}),
+      method: 'POST',
     });
     const resPost = await opencodeAction({
+      context: {},
+      params: { '*': 'other/path' },
+      pattern: '/api/opencode/*',
       request: reqPost,
       url: urlPost,
-      pattern: '/api/opencode/*',
-      params: { '*': 'other/path' },
-      context: {},
     });
     expect(resPost.status).toBe(403);
     expect(resPost.headers.get('X-Robots-Tag')).toContain('noindex');

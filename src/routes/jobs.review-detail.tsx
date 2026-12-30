@@ -32,35 +32,35 @@ function scoreBadgeClass(score: number): string {
 
 const SEVERITY_META = {
   high: {
-    label: 'Alta prioridade',
     className:
       'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800',
-  },
-  medium: {
-    label: 'Média',
-    className:
-      'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800',
+    label: 'Alta prioridade',
   },
   low: {
-    label: 'Baixa',
     className:
       'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+    label: 'Baixa',
+  },
+  medium: {
+    className:
+      'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800',
+    label: 'Média',
   },
 } as const;
 
 const CATEGORY_LABELS: Record<string, string> = {
-  keyword: 'Palavra-chave',
-  experience: 'Experiência',
-  metrics: 'Métricas',
-  structure: 'Estrutura',
   accessibility: 'Acessibilidade',
-  seniority: 'Senioridade',
   domain: 'Domínio',
+  experience: 'Experiência',
+  keyword: 'Palavra-chave',
+  metrics: 'Métricas',
+  seniority: 'Senioridade',
+  structure: 'Estrutura',
 };
 
 export default function JobResumeReviewDetailRoute() {
   const { jobId, resumeId, reviewId } = useParams();
-  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<null | string>(null);
 
   const job = useJob(jobId);
   const resume = useResume(resumeId);
@@ -89,8 +89,8 @@ export default function JobResumeReviewDetailRoute() {
       <div className="page-container p-6 space-y-3">
         <p className="text-sm text-slate-700 dark:text-slate-300">Relatório não encontrado.</p>
         <Link
-          to={jobId && resumeId ? `/jobs/${jobId}/resume/${resumeId}/reviews` : '/jobs'}
           className="btn-secondary text-xs no-underline"
+          to={jobId && resumeId ? `/jobs/${jobId}/resume/${resumeId}/reviews` : '/jobs'}
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Voltar para Avaliações
@@ -112,8 +112,8 @@ export default function JobResumeReviewDetailRoute() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1.5">
           <Link
-            to={`/jobs/${job.id}/resume/${resume.id}/reviews`}
             className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-teal-700 dark:text-slate-400 dark:hover:text-teal-400 no-underline"
+            to={`/jobs/${job.id}/resume/${resume.id}/reviews`}
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Voltar ao histórico de avaliações
@@ -134,8 +134,8 @@ export default function JobResumeReviewDetailRoute() {
         </div>
 
         <Link
-          to={`/jobs/${job.id}/tailor?baseResumeId=${resume.id}`}
           className="btn-primary text-xs py-1.5 no-underline"
+          to={`/jobs/${job.id}/tailor?baseResumeId=${resume.id}`}
         >
           <Wand2 className="h-3.5 w-3.5" />
           Ajustar Currículo no Estúdio
@@ -177,7 +177,7 @@ export default function JobResumeReviewDetailRoute() {
         {/* 4 Breakdown Bars */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 pt-2 border-t border-slate-100 dark:border-slate-800">
           {metrics.map((m) => (
-            <div key={m.label} className="space-y-1.5">
+            <div className="space-y-1.5" key={m.label}>
               <div className="flex items-center justify-between text-xs">
                 <span className="text-slate-600 dark:text-slate-400">{m.label}</span>
                 <strong className="text-slate-900 dark:text-slate-100">{m.value}%</strong>
@@ -185,7 +185,7 @@ export default function JobResumeReviewDetailRoute() {
               <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                 <div
                   className="h-full rounded-full transition-all"
-                  style={{ width: `${m.value}%`, backgroundColor: scoreColor(m.value) }}
+                  style={{ backgroundColor: scoreColor(m.value), width: `${m.value}%` }}
                 />
               </div>
             </div>
@@ -206,8 +206,8 @@ export default function JobResumeReviewDetailRoute() {
             <div className="flex flex-wrap gap-1.5">
               {run.matchedKeywords.map((kw) => (
                 <span
-                  key={kw}
                   className="badge-base border border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                  key={kw}
                 >
                   {kw}
                 </span>
@@ -227,8 +227,8 @@ export default function JobResumeReviewDetailRoute() {
             <div className="flex flex-wrap gap-1.5">
               {run.missingKeywords.map((kw) => (
                 <span
-                  key={kw}
                   className="badge-base border border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300"
+                  key={kw}
                 >
                   {kw}
                 </span>
@@ -255,8 +255,8 @@ export default function JobResumeReviewDetailRoute() {
             <div className="space-y-2.5">
               {run.strengths.map((st) => (
                 <div
-                  key={st.id}
                   className="card-surface p-4 space-y-1.5 border-l-4 border-l-emerald-500"
+                  key={st.id}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -289,8 +289,8 @@ export default function JobResumeReviewDetailRoute() {
                 const sev = SEVERITY_META[s.severity];
                 return (
                   <div
-                    key={s.id}
                     className="card-surface p-4 space-y-2 border-l-4 border-l-amber-500"
+                    key={s.id}
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -311,10 +311,10 @@ export default function JobResumeReviewDetailRoute() {
                         {s.suggestedPrompt}
                       </p>
                       <button
-                        type="button"
                         className="btn-ghost text-[11px] py-1 px-2 shrink-0"
                         onClick={() => handleCopyPrompt(s.id, s.suggestedPrompt)}
                         title="Copiar instrução para o editor"
+                        type="button"
                       >
                         {copiedId === s.id ? (
                           <>

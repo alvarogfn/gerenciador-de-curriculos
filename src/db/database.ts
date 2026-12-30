@@ -25,33 +25,33 @@ export class CurriculoDatabase extends Dexie {
   constructor(name = 'curriculo-typst-db') {
     super(name);
     this.version(1).stores({
-      resumes: 'id, updatedAt, targetJobId, isDraftOnly, *tags',
+      binaryAssets: 'id, updatedAt',
+      handles: 'key',
       jobs: 'id, status, company, updatedAt',
       matches: 'id, jobId, resumeId, scorePercent, evaluatedAt',
       researchReports: 'id, jobId, generatedAt',
-      binaryAssets: 'id, updatedAt',
-      handles: 'key',
+      resumes: 'id, updatedAt, targetJobId, isDraftOnly, *tags',
     });
     this.version(2).stores({
-      resumes: 'id, updatedAt, targetJobId, isDraftOnly, *tags',
-      jobs: 'id, status, company, updatedAt',
-      matches: 'id, jobId, resumeId, scorePercent, evaluatedAt',
-      reviewRuns: 'id, jobId, resumeId, evaluatedAt',
-      masterProfile: 'id, updatedAt',
-      researchReports: 'id, jobId, generatedAt',
       binaryAssets: 'id, updatedAt',
       handles: 'key',
+      jobs: 'id, status, company, updatedAt',
+      masterProfile: 'id, updatedAt',
+      matches: 'id, jobId, resumeId, scorePercent, evaluatedAt',
+      researchReports: 'id, jobId, generatedAt',
+      resumes: 'id, updatedAt, targetJobId, isDraftOnly, *tags',
+      reviewRuns: 'id, jobId, resumeId, evaluatedAt',
     });
     this.version(3).stores({
-      resumes: 'id, updatedAt, targetJobId, isDraftOnly, *tags',
-      jobs: 'id, status, company, updatedAt',
-      matches: 'id, jobId, resumeId, scorePercent, evaluatedAt',
-      reviewRuns: 'id, jobId, resumeId, evaluatedAt',
-      snapshots: 'id, resumeId, createdAt',
-      masterProfile: 'id, updatedAt',
-      researchReports: 'id, jobId, generatedAt',
       binaryAssets: 'id, updatedAt',
       handles: 'key',
+      jobs: 'id, status, company, updatedAt',
+      masterProfile: 'id, updatedAt',
+      matches: 'id, jobId, resumeId, scorePercent, evaluatedAt',
+      researchReports: 'id, jobId, generatedAt',
+      resumes: 'id, updatedAt, targetJobId, isDraftOnly, *tags',
+      reviewRuns: 'id, jobId, resumeId, evaluatedAt',
+      snapshots: 'id, resumeId, createdAt',
     });
   }
 }

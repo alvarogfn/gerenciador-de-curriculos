@@ -11,19 +11,19 @@ import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 export interface ModalRouteDialogProps {
-  open: boolean;
-  onClose: () => void;
-  title: string;
-  headerActions?: ReactNode;
   children: ReactNode;
-  size?: 'sm' | 'lg' | 'xl' | 'full';
+  headerActions?: ReactNode;
+  onClose: () => void;
+  open: boolean;
+  size?: 'full' | 'lg' | 'sm' | 'xl';
+  title: string;
 }
 
 const SIZE_CLASSES: Record<NonNullable<ModalRouteDialogProps['size']>, string> = {
-  sm: 'w-[min(460px,94vw)] max-h-[85vh]',
-  lg: 'w-[min(920px,96vw)] max-h-[90vh]',
-  xl: 'w-[min(1220px,96vw)] h-[min(860px,92vh)]',
   full: 'w-[96vw] h-[94vh]',
+  lg: 'w-[min(920px,96vw)] max-h-[90vh]',
+  sm: 'w-[min(460px,94vw)] max-h-[85vh]',
+  xl: 'w-[min(1220px,96vw)] h-[min(860px,92vh)]',
 };
 
 /**
@@ -31,23 +31,23 @@ const SIZE_CLASSES: Record<NonNullable<ModalRouteDialogProps['size']>, string> =
  * (FloatingPortal, FloatingOverlay, FloatingFocusManager, useDismiss, useRole).
  */
 export function ModalRouteDialog({
-  open,
-  onClose,
-  title,
-  headerActions,
   children,
+  headerActions,
+  onClose,
+  open,
   size = 'xl',
+  title,
 }: ModalRouteDialogProps) {
-  const { refs, context } = useFloating({
-    open,
+  const { context, refs } = useFloating({
     onOpenChange: (next) => {
       if (!next) onClose();
     },
+    open,
   });
 
   const dismiss = useDismiss(context, {
-    outsidePressEvent: 'mousedown',
     escapeKey: true,
+    outsidePressEvent: 'mousedown',
   });
   const role = useRole(context, { role: 'dialog' });
   const { getFloatingProps } = useInteractions([dismiss, role]);
@@ -57,8 +57,8 @@ export function ModalRouteDialog({
   return (
     <FloatingPortal>
       <FloatingOverlay
-        lockScroll
         className="z-50 flex items-center justify-center bg-slate-950/45 p-3 backdrop-blur-[2px]"
+        lockScroll
       >
         <FloatingFocusManager context={context} modal>
           <div
@@ -72,10 +72,10 @@ export function ModalRouteDialog({
               <div className="flex items-center gap-2">
                 {headerActions}
                 <button
-                  type="button"
-                  onClick={onClose}
-                  className="btn-ghost p-1.5"
                   aria-label="Fechar janela"
+                  className="btn-ghost p-1.5"
+                  onClick={onClose}
+                  type="button"
                 >
                   <X className="h-4 w-4" />
                 </button>

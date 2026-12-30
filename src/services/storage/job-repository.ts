@@ -2,26 +2,26 @@ import { db } from '@/db/database';
 import type { ApplicationStatus, JobPosting } from '@/types/domain';
 
 export async function createJob(input: {
-  title: string;
   company: string;
-  location?: string;
-  url?: string;
   description: string;
-  status?: ApplicationStatus;
+  location?: string;
   notes?: string;
+  status?: ApplicationStatus;
+  title: string;
+  url?: string;
 }): Promise<JobPosting> {
   const now = Date.now();
   const job: JobPosting = {
-    id: crypto.randomUUID(),
-    title: input.title.trim(),
     company: input.company.trim(),
-    location: input.location?.trim() || undefined,
-    url: input.url?.trim() || undefined,
-    description: input.description.trim(),
-    status: input.status ?? 'saved',
-    notes: input.notes?.trim() || undefined,
     createdAt: now,
+    description: input.description.trim(),
+    id: crypto.randomUUID(),
+    location: input.location?.trim() || undefined,
+    notes: input.notes?.trim() || undefined,
+    status: input.status ?? 'saved',
+    title: input.title.trim(),
     updatedAt: now,
+    url: input.url?.trim() || undefined,
   };
   await db.jobs.put(job);
   return job;
@@ -29,7 +29,7 @@ export async function createJob(input: {
 
 export async function updateJob(
   id: string,
-  patch: Partial<Omit<JobPosting, 'id' | 'createdAt'>>,
+  patch: Partial<Omit<JobPosting, 'createdAt' | 'id'>>,
 ): Promise<void> {
   await db.jobs.update(id, {
     ...patch,
@@ -41,7 +41,7 @@ export async function updateJobStatus(id: string, status: ApplicationStatus): Pr
   await db.jobs.update(id, { status, updatedAt: Date.now() });
 }
 
-export function isJobFrozen(job: Pick<JobPosting, 'appliedResumeId'> | undefined | null): boolean {
+export function isJobFrozen(job: null | Pick<JobPosting, 'appliedResumeId'> | undefined): boolean {
   return Boolean(job?.appliedResumeId);
 }
 
@@ -54,8 +54,8 @@ export async function linkResumeToJob(jobId: string, resumeId: string): Promise<
   const nextStatus: ApplicationStatus =
     job.status === 'saved' || job.status === 'tailoring' ? 'applied' : job.status;
   await db.jobs.update(jobId, {
-    appliedResumeId: resumeId,
     appliedAt: now,
+    appliedResumeId: resumeId,
     status: nextStatus,
     updatedAt: now,
   });
@@ -67,8 +67,8 @@ export async function unlinkResumeFromJob(jobId: string): Promise<void> {
     throw new Error('Vaga não encontrada.');
   }
   await db.jobs.update(jobId, {
-    appliedResumeId: undefined,
     appliedAt: undefined,
+    appliedResumeId: undefined,
     updatedAt: Date.now(),
   });
 }
@@ -82,12 +82,12 @@ export async function deleteJob(id: string): Promise<void> {
 }
 
 export interface LibraryBackupPayload {
-  version: 1;
   exportedAt: number;
-  resumes: unknown[];
   jobs: unknown[];
   matches: unknown[];
   researchReports: unknown[];
+  resumes: unknown[];
+  version: 1;
 }
 
 export async function exportLibraryJson(): Promise<string> {
@@ -98,19 +98,19 @@ export async function exportLibraryJson(): Promise<string> {
     db.researchReports.toArray(),
   ]);
   const payload: LibraryBackupPayload = {
-    version: 1,
     exportedAt: Date.now(),
-    resumes,
     jobs,
     matches,
     researchReports,
+    resumes,
+    version: 1,
   };
   return JSON.stringify(payload, null, 2);
 }
 
 export async function importLibraryJson(
   jsonText: string,
-): Promise<{ resumes: number; jobs: number }> {
+): Promise<{ jobs: number; resumes: number }> {
   const parsed = JSON.parse(jsonText) as Partial<LibraryBackupPayload>;
   if (!parsed || parsed.version !== 1) {
     throw new Error('Arquivo de backup inválido ou incompatível.');
@@ -128,5 +128,5 @@ export async function importLibraryJson(
     if (researchReports.length) await db.researchReports.bulkPut(researchReports as never[]);
   });
 
-  return { resumes: resumes.length, jobs: jobs.length };
+  return { jobs: jobs.length, resumes: resumes.length };
 }

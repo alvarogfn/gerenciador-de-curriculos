@@ -3,8 +3,8 @@ import { opencodeFetch } from './transport';
 
 const ModelItemSchema = z.object({
   id: z.string(),
-  owned_by: z.string().optional(),
   object: z.string().optional(),
+  owned_by: z.string().optional(),
 });
 
 const ModelsResponseSchema = z.object({
@@ -23,7 +23,7 @@ export async function listOpencodeModels(): Promise<OpencodeModelInfo[]> {
   return parsed.data.map((m) => ({ id: m.id, ownedBy: m.owned_by }));
 }
 
-export async function testOpencodeConnection(): Promise<{ ok: boolean; modelCount: number }> {
+export async function testOpencodeConnection(): Promise<{ modelCount: number; ok: boolean }> {
   const models = await listOpencodeModels();
-  return { ok: true, modelCount: models.length };
+  return { modelCount: models.length, ok: true };
 }

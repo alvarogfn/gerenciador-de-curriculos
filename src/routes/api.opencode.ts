@@ -16,8 +16,8 @@ async function proxyToOpencode(request: Request, splat: string | undefined): Pro
     return Response.json(
       { error: 'Caminho OpenCode não permitido pelo proxy SSR.' },
       {
+        headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': NO_INDEX_HEADER },
         status: 403,
-        headers: { 'X-Robots-Tag': NO_INDEX_HEADER, 'Cache-Control': 'no-store' },
       },
     );
   }
@@ -46,17 +46,17 @@ async function proxyToOpencode(request: Request, splat: string | undefined): Pro
   let upstream: Response;
   try {
     upstream = await fetch(targetUrl, {
-      method,
-      headers,
       body,
+      headers,
+      method,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Falha ao conectar na API OpenCode.';
     return Response.json(
       { error: message },
       {
+        headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': NO_INDEX_HEADER },
         status: 502,
-        headers: { 'X-Robots-Tag': NO_INDEX_HEADER, 'Cache-Control': 'no-store' },
       },
     );
   }
@@ -74,9 +74,9 @@ async function proxyToOpencode(request: Request, splat: string | undefined): Pro
   responseHeaders.set('X-Robots-Tag', NO_INDEX_HEADER);
 
   return new Response(upstream.body, {
+    headers: responseHeaders,
     status: upstream.status,
     statusText: upstream.statusText,
-    headers: responseHeaders,
   });
 }
 
@@ -84,7 +84,7 @@ async function proxyToOpencode(request: Request, splat: string | undefined): Pro
  * Server-side GET proxy (React Router Framework Mode loader) for OpenCode endpoints.
  * Bypasses browser CORS completely by executing requests from Node.js.
  */
-export async function loader({ request, params }: LoaderFunctionArgs) {
+export async function loader({ params, request }: LoaderFunctionArgs) {
   return proxyToOpencode(request, params['*']);
 }
 
@@ -92,6 +92,6 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
  * Server-side POST/PUT/DELETE proxy (React Router Framework Mode action) for OpenCode endpoints.
  * Bypasses browser CORS completely by executing requests from Node.js.
  */
-export async function action({ request, params }: ActionFunctionArgs) {
+export async function action({ params, request }: ActionFunctionArgs) {
   return proxyToOpencode(request, params['*']);
 }

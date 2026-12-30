@@ -10,8 +10,8 @@ export interface JobResearchPanelProps {
 
 export function JobResearchPanel({ job, report }: JobResearchPanelProps) {
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [costHint, setCostHint] = useState<string | null>(null);
+  const [error, setError] = useState<null | string>(null);
+  const [costHint, setCostHint] = useState<null | string>(null);
 
   const handleResearch = async () => {
     setError(null);
@@ -50,10 +50,10 @@ export function JobResearchPanel({ job, report }: JobResearchPanelProps) {
         </div>
 
         <button
-          type="button"
           className="btn-secondary text-xs py-1 px-2.5"
-          onClick={handleResearch}
           disabled={loading}
+          onClick={handleResearch}
+          type="button"
         >
           {loading ? (
             <>
@@ -182,12 +182,12 @@ export function JobResearchPanel({ job, report }: JobResearchPanelProps) {
               </h3>
               <ul className="space-y-1 text-xs">
                 {report.sources.slice(0, 10).map((s) => (
-                  <li key={`${s.url}:${s.title}`} className="truncate">
+                  <li className="truncate" key={`${s.url}:${s.title}`}>
                     <a
-                      href={s.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-teal-700 hover:underline"
+                      href={s.url}
+                      rel="noopener noreferrer"
+                      target="_blank"
                     >
                       <ExternalLink className="h-3 w-3 shrink-0" />
                       <span className="truncate">{s.title}</span>

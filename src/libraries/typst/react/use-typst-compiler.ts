@@ -24,7 +24,7 @@ export function useTypstCompiler(code: string, debounceMs = 300) {
     } catch (err) {
       if (id !== compileIdRef.current) return;
       const message = err instanceof Error ? err.message : 'Erro ao compilar Typst.';
-      setDiagnostics([{ severity: 'error', message }]);
+      setDiagnostics([{ message, severity: 'error' }]);
     } finally {
       if (id === compileIdRef.current) {
         setIsCompiling(false);
@@ -55,11 +55,11 @@ export function useTypstCompiler(code: string, debounceMs = 300) {
   }, []);
 
   return {
-    svgPages,
     diagnostics,
-    isCompiling,
     durationMs,
-    recompile: () => runCompile(code),
     exportPdf,
+    isCompiling,
+    recompile: () => runCompile(code),
+    svgPages,
   };
 }

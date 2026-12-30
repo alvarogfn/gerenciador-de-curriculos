@@ -33,11 +33,11 @@ export function AppHeader() {
   const apiKey = useSettingsStore((s) => s.apiKey);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [folderStatus, setFolderStatus] = useState<FolderStatus>({
-    supported: false,
-    permission: 'none',
     folderName: null,
+    permission: 'none',
+    supported: false,
   });
-  const [backupMsg, setBackupMsg] = useState<string | null>(null);
+  const [backupMsg, setBackupMsg] = useState<null | string>(null);
   const importRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -85,7 +85,7 @@ export function AppHeader() {
         <div className="page-container px-4 space-y-2.5">
           {/* Row 1: Brand (left) + Navigation (right) */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <Link to="/" className="flex items-center gap-2.5 text-slate-900 no-underline">
+            <Link className="flex items-center gap-2.5 text-slate-900 no-underline" to="/">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-700 text-white shadow-sm">
                 <FileCode2 className="h-4.5 w-4.5" />
               </div>
@@ -102,22 +102,19 @@ export function AppHeader() {
             <div className="flex flex-wrap items-center justify-end gap-2.5 ml-auto">
               <LanguageSwitcher />
               <ThemeToggle />
-              <div className="h-5 w-px bg-slate-200 dark:bg-slate-700" aria-hidden="true" />
+              <div aria-hidden="true" className="h-5 w-px bg-slate-200 dark:bg-slate-700" />
               <nav
                 aria-label={t('nav.label')}
                 className="flex flex-wrap items-center justify-end gap-1"
               >
                 {[
-                  { to: '/', label: t('nav.home'), icon: LayoutDashboard, end: true },
-                  { to: '/master-resume', label: t('nav.master'), icon: ShieldCheck, end: false },
-                  { to: '/resumes', label: t('nav.resumes'), icon: FileText, end: false },
-                  { to: '/jobs', label: t('nav.jobs'), icon: Briefcase, end: false },
-                  { to: '/matches', label: t('nav.matches'), icon: Network, end: false },
-                ].map(({ to, label, icon: Icon, end }) => (
+                  { end: true, icon: LayoutDashboard, label: t('nav.home'), to: '/' },
+                  { end: false, icon: ShieldCheck, label: t('nav.master'), to: '/master-resume' },
+                  { end: false, icon: FileText, label: t('nav.resumes'), to: '/resumes' },
+                  { end: false, icon: Briefcase, label: t('nav.jobs'), to: '/jobs' },
+                  { end: false, icon: Network, label: t('nav.matches'), to: '/matches' },
+                ].map(({ end, icon: Icon, label, to }) => (
                   <NavLink
-                    key={to}
-                    to={to}
-                    end={end}
                     className={({ isActive }) =>
                       `inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors no-underline ${
                         isActive
@@ -125,6 +122,9 @@ export function AppHeader() {
                           : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-transparent dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100'
                       }`
                     }
+                    end={end}
+                    key={to}
+                    to={to}
                   >
                     <Icon className="h-3.5 w-3.5" />
                     {label}
@@ -138,8 +138,6 @@ export function AppHeader() {
           <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2">
             {folderStatus.supported ? (
               <button
-                type="button"
-                onClick={handleFolderAction}
                 className={`btn-secondary text-xs py-1.5 ${
                   folderStatus.permission === 'granted'
                     ? 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100'
@@ -147,7 +145,9 @@ export function AppHeader() {
                       ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
                       : ''
                 }`}
+                onClick={handleFolderAction}
                 title={t('header.folderTitle')}
+                type="button"
               >
                 {folderStatus.permission === 'granted' ? (
                   <>
@@ -176,38 +176,38 @@ export function AppHeader() {
             )}
 
             <button
-              type="button"
-              onClick={handleExportBackup}
               className="btn-ghost text-xs py-1.5"
+              onClick={handleExportBackup}
               title={t('header.backupTitle')}
+              type="button"
             >
               <Download className="h-3.5 w-3.5" />
               {t('header.backup')}
             </button>
 
             <button
-              type="button"
-              onClick={() => importRef.current?.click()}
               className="btn-ghost text-xs py-1.5"
+              onClick={() => importRef.current?.click()}
               title={t('header.restoreTitle')}
+              type="button"
             >
               <Upload className="h-3.5 w-3.5" />
               {t('header.restore')}
             </button>
             <input
-              ref={importRef}
-              type="file"
               accept="application/json,.json"
               className="hidden"
               onChange={handleImportBackup}
+              ref={importRef}
+              type="file"
             />
 
             <button
-              type="button"
-              onClick={() => setSettingsOpen(true)}
               className={`btn-secondary text-xs py-1.5 ${
                 apiKey ? 'border-teal-300 bg-teal-50/60 text-teal-900' : ''
               }`}
+              onClick={() => setSettingsOpen(true)}
+              type="button"
             >
               <Settings className="h-3.5 w-3.5" />
               {apiKey ? t('header.opencodeConnected') : t('header.configureOpencode')}
@@ -222,7 +222,7 @@ export function AppHeader() {
         </div>
       </header>
 
-      <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      <SettingsDialog onClose={() => setSettingsOpen(false)} open={settingsOpen} />
     </>
   );
 }

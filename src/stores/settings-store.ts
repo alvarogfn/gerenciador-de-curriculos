@@ -7,48 +7,48 @@ const API_KEY_STORAGE_KEY = 'curriculo-typst:opencode-key';
 export interface SettingsState {
   apiKey: string;
   apiKeyStorageMode: ApiKeyStorageMode;
-  transportMode: OpencodeTransportMode;
-  customProxyUrl: string;
-  directBaseUrl: string;
-  decisionModel: string;
-  llmModel: string;
+  clearApiKey: () => void;
   codingModel: string;
-  focusedJobId: string | null;
+  customProxyUrl: string;
+  decisionModel: string;
+  directBaseUrl: string;
+  focusedJobId: null | string;
+  llmModel: string;
   setApiKey: (key: string) => void;
   setApiKeyStorageMode: (mode: ApiKeyStorageMode) => void;
-  setTransportMode: (mode: OpencodeTransportMode) => void;
-  setCustomProxyUrl: (url: string) => void;
-  setDirectBaseUrl: (url: string) => void;
-  setDecisionModel: (model: string) => void;
-  setLlmModel: (model: string) => void;
   setCodingModel: (model: string) => void;
-  setFocusedJobId: (jobId: string | null) => void;
-  clearApiKey: () => void;
+  setCustomProxyUrl: (url: string) => void;
+  setDecisionModel: (model: string) => void;
+  setDirectBaseUrl: (url: string) => void;
+  setFocusedJobId: (jobId: null | string) => void;
+  setLlmModel: (model: string) => void;
+  setTransportMode: (mode: OpencodeTransportMode) => void;
+  transportMode: OpencodeTransportMode;
 }
 
 interface PersistedSettings {
   apiKeyStorageMode: ApiKeyStorageMode;
-  transportMode: OpencodeTransportMode;
-  customProxyUrl: string;
-  directBaseUrl: string;
-  decisionModel: string;
-  llmModel: string;
   codingModel: string;
-  focusedJobId: string | null;
+  customProxyUrl: string;
+  decisionModel: string;
+  directBaseUrl: string;
+  focusedJobId: null | string;
+  llmModel: string;
+  transportMode: OpencodeTransportMode;
 }
 
 const DEFAULT_SETTINGS: PersistedSettings = {
   apiKeyStorageMode: 'session',
-  transportMode: 'server-proxy',
-  customProxyUrl: '',
-  directBaseUrl: 'https://opencode.ai',
-  decisionModel: 'jev-1.16',
-  llmModel: 'gpt-5.4-mini',
   codingModel: 'claude-sonnet-5-5',
+  customProxyUrl: '',
+  decisionModel: 'jev-1.16',
+  directBaseUrl: 'https://opencode.ai',
   focusedJobId: null,
+  llmModel: 'gpt-5.4-mini',
+  transportMode: 'server-proxy',
 };
 
-function safeGetStorage(type: 'local' | 'session'): Storage | null {
+function safeGetStorage(type: 'local' | 'session'): null | Storage {
   try {
     return type === 'local' ? window.localStorage : window.sessionStorage;
   } catch {
@@ -104,19 +104,23 @@ export const useSettingsStore = create<SettingsState>((set, get) => {
     const s = get();
     saveSettings({
       apiKeyStorageMode: s.apiKeyStorageMode,
-      transportMode: s.transportMode,
-      customProxyUrl: s.customProxyUrl,
-      directBaseUrl: s.directBaseUrl,
-      decisionModel: s.decisionModel,
-      llmModel: s.llmModel,
       codingModel: s.codingModel,
+      customProxyUrl: s.customProxyUrl,
+      decisionModel: s.decisionModel,
+      directBaseUrl: s.directBaseUrl,
       focusedJobId: s.focusedJobId,
+      llmModel: s.llmModel,
+      transportMode: s.transportMode,
     });
   };
 
   return {
     ...initial,
     apiKey: loadApiKey(initial.apiKeyStorageMode),
+    clearApiKey: () => {
+      persistApiKey(get().apiKeyStorageMode, '');
+      set({ apiKey: '' });
+    },
     setApiKey: (key) => {
       persistApiKey(get().apiKeyStorageMode, key);
       set({ apiKey: key.trim() });
@@ -127,37 +131,33 @@ export const useSettingsStore = create<SettingsState>((set, get) => {
       set({ apiKeyStorageMode: mode });
       persist();
     },
-    setTransportMode: (transportMode) => {
-      set({ transportMode });
+    setCodingModel: (codingModel) => {
+      set({ codingModel });
       persist();
     },
     setCustomProxyUrl: (customProxyUrl) => {
       set({ customProxyUrl });
       persist();
     },
-    setDirectBaseUrl: (directBaseUrl) => {
-      set({ directBaseUrl });
-      persist();
-    },
     setDecisionModel: (decisionModel) => {
       set({ decisionModel });
       persist();
     },
-    setLlmModel: (llmModel) => {
-      set({ llmModel });
-      persist();
-    },
-    setCodingModel: (codingModel) => {
-      set({ codingModel });
+    setDirectBaseUrl: (directBaseUrl) => {
+      set({ directBaseUrl });
       persist();
     },
     setFocusedJobId: (focusedJobId) => {
       set({ focusedJobId });
       persist();
     },
-    clearApiKey: () => {
-      persistApiKey(get().apiKeyStorageMode, '');
-      set({ apiKey: '' });
+    setLlmModel: (llmModel) => {
+      set({ llmModel });
+      persist();
+    },
+    setTransportMode: (transportMode) => {
+      set({ transportMode });
+      persist();
     },
   };
 });
