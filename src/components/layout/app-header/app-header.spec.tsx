@@ -11,16 +11,12 @@ describe('AppHeader', () => {
       { locale: 'pt' },
     );
 
-    const themesLink = page.getByRole('link', { name: 'Temas' });
-    await expect.element(themesLink).toBeVisible();
-    await expect.element(themesLink).toHaveAttribute('href', '/themes');
-
     const settingsLink = page.getByRole('link', { name: 'Configurações' });
     await expect.element(settingsLink).toBeVisible();
     await expect.element(settingsLink).toHaveAttribute('href', '/settings');
   });
 
-  it('does not render Master Resume link inside header navigation', async () => {
+  it('does not render Master Resume or Themes links inside header', async () => {
     await render(
       <MemoryRouter>
         <AppHeader />
@@ -31,5 +27,6 @@ describe('AppHeader', () => {
     await expect
       .element(page.getByRole('navigation').getByRole('link', { name: 'Mestre' }))
       .not.toBeInTheDocument();
+    await expect.element(page.getByRole('link', { name: 'Temas' })).not.toBeInTheDocument();
   });
 });

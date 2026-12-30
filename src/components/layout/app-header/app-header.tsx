@@ -1,14 +1,6 @@
 import { buttonStyles } from '@/components/ui/button/styles';
 import { cx } from 'cva';
-import {
-  Briefcase,
-  FileCode2,
-  FileText,
-  LayoutDashboard,
-  Network,
-  Palette,
-  Settings,
-} from 'lucide-react';
+import { Briefcase, FileCode2, FileText, LayoutDashboard, Network, Settings } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink } from 'react-router';
 import { useSettingsStore } from '@/stores/settings-store';
@@ -75,15 +67,8 @@ export function AppHeader() {
           </div>
         </div>
 
-        {/* Row 2: Themes + Settings links right-aligned under nav */}
-        <div className="flex justify-end gap-2 border-t border-slate-100 pt-2 dark:border-slate-800/80">
-          <Link
-            className={cx(buttonStyles({ variant: 'secondary' }), 'py-1.5 text-xs no-underline')}
-            to="/themes"
-          >
-            <Palette className="h-3.5 w-3.5" />
-            {t('nav.themes')}
-          </Link>
+        {/* Row 2: Settings link right-aligned under nav */}
+        <div className="flex justify-end border-t border-slate-100 pt-2 dark:border-slate-800/80">
           <Link
             className={cx(
               buttonStyles({ variant: 'secondary' }),
