@@ -24,6 +24,9 @@ test('user navigates across routes, toggles language and dark theme', async ({ b
 
     const nav = page.getByRole('navigation');
     await expect(nav.getByRole('link', { exact: true, name: 'Mestre' })).toHaveCount(0);
+    await expect(
+      page.getByRole('banner').getByRole('link', { exact: true, name: 'Temas' }),
+    ).toHaveCount(0);
 
     await nav.getByRole('link', { exact: true, name: 'Vagas' }).click();
     await expect(page).toHaveURL(/\/jobs$/);
@@ -34,11 +37,14 @@ test('user navigates across routes, toggles language and dark theme', async ({ b
     await nav.getByRole('link', { exact: true, name: 'Currículos' }).click();
     await expect(page).toHaveURL(/\/resumes$/);
 
+    await page.getByRole('link', { name: 'Abrir Temas' }).click();
+    await expect(page).toHaveURL(/\/themes$/);
+
+    await nav.getByRole('link', { exact: true, name: 'Currículos' }).click();
+    await expect(page).toHaveURL(/\/resumes$/);
+
     await page.getByRole('link', { name: 'Abrir Currículo Mestre' }).click();
     await expect(page).toHaveURL(/\/master-resume$/);
-
-    await page.getByRole('link', { exact: true, name: 'Temas' }).click();
-    await expect(page).toHaveURL(/\/themes$/);
 
     await page.getByRole('link', { exact: true, name: 'Configurações' }).click();
     await expect(page).toHaveURL(/\/settings$/);
