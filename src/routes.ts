@@ -21,6 +21,9 @@ export default [
   route('master-resume', 'routes/master-resume.tsx'),
   route('matches', 'routes/matches.tsx'),
 
+  route('api/ai/generate', 'routes/api.ai.generate.ts'),
+  route('api/ai/classify', 'routes/api.ai.classify.ts'),
+  route('api/ai/models', 'routes/api.ai.models.ts'),
   route('api/opencode/*', 'routes/api.opencode.ts'),
   route('health', 'routes/health.ts'),
 ] satisfies RouteConfig;
