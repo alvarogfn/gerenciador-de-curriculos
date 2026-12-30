@@ -56,6 +56,13 @@ describe('mustache-renderer', () => {
     expect(rendered).toContain('Dev Sênior, Acme');
     expect(rendered).toContain('Reduziu latência em 40%');
     expect(rendered).toContain('#skill[Frontend][React, UnoCSS]');
+    expect(rendered).toContain('#section[Experiência]');
+    expect(rendered).toContain('#section[Habilidades]');
+    expect(rendered).not.toContain('#section[Formação Acadêmica]');
+    expect(rendered).not.toContain('#section[Projetos]');
+    expect(rendered).not.toContain('#section[Artigos Selecionados]');
+    expect(rendered).not.toContain('{{#experiences}}');
+    expect(rendered).not.toContain('{{/experiences}}');
     expect(rendered).not.toContain('{{fullName}}');
     expect(rendered).not.toContain('{{sections}}');
   });

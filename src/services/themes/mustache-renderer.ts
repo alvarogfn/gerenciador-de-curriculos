@@ -222,15 +222,73 @@ export const DEFAULT_MUSTACHE_THEME_CODE = `// Tema padrão em Typst com placeho
 
 #align(center)[
   #text(size: 26pt)[{{fullName}}]
+  {{#contacts}}
   #v(14pt, weak: true)
   #text(size: 10pt)[
     {{contacts}}
   ]
+  {{/contacts}}
+  {{#location}}
   #v(6.5pt, weak: true)
   #text(size: 10pt)[{{location}}]
+  {{/location}}
 ]
 
-{{sections}}
+// --- Seções (reordene, renomeie títulos ou customize o estilo livremente) ---
+
+{{#summary}}
+#section[Resumo Profissional]
+
+#block(below: 11.5pt)[
+  {{summary}}
+]
+{{/summary}}
+
+{{#experiences}}
+#section[Experiência]
+
+{{experiences}}
+{{/experiences}}
+
+{{#education}}
+#section[Formação Acadêmica]
+
+{{education}}
+{{/education}}
+
+{{#projects}}
+#section[Projetos]
+
+{{projects}}
+{{/projects}}
+
+{{#articles}}
+#section[Artigos Selecionados]
+
+{{articles}}
+{{/articles}}
+
+{{#skills}}
+#section[Habilidades]
+
+{{skills}}
+{{/skills}}
+
+{{#languages}}
+#section[Idiomas]
+
+#block(above: 0pt, below: 11.5pt)[
+  {{languages}}
+]
+{{/languages}}
+
+{{#additionalInfo}}
+#section[Informação Adicional]
+
+#block(above: 0pt, below: 0pt)[
+  {{additionalInfo}}
+]
+{{/additionalInfo}}
 `;
 
 function formatLinkTypst(url: string, label?: string): string {
@@ -407,7 +465,9 @@ function buildPlaceholderMap(profile: MasterResumeProfile): Record<string, strin
   };
 }
 
-const MUSTACHE_REGEX = /\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g;
+const MUSTACHE_REGEX = /\{\{\s*[#/]?\s*([a-zA-Z0-9_]+)\s*\}\}/g;
+const SECTION_BLOCK_REGEX =
+  /\{\{\s*#([a-zA-Z0-9_]+)\s*\}\}\r?\n?([\s\S]*?)\{\{\s*\/\1\s*\}\}\r?\n?/g;
 
 /**
  * Extracts unique double-mustache placeholder keys used inside a Typst theme template.
@@ -423,12 +483,28 @@ export function extractThemePlaceholders(template: string): string[] {
 }
 
 /**
- * Renders a Typst theme containing `{{placeholder}}` tokens using data from the Master Resume.
+ * Renders a Typst theme containing `{{placeholder}}` tokens and optional
+ * `{{#key}}...{{/key}}` conditional blocks using data from the Master Resume.
  * Unknown tokens are preserved verbatim so users can spot typos while editing.
  */
 export function renderTypstTheme(template: string, profile: MasterResumeProfile): string {
   const values = buildPlaceholderMap(profile);
-  return template.replace(MUSTACHE_REGEX, (fullMatch, key: string) =>
+
+  let rendered = template;
+  let previous = '';
+  while (rendered !== previous) {
+    previous = rendered;
+    rendered = rendered.replace(SECTION_BLOCK_REGEX, (fullMatch, key: string, inner: string) => {
+      if (!Object.hasOwn(values, key)) {
+        return fullMatch;
+      }
+      return values[key].trim() ? inner : '';
+    });
+  }
+
+  rendered = rendered.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (fullMatch, key: string) =>
     Object.hasOwn(values, key) ? values[key] : fullMatch,
   );
+
+  return rendered.replace(/\n{3,}/g, '\n\n');
 }
