@@ -145,5 +145,100 @@ export interface StoredHandle {
   updatedAt: number;
 }
 
+export interface ReviewStrength {
+  id: string;
+  category: 'keyword' | 'experience' | 'metrics' | 'structure' | 'seniority' | 'domain';
+  title: string;
+  evidence: string;
+}
+
+export interface ReviewRun {
+  id: string; // crypto.randomUUID()
+  jobId: string;
+  resumeId: string;
+  resumeContentHash: string;
+  scorePercent: number;
+  breakdown: {
+    skillsMatch: number;
+    experienceMatch: number;
+    seniorityMatch: number;
+    domainMatch: number;
+  };
+  strengths: ReviewStrength[];
+  matchedKeywords: string[];
+  missingKeywords: string[];
+  suggestions: ImprovementSuggestion[];
+  verdictSummary: string;
+  usedMasterProfile: boolean;
+  modelUsed: string;
+  evaluatedAt: number;
+}
+
+export interface MasterExperienceItem {
+  id: string;
+  role: string;
+  company: string;
+  period: string;
+  technologies: string;
+  bullets: string[];
+}
+
+export interface MasterEducationItem {
+  id: string;
+  institution: string;
+  degree: string;
+  period: string;
+  location: string;
+  highlights: string[];
+}
+
+export interface MasterProjectItem {
+  id: string;
+  name: string;
+  stack: string;
+  link: string;
+  period: string;
+  bullets: string[];
+}
+
+export interface MasterArticleItem {
+  id: string;
+  title: string;
+  url: string;
+}
+
+export interface MasterSkillGroup {
+  id: string;
+  category: string;
+  items: string;
+}
+
+export interface MasterLanguageItem {
+  id: string;
+  name: string;
+  level: string;
+}
+
+export interface MasterResumeProfile {
+  id: 'default';
+  fullName: string;
+  headline: string;
+  email: string;
+  phone: string;
+  location: string;
+  linkedin: string;
+  github: string;
+  website: string;
+  summary: string;
+  experiences: MasterExperienceItem[];
+  education: MasterEducationItem[];
+  projects: MasterProjectItem[];
+  articles: MasterArticleItem[];
+  skills: MasterSkillGroup[];
+  languages: MasterLanguageItem[];
+  additionalInfo: string;
+  updatedAt: number;
+}
+
 export type OpencodeTransportMode = 'server-proxy' | 'vite-proxy' | 'custom-proxy' | 'direct';
 export type ApiKeyStorageMode = 'session' | 'local';

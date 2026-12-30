@@ -1,3 +1,8 @@
+import { db } from '@/db/database';
+import {
+  formatMasterResumeForAI,
+  hasMasterProfileContent,
+} from '@/services/storage/masterResumeExport';
 import type { ITypstEngine } from '@/services/typst/engine';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { extractTypstCodeBlock, TYPST_ACCESSIBILITY_PROMPT_RULES } from './templateTransfer';
@@ -11,7 +16,7 @@ export interface SurgicalEditResult {
 
 /**
  * RF-6 & RF-11: Edits Typst source code based on user instruction and optional active selection.
- * Optionally pre-compiles in the Typst WASM Worker with up to 1 automatic syntax-repair cycle.
+ * Grounds edits against the Master Resume when available to prevent AI hallucinations.
  */
 export async function applySurgicalTypstEdit(params: {
   fullCode: string;
@@ -21,18 +26,29 @@ export async function applySurgicalTypstEdit(params: {
   engine?: ITypstEngine;
 }): Promise<SurgicalEditResult> {
   const settings = useSettingsStore.getState();
+  const masterProfile = await db.masterProfile.get('default');
+  const masterContext =
+    hasMasterProfileContent(masterProfile) && masterProfile
+      ? formatMasterResumeForAI(masterProfile)
+      : '';
 
   const system = [
     'Você é um assistente cirúrgico de edição de currículos em Typst.',
     'Aplique APENAS a alteração solicitada pelo usuário, preservando o restante da estrutura, estilo e formatação.',
+    masterContext
+      ? 'REGRA ANTI-ALUCINAÇÃO: use SOMENTE fatos, empresas, datas, formações e habilidades presentes no Currículo Mestre fornecido. NUNCA invente métricas ou experiências.'
+      : '',
     'Regras obrigatórias de acessibilidade PDF/UA-1:',
     TYPST_ACCESSIBILITY_PROMPT_RULES,
     'Retorne APENAS o arquivo .typ completo atualizado dentro de ```typst ... ```.',
     'Escape "@" em emails como "\\@" no Typst.',
-  ].join('\n\n');
+  ]
+    .filter(Boolean)
+    .join('\n\n');
 
   const user = [
     params.jobContext ? `## Contexto da Vaga:\n${params.jobContext.slice(0, 2500)}\n` : '',
+    masterContext ? `## Currículo Mestre (Fonte da Verdade):\n${masterContext.slice(0, 4500)}\n` : '',
     params.selectionText?.trim()
       ? `## Trecho Selecionado no Editor:\n\`\`\`typst\n${params.selectionText}\n\`\`\`\n`
       : '',

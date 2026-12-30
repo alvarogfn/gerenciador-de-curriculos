@@ -75,12 +75,54 @@ describe('CurriculoDatabase (Dexie v4)', () => {
       updatedAt: now,
     });
 
+    await testDb.reviewRuns.put({
+      id: 'rev1',
+      jobId: 'j1',
+      resumeId: 'r1',
+      resumeContentHash: 'abc',
+      scorePercent: 86,
+      breakdown: { skillsMatch: 90, experienceMatch: 85, seniorityMatch: 82, domainMatch: 87 },
+      strengths: [
+        { id: 'st1', category: 'keyword', title: 'TypeScript', evidence: 'Listada no resumo' },
+      ],
+      matchedKeywords: ['TypeScript'],
+      missingKeywords: ['Go'],
+      suggestions: [],
+      verdictSummary: 'Boa aderência técnica.',
+      usedMasterProfile: true,
+      modelUsed: 'jev-1.16',
+      evaluatedAt: now,
+    });
+
+    await testDb.masterProfile.put({
+      id: 'default',
+      fullName: 'Maria Silva',
+      headline: 'Engenheira de Software',
+      email: 'maria@exemplo.com',
+      phone: '',
+      location: 'Remoto',
+      linkedin: '',
+      github: '',
+      website: '',
+      summary: 'Resumo teste',
+      experiences: [],
+      education: [],
+      projects: [],
+      articles: [],
+      skills: [],
+      languages: [],
+      additionalInfo: '',
+      updatedAt: now,
+    });
+
     expect((await testDb.resumes.get('r1'))?.title).toBe('Backend Senior');
     expect((await testDb.jobs.get('j1'))?.company).toBe('Acme');
     expect((await testDb.matches.get('j1::r1'))?.scorePercent).toBe(86);
     expect((await testDb.researchReports.get('j1'))?.companySummary).toBe('Acme builds tools.');
     expect((await testDb.binaryAssets.get('a1'))?.mimeType).toBe('application/pdf');
     expect((await testDb.handles.get('resumesDir'))?.folderName).toBe('Curriculos');
+    expect((await testDb.reviewRuns.get('rev1'))?.usedMasterProfile).toBe(true);
+    expect((await testDb.masterProfile.get('default'))?.fullName).toBe('Maria Silva');
 
     await testDb.delete();
   });

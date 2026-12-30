@@ -1,3 +1,8 @@
+import { db } from '@/db/database';
+import {
+  formatMasterResumeForAI,
+  hasMasterProfileContent,
+} from '@/services/storage/masterResumeExport';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { opencodeChatCompletion } from './transport';
 
@@ -35,6 +40,11 @@ export async function transferDraftIntoTemplate(params: {
 }): Promise<string> {
   const settings = useSettingsStore.getState();
   const preamble = extractPreamble(params.templateTypstCode);
+  const masterProfile = await db.masterProfile.get('default');
+  const masterContext =
+    hasMasterProfileContent(masterProfile) && masterProfile
+      ? formatMasterResumeForAI(masterProfile)
+      : '';
 
   const system = [
     'Você é um especialista em Typst (≥0.14) e design editorial de currículos acessíveis.',
@@ -42,7 +52,7 @@ export async function transferDraftIntoTemplate(params: {
     'Regras obrigatórias de acessibilidade PDF/UA-1:',
     TYPST_ACCESSIBILITY_PROMPT_RULES,
     'Retorne APENAS o código .typ completo dentro de um bloco ```typst ... ```.',
-    'Não invente experiências falsas — use exclusivamente as informações presentes no esboço.',
+    'Não invente experiências falsas — use exclusivamente as informações presentes no esboço e no Currículo Mestre (se fornecido).',
   ].join('\n\n');
 
   const user = [
@@ -56,7 +66,7 @@ export async function transferDraftIntoTemplate(params: {
     '```typst',
     params.templateTypstCode,
     '```',
-    '',
+    masterContext ? `\n## Currículo Mestre (Fonte da Verdade):\n${masterContext}\n` : '',
     '## Conteúdo do Esboço (inserir neste design):',
     params.draftText,
   ].join('\n');

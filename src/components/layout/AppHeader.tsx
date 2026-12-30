@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   Network,
   Settings,
+  ShieldCheck,
   Upload,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -99,6 +100,7 @@ export function AppHeader() {
             <nav aria-label="Navegação principal" className="flex flex-wrap items-center justify-end gap-1">
             {[
               { to: '/', label: 'Início', icon: LayoutDashboard, end: true },
+              { to: '/master-resume', label: 'Mestre', icon: ShieldCheck, end: false },
               { to: '/resumes', label: 'Currículos', icon: FileText, end: false },
               { to: '/jobs', label: 'Vagas', icon: Briefcase, end: false },
               { to: '/matches', label: 'Aderência', icon: Network, end: false },

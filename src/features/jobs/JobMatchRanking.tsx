@@ -1,6 +1,6 @@
-import { Loader2, RefreshCw, Sparkles, Wand2 } from 'lucide-react';
+import { FileBarChart2, Loader2, RefreshCw, Sparkles, Wand2 } from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { evaluateResumeJobMatch } from '@/services/opencode/classifier';
 import type { JobPosting, MatchEvaluation, ResumeDocument } from '@/types/domain';
 
@@ -132,6 +132,15 @@ export function JobMatchRanking({ job, resumes, matches }: JobMatchRankingProps)
                       )}
                       Avaliar
                     </button>
+
+                    <Link
+                      to={`/jobs/${job.id}/resume/${resume.id}/reviews`}
+                      className="btn-secondary text-xs py-1 px-2 no-underline"
+                      title="Ver histórico de relatórios estruturados"
+                    >
+                      <FileBarChart2 className="h-3.5 w-3.5" />
+                      Relatórios
+                    </Link>
 
                     <button
                       type="button"

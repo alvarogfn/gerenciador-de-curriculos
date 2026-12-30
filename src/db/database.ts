@@ -3,8 +3,10 @@ import type {
   BinaryAsset,
   JobPosting,
   JobResearchReport,
+  MasterResumeProfile,
   MatchEvaluation,
   ResumeDocument,
+  ReviewRun,
   StoredHandle,
 } from '@/types/domain';
 
@@ -12,6 +14,8 @@ export class CurriculoDatabase extends Dexie {
   resumes!: EntityTable<ResumeDocument, 'id'>;
   jobs!: EntityTable<JobPosting, 'id'>;
   matches!: EntityTable<MatchEvaluation, 'id'>;
+  reviewRuns!: EntityTable<ReviewRun, 'id'>;
+  masterProfile!: EntityTable<MasterResumeProfile, 'id'>;
   researchReports!: EntityTable<JobResearchReport, 'id'>;
   binaryAssets!: EntityTable<BinaryAsset, 'id'>;
   handles!: EntityTable<StoredHandle, 'key'>;
@@ -22,6 +26,16 @@ export class CurriculoDatabase extends Dexie {
       resumes: 'id, updatedAt, targetJobId, isDraftOnly, *tags',
       jobs: 'id, status, company, updatedAt',
       matches: 'id, jobId, resumeId, scorePercent, evaluatedAt',
+      researchReports: 'id, jobId, generatedAt',
+      binaryAssets: 'id, updatedAt',
+      handles: 'key',
+    });
+    this.version(2).stores({
+      resumes: 'id, updatedAt, targetJobId, isDraftOnly, *tags',
+      jobs: 'id, status, company, updatedAt',
+      matches: 'id, jobId, resumeId, scorePercent, evaluatedAt',
+      reviewRuns: 'id, jobId, resumeId, evaluatedAt',
+      masterProfile: 'id, updatedAt',
       researchReports: 'id, jobId, generatedAt',
       binaryAssets: 'id, updatedAt',
       handles: 'key',

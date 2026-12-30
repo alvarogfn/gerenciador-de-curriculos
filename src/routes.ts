@@ -14,8 +14,11 @@ export default [
     route('create', 'routes/jobs.create.tsx'),
     route(':jobId', 'routes/job.tsx'),
     route(':jobId/tailor', 'routes/tailor.tsx'),
+    route(':jobId/resume/:resumeId/reviews', 'routes/jobs.reviews.tsx'),
+    route(':jobId/resume/:resumeId/reviews/:reviewId', 'routes/jobs.review-detail.tsx'),
   ]),
 
+  route('master-resume', 'routes/master-resume.tsx'),
   route('matches', 'routes/matches.tsx'),
 
   route('api/opencode/*', 'routes/api.opencode.ts'),

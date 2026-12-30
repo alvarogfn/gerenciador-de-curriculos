@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   Briefcase,
+  FileBarChart2,
   FileCode2,
   Loader2,
   Network,
@@ -527,6 +528,14 @@ function MatchesContent() {
                     )}
                     Recalcular
                   </button>
+
+                  <Link
+                    to={`/jobs/${activeJob.id}/resume/${activeResume.id}/reviews`}
+                    className="btn-secondary text-xs py-1.5 px-2.5 no-underline"
+                  >
+                    <FileBarChart2 className="h-3.5 w-3.5" />
+                    Relatórios
+                  </Link>
 
                   <button
                     type="button"
