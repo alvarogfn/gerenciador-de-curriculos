@@ -40,6 +40,8 @@ export function TypstPreviewPane({
       svgPages.map((svg) =>
         DOMPurify.sanitize(svg, {
           USE_PROFILES: { svg: true, svgFilters: true },
+          ADD_TAGS: ['use', 'style'],
+          ADD_ATTR: ['xlink:href', 'href', 'viewBox', 'preserveAspectRatio', 'data-tid'],
         }),
       ),
     [svgPages],
