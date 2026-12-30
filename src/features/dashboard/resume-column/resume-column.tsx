@@ -2,10 +2,10 @@ import { badgeStyles } from '@/components/ui/badge/styles';
 import { buttonStyles } from '@/components/ui/button/styles';
 import { cardStyles } from '@/components/ui/card/styles';
 import { cx } from 'cva';
-import { FileCode2, FileText, Plus, Search, Sparkles, Trash2, UploadCloud } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { FileCode2, FileText, Plus, Search, Sparkles, Trash2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { deleteResume, importResumeFiles } from '@/services/storage/resume-repository';
+import { deleteResume } from '@/services/storage/resume-repository';
 import type { JobPosting, MatchEvaluation, ResumeDocument } from '@/types/domain';
 
 export interface ResumeColumnProps {
@@ -21,6 +21,10 @@ function getScoreBadgeClass(score: number): string {
   return 'bg-rose-50 text-rose-800 border border-rose-200';
 }
 
+function formatResumeSlug(fileName: string): string {
+  return fileName.replace(/\.(typ|typst)$/i, '');
+}
+
 export function ResumeColumn({
   focusedJob,
   matches,
@@ -29,11 +33,8 @@ export function ResumeColumn({
 }: ResumeColumnProps) {
   const isPage = variant === 'page';
   const navigate = useNavigate();
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [query, setQuery] = useState('');
-  const [isDragging, setIsDragging] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState<null | string>(null);
+  const [deleteError, setDeleteError] = useState<null | string>(null);
   const [deletedIds, setDeletedIds] = useState<Set<string>>(() => new Set());
 
   const matchByResumeId = useMemo(() => {
@@ -54,12 +55,12 @@ export function ResumeColumn({
       ? alive.filter(
           (r) =>
             r.title.toLowerCase().includes(q) ||
-            r.fileName.toLowerCase().includes(q) ||
+            formatResumeSlug(r.fileName).toLowerCase().includes(q) ||
             r.tags.some((t) => t.toLowerCase().includes(q)),
         )
       : alive;
     if (!focusedJob) return list;
-    return [...list].sort((a, b) => {
+    return list.toSorted((a, b) => {
       const sa = matchByResumeId.get(a.id)?.scorePercent ?? -1;
       const sb = matchByResumeId.get(b.id)?.scorePercent ?? -1;
       if (sb !== sa) return sb - sa;
@@ -68,7 +69,7 @@ export function ResumeColumn({
   }, [resumes, deletedIds, query, focusedJob, matchByResumeId]);
 
   const handleDeleteResume = async (id: string) => {
-    setUploadError(null);
+    setDeleteError(null);
     setDeletedIds((prev) => new Set(prev).add(id));
     try {
       await deleteResume(id);
@@ -78,127 +79,73 @@ export function ResumeColumn({
         next.delete(id);
         return next;
       });
-      setUploadError(err instanceof Error ? err.message : 'Erro ao excluir currículo.');
-    }
-  };
-
-  const handleFiles = async (fileList: FileList | null) => {
-    if (!fileList || fileList.length === 0) return;
-    setUploading(true);
-    setUploadError(null);
-    try {
-      await importResumeFiles(Array.from(fileList));
-    } catch (err) {
-      setUploadError(err instanceof Error ? err.message : 'Erro ao importar arquivo(s).');
-    } finally {
-      setUploading(false);
+      setDeleteError(err instanceof Error ? err.message : 'Erro ao excluir currículo.');
     }
   };
 
   return (
     <section
       aria-label="Currículos"
-      className={`flex h-full flex-col bg-surface-page ${isPage ? 'p-4 sm:p-6 gap-4 overflow-auto' : 'overflow-hidden'}`}
+      className={`flex h-full flex-col bg-surface-page dark:bg-surface-page-dark ${isPage ? 'gap-4 overflow-auto p-4 sm:p-6' : 'gap-3 overflow-hidden p-4'}`}
     >
-      <div
-        className={
-          isPage
-            ? cx(
-                cardStyles(),
-                'w-full md:w-fit md:min-w-[400px] md:max-w-[540px] p-3.5 space-y-2.5 shrink-0',
-              )
-            : 'border-b border-slate-200 bg-white px-4 py-3 space-y-2.5'
-        }
-      >
+      {/* Header outside card */}
+      <div className="shrink-0 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
               Currículos
-              <span className={cx(badgeStyles(), 'ml-2 bg-slate-100 text-slate-700')}>
+              <span
+                className={cx(
+                  badgeStyles(),
+                  'ml-2 bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+                )}
+              >
                 {resumes.filter((r) => !deletedIds.has(r.id)).length}
               </span>
             </h2>
             {focusedJob && (
-              <p className="text-[11px] text-teal-700 mt-0.5 truncate max-w-xs">
+              <p className="mt-0.5 max-w-xs truncate text-[11px] text-teal-700 dark:text-teal-300">
                 Exibindo aderência para: <strong>{focusedJob.title}</strong>
               </p>
             )}
           </div>
-
-          <div className="flex items-center gap-1.5">
-            <button
-              className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1 px-2.5')}
-              onClick={() => navigate('/resumes/create?mode=draft')}
-              type="button"
-            >
-              <Sparkles className="h-3.5 w-3.5 text-teal-700" />
-              Gerar com IA
-            </button>
-            <button
-              className={cx(buttonStyles({ variant: 'primary' }), 'text-xs py-1 px-2.5')}
-              onClick={() => navigate('/resumes/create')}
-              type="button"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Novo
-            </button>
-          </div>
         </div>
 
-        {/* Search */}
+        {/* Actions outside card, side by side above listing */}
+        <div className="flex items-center gap-2">
+          <button
+            className={cx(buttonStyles({ variant: 'secondary' }), 'px-2.5 py-1.5 text-xs')}
+            onClick={() => navigate('/resumes/create?mode=draft')}
+            type="button"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-teal-700 dark:text-teal-300" />
+            Gerar com IA
+          </button>
+          <button
+            className={cx(buttonStyles({ variant: 'primary' }), 'px-2.5 py-1.5 text-xs')}
+            onClick={() => navigate('/resumes/create')}
+            type="button"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Novo
+          </button>
+        </div>
+
+        {/* Search outside card, right below buttons and above listing */}
         <div className="relative">
           <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
           <input
-            className="input-base pl-8 py-1.5 text-xs"
+            className="input-base py-1.5 pl-8 text-xs"
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar currículo por título, arquivo ou tag…"
+            placeholder="Buscar currículo por título, nome ou tag…"
             type="search"
             value={query}
           />
         </div>
 
-        {/* Multi-upload dropzone */}
-        <button
-          className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed px-3 py-2 text-xs transition-colors ${
-            isDragging
-              ? 'border-teal-600 bg-teal-50 text-teal-800'
-              : 'border-slate-300 bg-slate-50/70 text-slate-600 hover:border-teal-500 hover:bg-teal-50/40'
-          }`}
-          onClick={() => fileInputRef.current?.click()}
-          onDragLeave={() => setIsDragging(false)}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setIsDragging(true);
-          }}
-          onDrop={(e) => {
-            e.preventDefault();
-            setIsDragging(false);
-            void handleFiles(e.dataTransfer.files);
-          }}
-          type="button"
-        >
-          <UploadCloud className="h-4 w-4 shrink-0" />
-          <span>
-            {uploading
-              ? 'Extraindo texto dos arquivos…'
-              : 'Arraste ou clique para enviar (.typ, .pdf, .docx, .md, .txt)'}
-          </span>
-          <input
-            accept=".typ,.typst,.pdf,.docx,.md,.txt"
-            className="hidden"
-            multiple
-            onChange={(e) => {
-              void handleFiles(e.target.files);
-              e.target.value = '';
-            }}
-            ref={fileInputRef}
-            type="file"
-          />
-        </button>
-
-        {uploadError && (
-          <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-md px-2.5 py-1.5">
-            {uploadError}
+        {deleteError && (
+          <p className="rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs text-rose-700">
+            {deleteError}
           </p>
         )}
       </div>
@@ -209,18 +156,18 @@ export function ResumeColumn({
           isPage
             ? filtered.length === 0
               ? 'w-full'
-              : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 items-start'
-            : 'flex-1 overflow-auto p-3 space-y-2.5'
+              : 'grid grid-cols-1 items-start gap-3 md:grid-cols-2 lg:grid-cols-3'
+            : 'flex-1 space-y-2.5 overflow-auto pr-0.5'
         }
       >
         {filtered.length === 0 ? (
           <div className={cx(cardStyles(), 'p-6 text-center text-sm text-slate-500')}>
-            Nenhum currículo ainda. Envie arquivos acima ou clique em <strong>Novo</strong> para
-            começar.
+            Nenhum currículo ainda. Clique em <strong>Novo</strong> para começar.
           </div>
         ) : (
           filtered.map((resume) => {
             const match = matchByResumeId.get(resume.id);
+            const displaySlug = formatResumeSlug(resume.fileName);
             return (
               <article
                 className={cx(
@@ -231,7 +178,7 @@ export function ResumeColumn({
               >
                 <div className="flex items-center justify-between gap-2">
                   <button
-                    className="flex min-w-0 flex-1 items-center gap-2.5 text-left cursor-pointer"
+                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left"
                     onClick={() => navigate(`/resumes/${resume.id}`)}
                     type="button"
                   >
@@ -249,10 +196,12 @@ export function ResumeColumn({
                       )}
                     </div>
                     <div className="min-w-0">
-                      <h3 className="truncate text-sm font-semibold text-slate-900 group-hover:text-teal-800">
+                      <h3 className="truncate text-sm font-semibold text-slate-900 group-hover:text-teal-800 dark:text-slate-100 dark:group-hover:text-teal-300">
                         {resume.title}
                       </h3>
-                      <p className="truncate text-xs text-slate-500 font-mono">{resume.fileName}</p>
+                      <p className="truncate font-mono text-xs text-slate-500 dark:text-slate-400">
+                        {displaySlug}
+                      </p>
                     </div>
                   </button>
 
@@ -269,7 +218,7 @@ export function ResumeColumn({
                       aria-label={`Excluir ${resume.title}`}
                       className={cx(
                         buttonStyles({ variant: 'ghost' }),
-                        'p-1 opacity-60 hover:opacity-100 hover:text-rose-700',
+                        'p-1 opacity-60 hover:text-rose-700 hover:opacity-100',
                       )}
                       onClick={(e) => {
                         e.stopPropagation();
@@ -288,7 +237,7 @@ export function ResumeColumn({
                       <span
                         className={cx(
                           badgeStyles(),
-                          'bg-amber-50 text-amber-800 border border-amber-200',
+                          'border border-amber-200 bg-amber-50 text-amber-800',
                         )}
                       >
                         Esboço
@@ -298,7 +247,7 @@ export function ResumeColumn({
                       <span
                         className={cx(
                           badgeStyles(),
-                          'bg-indigo-50 text-indigo-800 border border-indigo-200',
+                          'border border-indigo-200 bg-indigo-50 text-indigo-800',
                         )}
                       >
                         Sob medida
