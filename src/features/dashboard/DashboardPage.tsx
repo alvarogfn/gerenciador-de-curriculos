@@ -23,7 +23,7 @@ export function DashboardPage() {
   const focusedJob = jobs.find((j) => j.id === focusedJobId) ?? jobs[0] ?? null;
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[#F6F5F1]">
+    <div className="flex h-screen flex-col overflow-hidden bg-surface-page">
       <AppHeader />
       <main className="min-h-0 flex-1 overflow-hidden">
         <div className="page-container h-full overflow-hidden">

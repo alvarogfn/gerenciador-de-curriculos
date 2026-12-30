@@ -169,7 +169,7 @@ export function TailorWorkspacePage() {
 
   if (!job) {
     return (
-      <div className="flex h-screen items-center justify-center bg-[#F6F5F1] p-6">
+      <div className="flex h-screen items-center justify-center bg-surface-page p-6">
         <div className="card-surface max-w-md p-6 text-center space-y-3">
           <h1 className="text-base font-semibold text-slate-900">Vaga não encontrada</h1>
           <p className="text-xs text-slate-600">
@@ -184,7 +184,7 @@ export function TailorWorkspacePage() {
   }
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[#F6F5F1]">
+    <div className="flex h-screen flex-col overflow-hidden bg-surface-page">
       {/* Studio Top Bar */}
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-2.5">
         <div className="flex min-w-0 items-center gap-3">

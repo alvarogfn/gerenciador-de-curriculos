@@ -10,6 +10,16 @@ export default defineConfig({
     }),
   ],
   theme: {
+    colors: {
+      'surface-page': {
+        DEFAULT: '#F6F5F1',
+        dark: '#0b1120',
+      },
+      'surface-preview': {
+        DEFAULT: '#E8E6DF',
+        dark: '#1e293b',
+      },
+    },
     font: {
       sans: '"Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
       mono: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',

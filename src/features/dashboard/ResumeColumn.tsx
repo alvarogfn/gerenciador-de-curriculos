@@ -1,18 +1,7 @@
-import {
-  FileCode2,
-  FileText,
-  Plus,
-  Search,
-  Sparkles,
-  Trash2,
-  UploadCloud,
-} from 'lucide-react';
+import { FileCode2, FileText, Plus, Search, Sparkles, Trash2, UploadCloud } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import {
-  deleteResume,
-  importResumeFiles,
-} from '@/services/storage/resumeRepository';
+import { deleteResume, importResumeFiles } from '@/services/storage/resumeRepository';
 import type { JobPosting, MatchEvaluation, ResumeDocument } from '@/types/domain';
 
 export interface ResumeColumnProps {
@@ -104,7 +93,7 @@ export function ResumeColumn({
 
   return (
     <section
-      className={`flex h-full flex-col bg-[#F6F5F1] ${isPage ? 'p-4 sm:p-6 gap-4 overflow-auto' : 'overflow-hidden'}`}
+      className={`flex h-full flex-col bg-surface-page ${isPage ? 'p-4 sm:p-6 gap-4 overflow-auto' : 'overflow-hidden'}`}
       aria-label="Currículos"
     >
       <div

@@ -293,7 +293,7 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
 
   const previewSection =
     showOriginalPdf && originalPdfUrl ? (
-      <div className="flex h-full flex-col bg-[#E8E6DF]">
+      <div className="flex h-full flex-col bg-surface-preview">
         <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2">
           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700">
             <FileText className="h-3.5 w-3.5 text-teal-700" />
@@ -343,7 +343,7 @@ export function ResumeModalRoute(_props: ResumeModalRouteProps) {
     );
 
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-[#F6F5F1]">
+    <div className="flex h-full flex-col overflow-hidden bg-surface-page">
       {/* Page Toolbar */}
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-2">
         <div className="flex min-w-0 flex-1 items-center gap-2.5">

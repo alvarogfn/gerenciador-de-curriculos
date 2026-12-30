@@ -51,7 +51,7 @@ export function TypstPreviewPane({
   const a11yErrors = accessibilityIssues.filter((i) => i.severity === 'error');
 
   return (
-    <div className="flex h-full flex-col bg-[#E8E6DF]" data-testid="typst-preview-pane">
+    <div className="flex h-full flex-col bg-surface-preview" data-testid="typst-preview-pane">
       {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2">
         <div className="flex items-center gap-2 text-xs text-slate-600">

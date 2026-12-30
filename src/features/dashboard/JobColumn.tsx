@@ -57,10 +57,7 @@ export function JobColumn({ jobs, resumes, matches, variant = 'column' }: JobCol
     return map;
   }, [matches]);
 
-  const aliveJobs = useMemo(
-    () => jobs.filter((j) => !deletedIds.has(j.id)),
-    [jobs, deletedIds],
-  );
+  const aliveJobs = useMemo(() => jobs.filter((j) => !deletedIds.has(j.id)), [jobs, deletedIds]);
 
   const statusCounts = useMemo(() => {
     const counts: Record<ApplicationStatus, number> = {
@@ -138,7 +135,7 @@ export function JobColumn({ jobs, resumes, matches, variant = 'column' }: JobCol
 
   return (
     <section
-      className={`flex h-full flex-col bg-[#F6F5F1] ${isPage ? 'p-4 sm:p-6 gap-4 overflow-auto' : 'overflow-hidden'}`}
+      className={`flex h-full flex-col bg-surface-page ${isPage ? 'p-4 sm:p-6 gap-4 overflow-auto' : 'overflow-hidden'}`}
       aria-label="Vagas"
     >
       <div
@@ -215,7 +212,9 @@ export function JobColumn({ jobs, resumes, matches, variant = 'column' }: JobCol
                     close();
                   }}
                   className={`flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs hover:bg-slate-100 cursor-pointer ${
-                    statusFilter === 'all' ? 'font-semibold bg-slate-50 text-slate-900' : 'text-slate-700'
+                    statusFilter === 'all'
+                      ? 'font-semibold bg-slate-50 text-slate-900'
+                      : 'text-slate-700'
                   }`}
                 >
                   <span className="flex items-center gap-2">
@@ -337,10 +336,18 @@ export function JobColumn({ jobs, resumes, matches, variant = 'column' }: JobCol
                     </div>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                  <div
+                    className="flex shrink-0 items-center gap-1.5"
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     <Popover
                       placement="bottom-end"
-                      trigger={({ ref, onClick, 'aria-expanded': expanded, 'aria-controls': controls }) => (
+                      trigger={({
+                        ref,
+                        onClick,
+                        'aria-expanded': expanded,
+                        'aria-controls': controls,
+                      }) => (
                         <button
                           ref={ref}
                           type="button"
@@ -367,7 +374,9 @@ export function JobColumn({ jobs, resumes, matches, variant = 'column' }: JobCol
                                   close();
                                 }}
                                 className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs hover:bg-slate-100 cursor-pointer ${
-                                  job.status === opt ? 'font-semibold bg-slate-50' : 'text-slate-700'
+                                  job.status === opt
+                                    ? 'font-semibold bg-slate-50'
+                                    : 'text-slate-700'
                                 }`}
                               >
                                 <span className={`h-2 w-2 rounded-full ${optMeta.dotClass}`} />

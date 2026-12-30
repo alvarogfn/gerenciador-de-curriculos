@@ -5,7 +5,7 @@ export default function TailorPage() {
   return (
     <ClientOnly
       fallback={
-        <div className="flex h-screen items-center justify-center bg-[#F6F5F1] text-sm text-slate-500">
+        <div className="flex h-screen items-center justify-center bg-surface-page text-sm text-slate-500">
           Carregando estúdio sob medida…
         </div>
       }

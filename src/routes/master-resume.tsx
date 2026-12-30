@@ -1044,10 +1044,10 @@ function MasterResumeContent() {
 
 export default function MasterResumeRoute() {
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[#F6F5F1] dark:bg-slate-950">
+    <div className="flex h-screen flex-col overflow-hidden bg-surface-page dark:bg-slate-950">
       <ClientOnly
         fallback={
-          <div className="flex h-screen items-center justify-center bg-[#F6F5F1] text-sm text-slate-500 dark:bg-slate-950 dark:text-slate-400">
+          <div className="flex h-screen items-center justify-center bg-surface-page text-sm text-slate-500 dark:bg-slate-950 dark:text-slate-400">
             Carregando currículo mestre…
           </div>
         }

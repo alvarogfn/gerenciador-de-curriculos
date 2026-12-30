@@ -69,7 +69,7 @@ export function Layout({ children }: { readonly children: ReactNode }): ReactNod
         <Meta />
         <Links />
       </head>
-      <body className="bg-[#F6F5F1] text-slate-900 dark:bg-[#0b1120] dark:text-slate-100 font-sans antialiased">
+      <body className="bg-surface-page text-slate-900 dark:bg-surface-page-dark dark:text-slate-100 font-sans antialiased">
         {children}
         <ScrollRestoration />
         <Scripts />
@@ -95,7 +95,7 @@ export function ErrorBoundary({ error }: { readonly error: unknown }): ReactNode
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#F6F5F1] dark:bg-[#0b1120] p-6">
+    <main className="flex min-h-screen items-center justify-center bg-surface-page dark:bg-surface-page-dark p-6">
       <div className="card-surface max-w-md p-6 text-center space-y-2">
         <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{title}</h1>
         <p className="text-sm text-slate-600 dark:text-slate-300">{details}</p>
