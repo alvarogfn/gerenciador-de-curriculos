@@ -7,6 +7,7 @@ import {
   SUPPORTED_LOCALES,
   type Locale,
 } from '@/i18n/locale';
+import { languageButtonStyles } from './styles';
 
 function LanguageSwitcher(): ReactNode {
   const { i18n, t } = useTranslation('common');
@@ -34,11 +35,7 @@ function LanguageSwitcher(): ReactNode {
           <button
             aria-label={loc === 'pt' ? t('language.pt') : t('language.en')}
             aria-pressed={active}
-            className={`cursor-pointer rounded-md px-1.5 py-0.5 text-[11px] font-semibold transition-colors ${
-              active
-                ? 'bg-teal-700 text-white dark:bg-teal-600'
-                : 'text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-slate-100'
-            }`}
+            className={languageButtonStyles({ active })}
             data-locale={loc}
             key={loc}
             onClick={handleClick}

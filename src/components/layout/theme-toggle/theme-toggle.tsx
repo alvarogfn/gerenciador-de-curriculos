@@ -1,6 +1,7 @@
 import { Moon, Sun } from 'lucide-react';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { themeThumbStyles } from './styles';
 
 const THEME_STORAGE_KEY = 'curriculo-typst:theme';
 
@@ -11,7 +12,7 @@ function getInitialDark(): boolean {
   return false;
 }
 
-export function ThemeToggle(): ReactNode {
+function ThemeToggle(): ReactNode {
   const { t } = useTranslation('common');
   const [isDark, setIsDark] = useState<boolean>(getInitialDark);
 
@@ -51,19 +52,17 @@ export function ThemeToggle(): ReactNode {
     <button
       aria-checked={isDark}
       aria-label={isDark ? t('theme.toLight') : t('theme.toDark')}
-      className="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border border-slate-300 bg-slate-200/80 p-0.5 transition-colors duration-200 hover:border-teal-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 dark:border-slate-600 dark:bg-slate-700"
+      className="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border border-slate-300 bg-slate-200/80 p-0.5 transition-colors duration-200 hover:border-teal-500 ui-focus dark:border-slate-600 dark:bg-slate-700"
       onClick={toggle}
       role="switch"
       title={isDark ? t('theme.toLight') : t('theme.toDark')}
       type="button"
     >
-      <span
-        className={`flex h-5.5 w-5.5 items-center justify-center rounded-full bg-white text-amber-500 shadow-sm transition-transform duration-200 dark:bg-slate-900 dark:text-teal-300 ${
-          isDark ? 'translate-x-5' : 'translate-x-0'
-        }`}
-      >
+      <span className={themeThumbStyles({ isDark })}>
         {isDark ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
       </span>
     </button>
   );
 }
+
+export { ThemeToggle };
