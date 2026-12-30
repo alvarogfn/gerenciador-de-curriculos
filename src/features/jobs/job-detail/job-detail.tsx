@@ -1,5 +1,6 @@
 import { buttonStyles } from '@/components/ui/button/styles';
 import { cardStyles } from '@/components/ui/card/styles';
+import { MarkdownContent } from '@/components/ui/markdown-content/markdown-content';
 import { cx } from 'cva';
 import { ArrowLeft, ExternalLink, Wand2 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router';
@@ -117,9 +118,7 @@ export function JobModalRoute(_props: JobModalRouteProps) {
             </a>
           )}
         </div>
-        <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700">
-          {job.description}
-        </p>
+        <MarkdownContent content={job.description} />
       </div>
 
       {/* Ranking */}

@@ -1,5 +1,6 @@
 import { buttonStyles } from '@/components/ui/button/styles';
 import { cardStyles } from '@/components/ui/card/styles';
+import { MarkdownContent } from '@/components/ui/markdown-content/markdown-content';
 import { cx } from 'cva';
 import { ArrowLeft, Briefcase, Loader2 } from 'lucide-react';
 import { useState } from 'react';
@@ -19,6 +20,7 @@ export default function JobsCreateRoute() {
   const [status, setStatus] = useState<ApplicationStatus>('saved');
   const [description, setDescription] = useState('');
   const [notes, setNotes] = useState('');
+  const [previewDescription, setPreviewDescription] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -137,22 +139,60 @@ export default function JobsCreateRoute() {
           </div>
         </div>
 
-        <div>
-          <label
-            className="block text-xs font-medium text-slate-700 mb-1"
-            htmlFor="job-description"
-          >
-            Descrição completa da vaga *
-          </label>
-          <textarea
-            className="input-base"
-            id="job-description"
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Cole os requisitos, responsabilidades e diferenciais da vaga…"
-            required
-            rows={8}
-            value={description}
-          />
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label
+              className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+              htmlFor="job-description"
+            >
+              Descrição completa da vaga * <span className="text-slate-400">(Markdown)</span>
+            </label>
+            <div className="flex items-center gap-1">
+              <button
+                className={cx(
+                  buttonStyles({ variant: previewDescription ? 'ghost' : 'secondary' }),
+                  'px-2 py-0.5 text-[11px]',
+                )}
+                onClick={() => setPreviewDescription(false)}
+                type="button"
+              >
+                Escrever
+              </button>
+              <button
+                className={cx(
+                  buttonStyles({ variant: previewDescription ? 'secondary' : 'ghost' }),
+                  'px-2 py-0.5 text-[11px]',
+                )}
+                onClick={() => setPreviewDescription(true)}
+                type="button"
+              >
+                Pré-visualizar
+              </button>
+            </div>
+          </div>
+
+          {previewDescription ? (
+            <div className="min-h-[196px] rounded-lg border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-700 dark:bg-slate-900/40">
+              {description.trim() ? (
+                <MarkdownContent content={description} />
+              ) : (
+                <p className="text-xs text-slate-400">
+                  Nada para pré-visualizar ainda. Volte para <strong>Escrever</strong> e cole a
+                  descrição em Markdown.
+                </p>
+              )}
+            </div>
+          ) : (
+            <textarea
+              className="input-base font-mono text-xs"
+              id="job-description"
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Cole os requisitos, responsabilidades e diferenciais em Markdown (# Título, **negrito**, - lista)…"
+              required
+              rows={8}
+              value={description}
+            />
+          )}
         </div>
 
         <div>
