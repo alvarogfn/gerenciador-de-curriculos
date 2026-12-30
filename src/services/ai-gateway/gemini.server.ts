@@ -39,13 +39,29 @@ interface GeminiGroundingChunk {
   web?: { title?: string; uri?: string };
 }
 
+interface GeminiContentBlock {
+  annotations?: Array<{ title?: string; url?: string }>;
+  text?: string;
+  thought?: boolean;
+  type?: string;
+}
+
+interface GeminiStep {
+  content?: GeminiContentBlock[];
+  summary?: Array<{ text?: string; type?: string }>;
+  type?: string;
+}
+
 interface GeminiInteractionPayload {
   candidates?: Array<{
     content?: { parts?: Array<{ text?: string; thought?: boolean }> };
     groundingMetadata?: { groundingChunks?: GeminiGroundingChunk[] };
   }>;
+  errors?: Array<{ code?: string; message?: string }>;
   output_text?: string;
   outputs?: GeminiOutputItem[];
+  status?: string;
+  steps?: GeminiStep[];
 }
 
 function buildGeminiHeaders(apiKey: string): Record<string, string> {
@@ -78,12 +94,26 @@ export async function listGeminiModels(apiKey: string): Promise<RemoteModelInfo[
 }
 
 function extractGeminiCitations(data: GeminiInteractionPayload): Citation[] | undefined {
-  const chunks = data.candidates?.[0]?.groundingMetadata?.groundingChunks;
-  if (!chunks || chunks.length === 0) return undefined;
   const citations: Citation[] = [];
-  for (const chunk of chunks) {
-    if (chunk.web?.uri) {
-      citations.push({ title: chunk.web.title, url: chunk.web.uri });
+  const chunks = data.candidates?.[0]?.groundingMetadata?.groundingChunks;
+  if (chunks) {
+    for (const chunk of chunks) {
+      if (chunk.web?.uri) {
+        citations.push({ title: chunk.web.title, url: chunk.web.uri });
+      }
+    }
+  }
+  if (Array.isArray(data.steps)) {
+    for (const step of data.steps) {
+      if (step.type !== 'model_output' || !Array.isArray(step.content)) continue;
+      for (const block of step.content) {
+        if (!Array.isArray(block.annotations)) continue;
+        for (const ann of block.annotations) {
+          if (ann.url) {
+            citations.push({ title: ann.title, url: ann.url });
+          }
+        }
+      }
     }
   }
   return citations.length > 0 ? citations : undefined;
@@ -145,6 +175,27 @@ export async function generateWithGemini(
   let text = data.output_text ?? '';
   let reasoning = '';
 
+  if (!text && Array.isArray(data.steps)) {
+    for (const step of data.steps) {
+      if (step.type === 'thought') {
+        for (const item of step.summary ?? []) {
+          if (item.text) reasoning += item.text;
+        }
+        for (const block of step.content ?? []) {
+          if (block.text) reasoning += block.text;
+        }
+      } else if (step.type === 'model_output' && Array.isArray(step.content)) {
+        for (const block of step.content) {
+          if (block.thought && block.text) {
+            reasoning += block.text;
+          } else if (block.text) {
+            text += block.text;
+          }
+        }
+      }
+    }
+  }
+
   if (!text && Array.isArray(data.outputs)) {
     for (const item of data.outputs) {
       if (item.thought && item.text) {
@@ -166,7 +217,14 @@ export async function generateWithGemini(
   }
 
   if (!text.trim()) {
-    throw new AiGatewayHttpError('Resposta vazia recebida da API Gemini.', 502, 'empty-response');
+    const apiErr = data.errors?.[0]?.message;
+    const statusHint = data.status ? ` (status: ${data.status})` : '';
+    const detail = apiErr ? `: ${apiErr}` : statusHint;
+    throw new AiGatewayHttpError(
+      `Resposta vazia recebida da API Gemini${detail}.`,
+      502,
+      'empty-response',
+    );
   }
 
   return {

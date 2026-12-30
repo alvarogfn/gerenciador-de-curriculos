@@ -14,6 +14,7 @@ import {
 } from '@/services/themes/mustache-renderer';
 import { BUILT_IN_THEMES, type ResumeTheme, useThemeStore } from '@/stores/theme-store';
 import { cx } from 'cva';
+import { CodeEditor, type CodeEditorHandle, type MustachePlaceholder } from 'libraries/code-editor';
 import { Copy, Palette, Plus, Trash2 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -36,10 +37,19 @@ export function ThemesPage() {
 
   const [selectedId, setSelectedId] = useState<string>(BUILT_IN_THEMES[0].id);
   const [activeTab, setActiveTab] = useState<'editor' | 'preview'>('editor');
-  const codeRef = useRef<HTMLTextAreaElement>(null);
+  const codeEditorRef = useRef<CodeEditorHandle>(null);
 
   const selectedTheme = allThemes.find((theme) => theme.id === selectedId) ?? BUILT_IN_THEMES[0];
   const isBuiltIn = Boolean(selectedTheme.builtIn);
+
+  const mustachePlaceholders: readonly MustachePlaceholder[] = useMemo(
+    () =>
+      MASTER_RESUME_PLACEHOLDERS.map((item) => ({
+        detail: isEn ? item.descriptionEn : item.descriptionPt,
+        key: item.key,
+      })),
+    [isEn],
+  );
 
   const previewSource = useMemo(() => {
     const profile = masterProfile ?? createEmptyMasterProfile();
@@ -71,20 +81,11 @@ export function ThemesPage() {
   const handleInsertPlaceholder = (key: string) => {
     if (isBuiltIn) return;
     const token = `{{${key}}}`;
-    const el = codeRef.current;
-    if (!el) {
-      updateTheme(selectedTheme.id, { code: `${selectedTheme.code}\n${token}` });
+    if (codeEditorRef.current) {
+      codeEditorRef.current.insertAtCursor(token);
       return;
     }
-    const start = el.selectionStart ?? selectedTheme.code.length;
-    const end = el.selectionEnd ?? selectedTheme.code.length;
-    const nextCode = selectedTheme.code.slice(0, start) + token + selectedTheme.code.slice(end);
-    updateTheme(selectedTheme.id, { code: nextCode });
-    window.requestAnimationFrame(() => {
-      el.focus();
-      const cursor = start + token.length;
-      el.setSelectionRange(cursor, cursor);
-    });
+    updateTheme(selectedTheme.id, { code: `${selectedTheme.code}\n${token}` });
   };
 
   return (
@@ -258,19 +259,20 @@ export function ThemesPage() {
             </div>
 
             {activeTab === 'editor' ? (
-              <label className="block space-y-1 text-xs">
-                <span className="font-medium text-slate-700 dark:text-slate-300">
+              <div className="space-y-1">
+                <span className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                   {t('codeLabel')}
                 </span>
-                <textarea
-                  className="input-base min-h-96 resize-y font-mono text-xs leading-relaxed"
-                  disabled={isBuiltIn}
-                  onChange={(e) => updateTheme(selectedTheme.id, { code: e.target.value })}
-                  ref={codeRef}
-                  spellCheck={false}
-                  value={selectedTheme.code}
-                />
-              </label>
+                <div className="h-[440px] overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800">
+                  <CodeEditor
+                    editorRef={codeEditorRef}
+                    mustachePlaceholders={mustachePlaceholders}
+                    onChange={(code) => updateTheme(selectedTheme.id, { code })}
+                    readOnly={isBuiltIn}
+                    value={selectedTheme.code}
+                  />
+                </div>
+              </div>
             ) : (
               <div className="space-y-2">
                 {!hasMasterProfileContent(masterProfile) ? (

@@ -25,4 +25,20 @@ describe('libraries/code-editor', () => {
 
     await expect.element(screen.getByTestId('inline-diff-controller')).toBeVisible();
   });
+
+  it('highlights known and unknown double-mustache placeholders', async () => {
+    const onChange = vi.fn();
+    const screen = await render(
+      <CodeEditor
+        mustachePlaceholders={[{ detail: 'Full name', key: 'fullName' }]}
+        onChange={onChange}
+        value="Nome: {{fullName}} | Outro: {{typoKey}}"
+      />,
+    );
+
+    const root = screen.getByTestId('typst-code-editor').element();
+    await expect.element(screen.getByText('{{fullName}}')).toBeVisible();
+    expect(root.querySelector('.cm-mustache-token')?.textContent).toBe('{{fullName}}');
+    expect(root.querySelector('.cm-mustache-unknown')?.textContent).toBe('{{typoKey}}');
+  });
 });

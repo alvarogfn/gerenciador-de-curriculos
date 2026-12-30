@@ -7,15 +7,26 @@ import {
   syntaxHighlighting,
 } from '@codemirror/language';
 import { linter, lintGutter, type Diagnostic } from '@codemirror/lint';
-import { EditorState } from '@codemirror/state';
+import { EditorState, type Extension } from '@codemirror/state';
 import { EditorView, highlightActiveLine, keymap, lineNumbers } from '@codemirror/view';
 import { typst_lezer } from 'codemirror-lang-typst/lezer';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useImperativeHandle, useRef, type ReactNode, type Ref } from 'react';
 import type { EditorDiagnostic } from '../../core/diagnostics';
+import {
+  createMustacheCompletionSource,
+  createMustacheHighlightExtension,
+  type MustachePlaceholder,
+} from '../../core/mustache-extension';
+
+export interface CodeEditorHandle {
+  insertAtCursor: (text: string) => void;
+}
 
 export interface CodeEditorProps {
   readonly className?: string;
   readonly diagnostics?: readonly EditorDiagnostic[];
+  readonly editorRef?: Ref<CodeEditorHandle>;
+  readonly mustachePlaceholders?: readonly MustachePlaceholder[];
   readonly onChange: (value: string) => void;
   readonly onSelectionChange?: (selectedText: string) => void;
   readonly readOnly?: boolean;
@@ -36,9 +47,31 @@ function lineColToPos(
 
 const EMPTY_DIAGNOSTICS: readonly EditorDiagnostic[] = [];
 
+const editorBaseTheme = EditorView.baseTheme({
+  '.cm-scroller': {
+    fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+    lineHeight: '1.6',
+  },
+  '&': {
+    backgroundColor: 'transparent',
+    fontSize: '12px',
+    height: '100%',
+  },
+  '&dark .cm-content': {
+    color: '#e2e8f0',
+  },
+  '&dark .cm-gutters': {
+    backgroundColor: 'rgba(15, 23, 42, 0.7)',
+    borderRightColor: '#1e293b',
+    color: '#64748b',
+  },
+});
+
 function CodeEditor({
   className = '',
   diagnostics = EMPTY_DIAGNOSTICS,
+  editorRef,
+  mustachePlaceholders,
   onChange,
   onSelectionChange,
   readOnly = false,
@@ -55,6 +88,19 @@ function CodeEditor({
     onSelectionChangeRef.current = onSelectionChange;
     diagnosticsRef.current = diagnostics;
   }, [diagnostics, onChange, onSelectionChange]);
+
+  useImperativeHandle(editorRef, () => ({
+    insertAtCursor: (text: string) => {
+      const view = viewRef.current;
+      if (!view || view.state.readOnly) return;
+      const sel = view.state.selection.main;
+      view.dispatch({
+        changes: { from: sel.from, insert: text, to: sel.to },
+        selection: { anchor: sel.from + text.length },
+      });
+      view.focus();
+    },
+  }));
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -82,33 +128,44 @@ function CodeEditor({
       { delay: 300 },
     );
 
+    const hasMustache = Boolean(mustachePlaceholders && mustachePlaceholders.length > 0);
+    const completionExtension: Extension = hasMustache
+      ? autocompletion({
+          override: [createMustacheCompletionSource(mustachePlaceholders ?? [])],
+        })
+      : autocompletion();
+
+    const extensions: Extension[] = [
+      editorBaseTheme,
+      lineNumbers(),
+      highlightActiveLine(),
+      history(),
+      bracketMatching(),
+      indentOnInput(),
+      completionExtension,
+      syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
+      typst_lezer(),
+      ...(hasMustache ? [createMustacheHighlightExtension(mustachePlaceholders ?? [])] : []),
+      lintGutter(),
+      diagnosticLintSource,
+      keymap.of([...defaultKeymap, ...historyKeymap]),
+      EditorView.lineWrapping,
+      EditorState.readOnly.of(readOnly),
+      EditorView.updateListener.of((update) => {
+        if (update.docChanged) {
+          onChangeRef.current(update.state.doc.toString());
+        }
+        if (update.selectionSet && onSelectionChangeRef.current) {
+          const sel = update.state.selection.main;
+          const text = sel.empty ? '' : update.state.sliceDoc(sel.from, sel.to);
+          onSelectionChangeRef.current(text);
+        }
+      }),
+    ];
+
     const state = EditorState.create({
       doc: value,
-      extensions: [
-        lineNumbers(),
-        highlightActiveLine(),
-        history(),
-        bracketMatching(),
-        indentOnInput(),
-        autocompletion(),
-        syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
-        typst_lezer(),
-        lintGutter(),
-        diagnosticLintSource,
-        keymap.of([...defaultKeymap, ...historyKeymap]),
-        EditorView.lineWrapping,
-        EditorState.readOnly.of(readOnly),
-        EditorView.updateListener.of((update) => {
-          if (update.docChanged) {
-            onChangeRef.current(update.state.doc.toString());
-          }
-          if (update.selectionSet && onSelectionChangeRef.current) {
-            const sel = update.state.selection.main;
-            const text = sel.empty ? '' : update.state.sliceDoc(sel.from, sel.to);
-            onSelectionChangeRef.current(text);
-          }
-        }),
-      ],
+      extensions,
     });
 
     const view = new EditorView({
@@ -121,9 +178,9 @@ function CodeEditor({
       view.destroy();
       viewRef.current = null;
     };
-    // Initialize EditorView once per mount/readOnly toggle
+    // Initialize EditorView once per mount/readOnly toggle or mustache config toggle
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [readOnly]);
+  }, [Boolean(mustachePlaceholders && mustachePlaceholders.length > 0), readOnly]);
 
   useEffect(() => {
     const view = viewRef.current;
@@ -138,7 +195,7 @@ function CodeEditor({
 
   return (
     <div
-      className={`h-full w-full overflow-hidden bg-white ${className}`}
+      className={`h-full w-full overflow-hidden bg-white dark:bg-slate-950 ${className}`}
       data-testid="typst-code-editor"
       ref={containerRef}
     />

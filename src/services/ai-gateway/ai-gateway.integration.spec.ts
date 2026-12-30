@@ -153,4 +153,62 @@ describe('ai-gateway resource routes integration', () => {
     });
     expect(badProviderRes.status).toBe(400);
   });
+
+  it('POST /api/ai/generate parses Gemini v1beta/interactions steps (May 2026 schema)', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          id: 'int_steps_1',
+          status: 'completed',
+          steps: [
+            {
+              summary: [{ text: 'Analisando aderência...', type: 'text' }],
+              type: 'thought',
+            },
+            {
+              content: [
+                {
+                  annotations: [{ title: 'Docs', url: 'https://example.com' }],
+                  text: '{"scorePercent":88}',
+                  type: 'text',
+                },
+              ],
+              type: 'model_output',
+            },
+          ],
+        }),
+        { status: 200 },
+      ),
+    );
+
+    const url = new URL('http://localhost:5173/api/ai/generate');
+    const res = await generateAction({
+      context: {},
+      params: {},
+      pattern: '/api/ai/generate',
+      request: new Request(url, {
+        body: JSON.stringify({
+          messages: [{ content: 'Avalie este par', role: 'user' }],
+          model: 'gemini-3.5-flash',
+          provider: 'gemini',
+        }),
+        headers: {
+          'Content-Type': 'application/json',
+          'X-AI-Api-Key': 'sk-gemini-steps',
+        },
+        method: 'POST',
+      }),
+      url,
+    });
+
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      citations?: Array<{ url: string }>;
+      reasoning?: string;
+      text: string;
+    };
+    expect(body.text).toBe('{"scorePercent":88}');
+    expect(body.reasoning).toBe('Analisando aderência...');
+    expect(body.citations?.[0]?.url).toBe('https://example.com');
+  });
 });
