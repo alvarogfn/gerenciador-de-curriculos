@@ -16,7 +16,8 @@
     "test": "vitest",
     "test:run": "vitest run",
     "test:cov": "vitest run --coverage",
-    "test:browser": "vitest run"
+    "test:browser": "vitest run",
+    "check": "pnpm fmt:check && pnpm lint && pnpm typecheck && pnpm test:run && pnpm build"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.0",

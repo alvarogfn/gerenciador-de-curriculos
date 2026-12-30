@@ -12,3 +12,10 @@ pre-commit:
     lint:
       glob: '*.{ts,tsx,js,mjs}'
       run: pnpm exec oxlint {staged_files}
+
+pre-push:
+  commands:
+    typecheck:
+      run: pnpm typecheck
+    tests:
+      run: pnpm test:run

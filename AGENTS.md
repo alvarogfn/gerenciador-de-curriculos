@@ -10,6 +10,7 @@ pnpm lint
 pnpm typecheck
 pnpm test:run
 pnpm build
+pnpm check
 ```
 
 ## Arquitetura e camadas
@@ -34,7 +35,7 @@ Bibliotecas internas (`src/libraries/<lib>/`, importar **somente** via `'librari
 
 - **TypeScript:** `strict: true`, **zero `any`**, `import type` obrigatório. Dados externos entram como `unknown` e são validados com **Zod**.
 - **SSR:** APIs exclusivas do navegador (`window`, `document`, `indexedDB`, `Worker`, `localStorage`, `sessionStorage`) só dentro de `ClientOnly`, `useEffect` ou handlers.
-- **Encapsulamento:** não importe `@myriaddreamin/*`, `@codemirror/*`, `codemirror-lang-typst/*`, `pdfjs-dist` ou `mammoth` fora de sua biblioteca dona. Floating UI fica restrito a `src/components/ui/{ModalRouteDialog,ConfirmDialog,Popover}.tsx`.
+- **Encapsulamento:** não importe `@myriaddreamin/*`, `@codemirror/*`, `codemirror-lang-typst/*`, `pdfjs-dist` ou `mammoth` fora de sua biblioteca dona. Não importe `@/db/*` em `routes/`, `features/` ou `components/` (use `src/services/storage/hooks.ts`). Floating UI fica restrito a `src/components/ui/{ModalRouteDialog,ConfirmDialog,Popover}.tsx`.
 - **Segurança:** sanitize SVG/HTML antes de injetar no DOM (`DOMPurify`). Nunca commite chaves `oc_sk_*` ou `.env`.
 - **Testes:** Vitest Browser Mode (Chromium real). Importe primitivos de teste exclusivamente de `@/test/tools` (e `vi` de `vitest`).
 - **i18n:** `pt` é a referência; `en` deve satisfazer `TranslationShape<typeof ...>`.

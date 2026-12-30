@@ -16,7 +16,7 @@ export interface CompileAndSaveResult {
 }
 
 /**
- * RF-13: Compiles the tailored Typst resume into PDF, stores .typ and PDF asset
+ * Compiles the tailored Typst resume into PDF, stores .typ and PDF asset
  * in Dexie, writes both files to the connected OS folder (when supported/granted),
  * and triggers a Blob download named curriculo-<slug-nome-da-vaga>.pdf.
  */

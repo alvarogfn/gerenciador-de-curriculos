@@ -48,4 +48,6 @@ As regras `no-restricted-imports` impedem automaticamente:
 - Imports de `db/`, `stores/`, `services/`, `features/` ou `routes/` a partir
   de `src/libraries/**`.
 - Imports diretos de pacotes encapsulados fora da biblioteca dona.
+- Imports diretos de `@/db/*` a partir de `src/routes/`, `src/features/` ou
+  `src/components/` (use `src/services/storage/hooks.ts` e os repositórios).
 - Imports de teste fora de `@/test/tools` em arquivos `*.spec.{ts,tsx}`.
