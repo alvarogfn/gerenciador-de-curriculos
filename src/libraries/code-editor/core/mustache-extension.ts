@@ -14,7 +14,7 @@ export interface MustachePlaceholder {
   readonly key: string;
 }
 
-const MUSTACHE_TOKEN_REGEX = /\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g;
+const MUSTACHE_TOKEN_REGEX = /\{\{\s*[#/]?\s*([a-zA-Z0-9_]+)\s*\}\}/g;
 
 const knownMark = Decoration.mark({ class: 'cm-mustache-token' });
 const unknownMark = Decoration.mark({ class: 'cm-mustache-unknown' });

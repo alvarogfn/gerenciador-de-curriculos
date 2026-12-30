@@ -147,7 +147,7 @@ export function ThemesPage() {
           </aside>
 
           {/* Theme editor + placeholders */}
-          <section className={cx(cardStyles(), 'space-y-4 p-4 sm:p-5')}>
+          <section className={cx(cardStyles(), 'min-w-0 space-y-4 p-4 sm:p-5')}>
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
               <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-0.5 dark:bg-slate-800">
                 <button
@@ -274,15 +274,15 @@ export function ThemesPage() {
                 </div>
               </div>
             ) : (
-              <div className="space-y-2">
+              <div className="min-w-0 space-y-2">
                 {!hasMasterProfileContent(masterProfile) ? (
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     {t('emptyMasterNote')}
                   </p>
                 ) : null}
-                <pre className="max-h-[500px] overflow-auto rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-xs leading-relaxed text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200">
-                  {previewSource}
-                </pre>
+                <div className="h-[440px] min-w-0 overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800">
+                  <CodeEditor onChange={() => undefined} readOnly value={previewSource} />
+                </div>
               </div>
             )}
 

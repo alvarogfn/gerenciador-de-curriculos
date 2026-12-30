@@ -27,6 +27,6 @@ describe('ThemesPage', () => {
     await expect.element(page.getByRole('button', { name: '{{fullName}}' })).toBeEnabled();
 
     await userEvent.click(page.getByRole('button', { name: 'Resultado com Mestre' }));
-    await expect.element(page.getByText(/Seu Nome/)).toBeVisible();
+    await expect.element(page.getByText(/Seu Nome/).first()).toBeVisible();
   });
 });
