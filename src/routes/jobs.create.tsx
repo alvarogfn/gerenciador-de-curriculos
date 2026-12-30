@@ -5,14 +5,12 @@ import { ArrowLeft, Briefcase, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { createJob } from '@/services/storage/job-repository';
-import { useSettingsStore } from '@/stores/settings-store';
 import { APPLICATION_STATUS_META, type ApplicationStatus } from '@/types/domain';
 
 const STATUS_OPTIONS = Object.keys(APPLICATION_STATUS_META) as ApplicationStatus[];
 
 export default function JobsCreateRoute() {
   const navigate = useNavigate();
-  const setFocusedJobId = useSettingsStore((s) => s.setFocusedJobId);
 
   const [title, setTitle] = useState('');
   const [company, setCompany] = useState('');
@@ -37,7 +35,6 @@ export default function JobsCreateRoute() {
         title,
         url,
       });
-      setFocusedJobId(created.id);
       navigate(`/jobs/${created.id}`);
     } finally {
       setIsSubmitting(false);

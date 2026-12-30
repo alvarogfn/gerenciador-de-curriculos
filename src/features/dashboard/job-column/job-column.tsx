@@ -20,7 +20,6 @@ import { useNavigate } from 'react-router';
 import { Popover } from '@/components/ui/popover/popover';
 import { evaluateResumeJobMatch } from '@/services/opencode/classifier';
 import { deleteJob, isJobFrozen, updateJobStatus } from '@/services/storage/job-repository';
-import { useSettingsStore } from '@/stores/settings-store';
 import {
   APPLICATION_STATUS_META,
   type ApplicationStatus,
@@ -41,8 +40,6 @@ const STATUS_OPTIONS = Object.keys(APPLICATION_STATUS_META) as ApplicationStatus
 export function JobColumn({ jobs, matches, resumes, variant = 'column' }: JobColumnProps) {
   const isPage = variant === 'page';
   const navigate = useNavigate();
-  const focusedJobId = useSettingsStore((s) => s.focusedJobId);
-  const setFocusedJobId = useSettingsStore((s) => s.setFocusedJobId);
 
   const [statusFilter, setStatusFilter] = useState<'all' | ApplicationStatus>('all');
   const [query, setQuery] = useState('');
@@ -97,9 +94,6 @@ export function JobColumn({ jobs, matches, resumes, variant = 'column' }: JobCol
   const handleDeleteJob = async (id: string) => {
     setAnalyzeError(null);
     setDeletedIds((prev) => new Set(prev).add(id));
-    if (focusedJobId === id) {
-      setFocusedJobId(null);
-    }
     try {
       await deleteJob(id);
     } catch (err) {
@@ -123,7 +117,6 @@ export function JobColumn({ jobs, matches, resumes, variant = 'column' }: JobCol
     }
     setAnalyzeError(null);
     setAnalyzingJobId(job.id);
-    setFocusedJobId(job.id);
     try {
       await Promise.all(resumes.map((resume) => evaluateResumeJobMatch(job, resume)));
     } catch (err) {
@@ -311,23 +304,20 @@ export function JobColumn({ jobs, matches, resumes, variant = 'column' }: JobCol
           filteredJobs.map((job) => {
             const meta = APPLICATION_STATUS_META[job.status];
             const best = bestMatchByJob.get(job.id);
-            const isFocused = focusedJobId === job.id;
             const isAnalyzing = analyzingJobId === job.id;
 
             return (
               <article
-                className={`${cardStyles()} group p-3.5 transition-all hover:border-teal-400 hover:shadow-sm ${
-                  isFocused ? 'ring-2 ring-teal-600/25 border-teal-500' : ''
-                }`}
+                className={cx(
+                  cardStyles(),
+                  'group p-3.5 transition-all hover:border-teal-400 hover:shadow-sm',
+                )}
                 key={job.id}
               >
                 <div className="flex items-start justify-between gap-2">
                   <button
                     className="flex min-w-0 flex-1 items-start gap-2.5 text-left cursor-pointer"
-                    onClick={() => {
-                      setFocusedJobId(job.id);
-                      navigate(`/jobs/${job.id}`);
-                    }}
+                    onClick={() => navigate(`/jobs/${job.id}`)}
                     type="button"
                   >
                     <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">

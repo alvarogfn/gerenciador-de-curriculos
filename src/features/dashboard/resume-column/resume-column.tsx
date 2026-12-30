@@ -6,67 +6,35 @@ import { FileCode2, FileText, Plus, Search, Sparkles, Trash2 } from 'lucide-reac
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { deleteResume } from '@/services/storage/resume-repository';
-import type { JobPosting, MatchEvaluation, ResumeDocument } from '@/types/domain';
+import type { ResumeDocument } from '@/types/domain';
 
 export interface ResumeColumnProps {
-  focusedJob: JobPosting | null;
-  matches: MatchEvaluation[];
   resumes: ResumeDocument[];
   variant?: 'column' | 'page';
-}
-
-function getScoreBadgeClass(score: number): string {
-  if (score >= 80) return 'bg-emerald-50 text-emerald-800 border border-emerald-200';
-  if (score >= 60) return 'bg-amber-50 text-amber-800 border border-amber-200';
-  return 'bg-rose-50 text-rose-800 border border-rose-200';
 }
 
 function formatResumeSlug(fileName: string): string {
   return fileName.replace(/\.(typ|typst)$/i, '');
 }
 
-export function ResumeColumn({
-  focusedJob,
-  matches,
-  resumes,
-  variant = 'column',
-}: ResumeColumnProps) {
+export function ResumeColumn({ resumes, variant = 'column' }: ResumeColumnProps) {
   const isPage = variant === 'page';
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [deleteError, setDeleteError] = useState<null | string>(null);
   const [deletedIds, setDeletedIds] = useState<Set<string>>(() => new Set());
 
-  const matchByResumeId = useMemo(() => {
-    const map = new Map<string, MatchEvaluation>();
-    if (!focusedJob) return map;
-    for (const m of matches) {
-      if (m.jobId === focusedJob.id) {
-        map.set(m.resumeId, m);
-      }
-    }
-    return map;
-  }, [matches, focusedJob]);
-
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const alive = resumes.filter((r) => !deletedIds.has(r.id));
-    const list = q
-      ? alive.filter(
-          (r) =>
-            r.title.toLowerCase().includes(q) ||
-            formatResumeSlug(r.fileName).toLowerCase().includes(q) ||
-            r.tags.some((t) => t.toLowerCase().includes(q)),
-        )
-      : alive;
-    if (!focusedJob) return list;
-    return list.toSorted((a, b) => {
-      const sa = matchByResumeId.get(a.id)?.scorePercent ?? -1;
-      const sb = matchByResumeId.get(b.id)?.scorePercent ?? -1;
-      if (sb !== sa) return sb - sa;
-      return b.updatedAt - a.updatedAt;
-    });
-  }, [resumes, deletedIds, query, focusedJob, matchByResumeId]);
+    if (!q) return alive;
+    return alive.filter(
+      (r) =>
+        r.title.toLowerCase().includes(q) ||
+        formatResumeSlug(r.fileName).toLowerCase().includes(q) ||
+        r.tags.some((t) => t.toLowerCase().includes(q)),
+    );
+  }, [resumes, deletedIds, query]);
 
   const handleDeleteResume = async (id: string) => {
     setDeleteError(null);
@@ -141,11 +109,6 @@ export function ResumeColumn({
               {resumes.filter((r) => !deletedIds.has(r.id)).length}
             </span>
           </h2>
-          {focusedJob && (
-            <p className="mt-0.5 truncate text-[11px] text-teal-700 dark:text-teal-300">
-              Exibindo aderência para: <strong>{focusedJob.title}</strong>
-            </p>
-          )}
         </div>
 
         {deleteError && (
@@ -171,7 +134,6 @@ export function ResumeColumn({
           </div>
         ) : (
           filtered.map((resume) => {
-            const match = matchByResumeId.get(resume.id);
             const displaySlug = formatResumeSlug(resume.fileName);
             return (
               <article
@@ -211,14 +173,6 @@ export function ResumeColumn({
                   </button>
 
                   <div className="flex shrink-0 items-center gap-1.5">
-                    {match && (
-                      <span
-                        className={`${badgeStyles()} font-semibold ${getScoreBadgeClass(match.scorePercent)}`}
-                        title={`Aderência calculada para ${focusedJob?.title}`}
-                      >
-                        {match.scorePercent}% match
-                      </span>
-                    )}
                     <button
                       aria-label={`Excluir ${resume.title}`}
                       className={cx(

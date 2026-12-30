@@ -82,7 +82,6 @@ export interface SettingsState {
   customProxyUrl: string;
   decisionModel: string;
   directBaseUrl: string;
-  focusedJobId: null | string;
   llmModel: string;
   providerKeys: Record<ApiProvider, string>;
   setAllProvidersKeyStorage: (mode: ApiKeyStorageMode) => void;
@@ -99,7 +98,6 @@ export interface SettingsState {
   setEnableLocalClassifier: (enabled: boolean) => void;
   setEnableLocalLlm: (enabled: boolean) => void;
   setEnableWebSearch: (enabled: boolean) => void;
-  setFocusedJobId: (jobId: null | string) => void;
   setLlmModel: (model: string) => void;
   setLocalAutoWarmup: (enabled: boolean) => void;
   setLocalClassifierModel: (modelId: string) => void;
@@ -117,7 +115,6 @@ interface PersistedSettings {
   customProxyUrl: string;
   decisionModel: string;
   directBaseUrl: string;
-  focusedJobId: null | string;
   llmModel: string;
   transportMode: OpencodeTransportMode;
 }
@@ -128,7 +125,6 @@ const DEFAULT_SETTINGS: PersistedSettings = {
   customProxyUrl: '',
   decisionModel: 'jev-1.16',
   directBaseUrl: 'https://opencode.ai',
-  focusedJobId: null,
   llmModel: 'gpt-5.4-mini',
   transportMode: 'server-proxy',
 };
@@ -268,7 +264,6 @@ export const useSettingsStore = create<SettingsState>((set, get) => {
       customProxyUrl: s.customProxyUrl,
       decisionModel: s.decisionModel,
       directBaseUrl: s.directBaseUrl,
-      focusedJobId: s.focusedJobId,
       llmModel: s.llmModel,
       transportMode: s.transportMode,
     });
@@ -366,10 +361,6 @@ export const useSettingsStore = create<SettingsState>((set, get) => {
     },
     setEnableWebSearch: (enabled) => {
       updateAi((curr) => ({ ...curr, api: { ...curr.api, enableWebSearch: enabled } }));
-    },
-    setFocusedJobId: (focusedJobId) => {
-      set({ focusedJobId });
-      persistLegacy();
     },
     setLlmModel: (llmModel) => {
       set({ llmModel });
