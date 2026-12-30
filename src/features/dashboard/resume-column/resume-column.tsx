@@ -132,7 +132,7 @@ export function ResumeColumn({
               type="button"
             >
               <Sparkles className="h-3.5 w-3.5 text-teal-700" />
-              Montar de Esboço
+              Gerar com IA
             </button>
             <button
               className={cx(buttonStyles({ variant: 'primary' }), 'text-xs py-1 px-2.5')}
@@ -229,14 +229,14 @@ export function ResumeColumn({
                 )}
                 key={resume.id}
               >
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center justify-between gap-2">
                   <button
-                    className="flex min-w-0 flex-1 items-start gap-2.5 text-left cursor-pointer"
+                    className="flex min-w-0 flex-1 items-center gap-2.5 text-left cursor-pointer"
                     onClick={() => navigate(`/resumes/${resume.id}`)}
                     type="button"
                   >
                     <div
-                      className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
                         resume.isDraftOnly
                           ? 'bg-amber-50 text-amber-700'
                           : 'bg-teal-50 text-teal-700'
@@ -282,49 +282,30 @@ export function ResumeColumn({
                   </div>
                 </div>
 
-                <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                  <span
-                    className={cx(
-                      badgeStyles(),
-                      'bg-slate-100 text-slate-600 uppercase text-[10px]',
+                {(resume.isDraftOnly || resume.targetJobId) && (
+                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                    {resume.isDraftOnly && (
+                      <span
+                        className={cx(
+                          badgeStyles(),
+                          'bg-amber-50 text-amber-800 border border-amber-200',
+                        )}
+                      >
+                        Esboço
+                      </span>
                     )}
-                  >
-                    {resume.sourceFormat}
-                  </span>
-                  {resume.isDraftOnly && (
-                    <span
-                      className={cx(
-                        badgeStyles(),
-                        'bg-amber-50 text-amber-800 border border-amber-200',
-                      )}
-                    >
-                      Esboço
-                    </span>
-                  )}
-                  {!resume.isDraftOnly && (
-                    <span
-                      className={`${badgeStyles()} ${
-                        resume.accessibilityIssuesCount > 0
-                          ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                          : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                      }`}
-                    >
-                      {resume.accessibilityIssuesCount > 0
-                        ? `${resume.accessibilityIssuesCount} alerta(s) A11y`
-                        : 'PDF/UA-1 OK'}
-                    </span>
-                  )}
-                  {resume.targetJobId && (
-                    <span
-                      className={cx(
-                        badgeStyles(),
-                        'bg-indigo-50 text-indigo-800 border border-indigo-200',
-                      )}
-                    >
-                      Sob medida
-                    </span>
-                  )}
-                </div>
+                    {resume.targetJobId && (
+                      <span
+                        className={cx(
+                          badgeStyles(),
+                          'bg-indigo-50 text-indigo-800 border border-indigo-200',
+                        )}
+                      >
+                        Sob medida
+                      </span>
+                    )}
+                  </div>
+                )}
               </article>
             );
           })

@@ -14,7 +14,7 @@ export const commonPt = {
     description: 'Gestor de currículos em Typst e vagas com análise de aderência via OpenCode.',
     pageTitle: 'Gerenciador de Currículos',
     subtitle: 'Currículos em Typst & gestão de vagas',
-    title: 'CurriculoTypst',
+    title: 'Gerenciador de Currículos',
   },
   errors: {
     notFoundTitle: 'Página não encontrada',

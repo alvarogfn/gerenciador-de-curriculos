@@ -138,7 +138,7 @@ export default function ResumesCreateRoute() {
             <Sparkles className="h-4.5 w-4.5" />
           </div>
           <div>
-            <div className="text-sm font-semibold text-slate-900">Montar de Esboço</div>
+            <div className="text-sm font-semibold text-slate-900">Gerar com IA</div>
             <p className="text-xs text-slate-600 mt-0.5">
               Transfere o conteúdo de um esboço importado ou texto colado para o modelo escolhido.
             </p>

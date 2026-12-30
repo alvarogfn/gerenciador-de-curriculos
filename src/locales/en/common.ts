@@ -17,7 +17,7 @@ export const commonEn = {
     description: 'Typst resume manager and job tracking with AI match analysis via OpenCode.',
     pageTitle: 'Resume Manager',
     subtitle: 'Typst resumes & job tracking',
-    title: 'CurriculoTypst',
+    title: 'Resume Manager',
   },
   errors: {
     notFoundTitle: 'Page not found',
