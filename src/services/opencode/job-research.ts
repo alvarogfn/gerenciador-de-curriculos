@@ -1,5 +1,9 @@
 import { z } from 'zod';
 import { db } from '@/db/database';
+import {
+  createLinkedAbortController,
+  registerCloudLlmController,
+} from '@/services/ai/cloud-abort-registry';
 import { useSettingsStore } from '@/stores/settings-store';
 import type { JobPosting, JobResearchReport } from '@/types/domain';
 import { extractJsonFromText, opencodeChatCompletion, opencodeFetch } from './transport';

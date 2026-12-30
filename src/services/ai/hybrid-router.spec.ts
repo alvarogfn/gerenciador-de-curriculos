@@ -5,7 +5,10 @@ import { afterEach, beforeEach, describe, expect, it } from '@/test/tools';
 import { createLocalAiStub } from '@/test/stubs/local-ai-stub';
 import { buildMatchExecutionSignature, routeClassify, routeGenerate } from './hybrid-router';
 
-function countFetchCalls(fetchSpy: ReturnType<typeof vi.spyOn>, urlPart: string): number {
+function countFetchCalls(
+  fetchSpy: { mock: { calls: ReadonlyArray<ReadonlyArray<unknown>> } },
+  urlPart: string,
+): number {
   return fetchSpy.mock.calls.filter((call) => String(call[0]).includes(urlPart)).length;
 }
 
