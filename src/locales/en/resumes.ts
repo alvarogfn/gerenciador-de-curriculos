@@ -10,6 +10,14 @@ export const resumesEn = {
   history: 'History',
   historyClose: 'Close history',
   historyTitle: 'History ({{count}})',
+  masterCard: {
+    cta: 'Open Master Resume',
+    description:
+      'Canonical source of experiences, skills, and education used by AI as the ground truth.',
+    emptyHint: 'Not configured yet — click to fill out your master profile.',
+    summary: '{{experiences}} experience(s) · {{skills}} skill(s)',
+    title: 'Master Resume',
+  },
   newResume: 'New Resume',
   noSnapshots:
     'No snapshots saved yet. Save a version above or run an AI edit (an automatic backup is created before every change).',

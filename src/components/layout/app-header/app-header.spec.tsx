@@ -15,4 +15,17 @@ describe('AppHeader', () => {
     await expect.element(settingsLink).toBeVisible();
     await expect.element(settingsLink).toHaveAttribute('href', '/settings');
   });
+
+  it('does not render Master Resume link inside header navigation', async () => {
+    await render(
+      <MemoryRouter>
+        <AppHeader />
+      </MemoryRouter>,
+      { locale: 'pt' },
+    );
+
+    await expect
+      .element(page.getByRole('navigation').getByRole('link', { name: 'Mestre' }))
+      .not.toBeInTheDocument();
+  });
 });

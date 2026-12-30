@@ -7,6 +7,14 @@ export const resumesPt = {
   history: 'Histórico',
   historyClose: 'Fechar histórico',
   historyTitle: 'Histórico ({{count}})',
+  masterCard: {
+    cta: 'Abrir Currículo Mestre',
+    description:
+      'Base canônica de experiências, competências e formação usada pela IA como fonte de verdade.',
+    emptyHint: 'Ainda não configurado — clique para preencher seu perfil mestre.',
+    summary: '{{experiences}} experiência(s) · {{skills}} competência(s)',
+    title: 'Currículo Mestre',
+  },
   newResume: 'Novo Currículo',
   noSnapshots:
     'Nenhum snapshot salvo ainda. Salve uma versão acima ou execute uma edição por IA (um backup automático é criado antes de cada alteração).',

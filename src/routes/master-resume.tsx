@@ -49,6 +49,14 @@ function arrayToLines(items: string[]): string {
   return items.join('\n');
 }
 
+function paragraphsToArray(value: string): string[] {
+  return value.split('\n\n');
+}
+
+function arrayToParagraphs(items: string[]): string {
+  return items.join('\n\n');
+}
+
 function MasterResumeContent() {
   const navigate = useNavigate();
   const stored = useMasterProfile();
@@ -496,7 +504,7 @@ function MasterResumeContent() {
 
                 <label className="block space-y-1 text-xs">
                   <span className="font-medium text-slate-700 dark:text-slate-300">
-                    Conquistas e responsabilidades (um item por linha)
+                    Conquistas e responsabilidades (separe os itens com uma linha em branco)
                   </span>
                   <textarea
                     className="input-base min-h-24 resize-y"
@@ -504,12 +512,14 @@ function MasterResumeContent() {
                       updateField(
                         'experiences',
                         profile.experiences.map((x) =>
-                          x.id === exp.id ? { ...x, bullets: linesToArray(e.target.value) } : x,
+                          x.id === exp.id
+                            ? { ...x, bullets: paragraphsToArray(e.target.value) }
+                            : x,
                         ),
                       )
                     }
-                    placeholder="Desenvolvi...&#10;Reduzi o tempo de carregamento em..."
-                    value={arrayToLines(exp.bullets)}
+                    placeholder="Primeira conquista&#10;&#10;Segunda conquista"
+                    value={arrayToParagraphs(exp.bullets)}
                   />
                 </label>
               </div>

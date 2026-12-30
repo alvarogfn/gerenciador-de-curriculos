@@ -15,6 +15,8 @@ export default defineConfig({
       '@codemirror/state',
       '@codemirror/view',
       'codemirror-lang-typst/lezer',
+      'dexie',
+      'dexie-react-hooks',
       'react',
       'react-dom',
       'react-router',
@@ -37,8 +39,24 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html'],
     },
-    exclude: ['src/test/visual/**'],
-    include: ['src/**/*.spec.{ts,tsx}'],
-    setupFiles: ['src/test/setup.ts'],
+    projects: [
+      {
+        extends: true,
+        test: {
+          exclude: ['src/test/visual/**'],
+          include: ['src/**/*.spec.{ts,tsx}'],
+          name: 'unit',
+          setupFiles: ['src/test/setup.ts'],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          include: ['src/test/visual/**/*.spec.tsx'],
+          name: 'visual',
+          setupFiles: ['src/test/setup.ts'],
+        },
+      },
+    ],
   },
 });
