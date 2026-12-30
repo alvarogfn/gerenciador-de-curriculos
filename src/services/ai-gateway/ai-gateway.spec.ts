@@ -3,7 +3,7 @@ import { action as generateAction } from '@/routes/api.ai.generate';
 import { action as modelsAction } from '@/routes/api.ai.models';
 import { afterEach, describe, expect, it } from '@/test/tools';
 import { generateWithAnthropic } from './anthropic.server';
-import { listGeminiModels } from './gemini.server';
+import { generateWithGemini, listGeminiModels } from './gemini.server';
 import { generateWithOpenAi } from './openai.server';
 import { assertAllowedUpstreamUrl, validateApiKeyFormat } from './shared.server';
 
@@ -91,6 +91,35 @@ describe('ai-gateway security and server adapters', () => {
     expect(models).toEqual([
       { capabilities: undefined, displayName: 'Active Model', id: 'gemini-test-model' },
     ]);
+  });
+
+  it('sends type: "text" with mime_type: "application/json" in Gemini response_format', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          output_text: '{"ok":true}',
+        }),
+        { status: 200 },
+      ),
+    );
+
+    const res = await generateWithGemini(
+      {
+        jsonSchema: { properties: { ok: { type: 'boolean' } }, type: 'object' },
+        messages: [{ content: 'hi', role: 'user' }],
+        model: 'gemini-3.1-flash-lite',
+        provider: 'gemini',
+      },
+      'gem-test-key',
+    );
+
+    expect(res.text).toBe('{"ok":true}');
+    const sentBody = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as {
+      response_format?: { mime_type?: string; schema?: unknown; type?: string };
+    };
+    expect(sentBody.response_format?.type).toBe('text');
+    expect(sentBody.response_format?.mime_type).toBe('application/json');
+    expect(sentBody.response_format?.schema).toBeDefined();
   });
 
   it('sends store: false and background: false on OpenAI Responses API', async () => {

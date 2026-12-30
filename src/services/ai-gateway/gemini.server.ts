@@ -122,6 +122,7 @@ export async function generateWithGemini(
     body.response_format = {
       mime_type: 'application/json',
       schema: normalizePortableJsonSchema(req.jsonSchema),
+      type: 'text',
     };
   }
 
