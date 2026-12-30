@@ -7,10 +7,13 @@ import {
   LOCAL_CLASSIFIER_CATALOG,
   LOCAL_LLM_CATALOG,
   useLocalModelDownload,
+  type LocalDownloadStatus,
+  type LocalModelEntry,
   type LocalModelKind,
 } from 'libraries/local-ai';
 import { useTranslation } from 'react-i18next';
 import { useSettingsStore } from '@/stores/settings-store';
+import { diagnosticsBadgeStyles } from '../webgpu-diagnostics-card/styles';
 import { modeBlockStyles, switchButtonStyles, switchThumbStyles } from './styles';
 
 export interface LocalModelSelectorCardProps {
@@ -19,6 +22,13 @@ export interface LocalModelSelectorCardProps {
 }
 
 const MATRYOSHKA_OPTIONS = [128, 256, 512, 768] as const;
+
+function badgeToneForStatus(status: LocalDownloadStatus): 'danger' | 'neutral' | 'ok' | 'warn' {
+  if (status === 'ready') return 'ok';
+  if (status === 'cached' || status === 'downloading' || status === 'initializing') return 'warn';
+  if (status === 'error') return 'danger';
+  return 'neutral';
+}
 
 export function LocalModelSelectorCard({ kind, webgpuSupported }: LocalModelSelectorCardProps) {
   const { t } = useTranslation('settings');
@@ -42,6 +52,36 @@ export function LocalModelSelectorCard({ kind, webgpuSupported }: LocalModelSele
 
   const apiProvider = isLlm ? ai.api.llmProvider : ai.api.classifierProvider;
   const apiModelId = isLlm ? ai.api.llmModelId : ai.api.classifierModelId;
+
+  const cachedSet = new Set(download.state.cachedModelIds);
+  const isSelectedLoaded = download.state.loadedModelId === selectedLocalModelId;
+  const isSelectedCached = cachedSet.has(selectedLocalModelId);
+  const isSelectedBusy =
+    download.state.modelId === selectedLocalModelId &&
+    (download.status === 'downloading' || download.status === 'initializing');
+
+  let effectiveStatus: LocalDownloadStatus = 'idle';
+  if (isSelectedBusy) {
+    effectiveStatus = download.status;
+  } else if (isSelectedLoaded) {
+    effectiveStatus = 'ready';
+  } else if (download.state.modelId === selectedLocalModelId && download.status === 'error') {
+    effectiveStatus = 'error';
+  } else if (download.state.modelId === selectedLocalModelId && download.status === 'cancelled') {
+    effectiveStatus = 'cancelled';
+  } else if (isSelectedCached) {
+    effectiveStatus = 'cached';
+  }
+
+  const formatOptionLabel = (model: LocalModelEntry): string => {
+    if (download.state.loadedModelId === model.id) {
+      return `● [${t('download.optionTags.inUse')}] ${model.displayName}`;
+    }
+    if (cachedSet.has(model.id)) {
+      return `✓ [${t('download.optionTags.cached')}] ${model.displayName}`;
+    }
+    return model.displayName;
+  };
 
   const grouped = {
     balanced: catalog.filter((m) => m.tier === 'balanced'),
@@ -145,21 +185,21 @@ export function LocalModelSelectorCard({ kind, webgpuSupported }: LocalModelSele
               <optgroup label={t('download.tierGroups.light')}>
                 {grouped.light.map((m) => (
                   <option key={m.id} value={m.id}>
-                    {m.displayName}
+                    {formatOptionLabel(m)}
                   </option>
                 ))}
               </optgroup>
               <optgroup label={t('download.tierGroups.balanced')}>
                 {grouped.balanced.map((m) => (
                   <option key={m.id} value={m.id}>
-                    {m.displayName}
+                    {formatOptionLabel(m)}
                   </option>
                 ))}
               </optgroup>
               <optgroup label={t('download.tierGroups.heavy')}>
                 {grouped.heavy.map((m) => (
                   <option key={m.id} value={m.id}>
-                    {m.displayName}
+                    {formatOptionLabel(m)}
                   </option>
                 ))}
               </optgroup>
@@ -204,36 +244,40 @@ export function LocalModelSelectorCard({ kind, webgpuSupported }: LocalModelSele
           )}
 
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            <button
-              className={cx(buttonStyles({ variant: 'primary' }), 'text-xs py-1.5')}
-              disabled={download.status === 'downloading'}
-              onClick={() => void download.start(selectedLocalModelId)}
-              type="button"
-            >
-              {t('download.downloadBtn')}
-            </button>
-            {download.status === 'downloading' && (
+            {!isSelectedLoaded && (
               <button
-                className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1.5')}
+                className={cx(buttonStyles({ variant: 'primary' }), 'py-1.5 text-xs')}
+                disabled={isSelectedBusy}
+                onClick={() => void download.start(selectedLocalModelId)}
+                type="button"
+              >
+                {t('download.downloadBtn')}
+              </button>
+            )}
+            {isSelectedBusy && (
+              <button
+                className={cx(buttonStyles({ variant: 'secondary' }), 'py-1.5 text-xs')}
                 onClick={download.cancel}
                 type="button"
               >
                 {t('download.cancelBtn')}
               </button>
             )}
-            <button
-              className={cx(buttonStyles({ variant: 'ghost' }), 'text-xs py-1.5')}
-              onClick={() => void download.clearCache(selectedLocalModelId)}
-              type="button"
-            >
-              {t('download.clearCacheBtn')}
-            </button>
-            <span className="text-xs text-slate-600 dark:text-slate-300">
-              {t(`download.status.${download.status}`, { progress: download.progressPercent })}
+            {(isSelectedCached || isSelectedLoaded) && (
+              <button
+                className={cx(buttonStyles({ variant: 'ghost' }), 'py-1.5 text-xs')}
+                onClick={() => void download.clearCache(selectedLocalModelId)}
+                type="button"
+              >
+                {t('download.clearCacheBtn')}
+              </button>
+            )}
+            <span className={diagnosticsBadgeStyles({ tone: badgeToneForStatus(effectiveStatus) })}>
+              {t(`download.status.${effectiveStatus}`, { progress: download.progressPercent })}
             </span>
           </div>
 
-          {download.error && (
+          {download.state.modelId === selectedLocalModelId && download.error && (
             <p className="text-xs text-rose-700 dark:text-rose-300" role="alert">
               {download.error}
             </p>

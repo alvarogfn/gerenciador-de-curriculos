@@ -18,10 +18,14 @@ export function ApiProvidersSection() {
   const ai = useSettingsStore((s) => s.ai);
   const providerKeys = useSettingsStore((s) => s.providerKeys);
   const setProviderApiKey = useSettingsStore((s) => s.setProviderApiKey);
-  const setProviderKeyStorage = useSettingsStore((s) => s.setProviderKeyStorage);
+  const setAllProvidersKeyStorage = useSettingsStore((s) => s.setAllProvidersKeyStorage);
   const setEnableWebSearch = useSettingsStore((s) => s.setEnableWebSearch);
 
   const [testStates, setTestStates] = useState<Partial<Record<ApiProvider, ProviderTestState>>>({});
+
+  const keepSessionOnly = API_PROVIDERS.every(
+    (provider) => ai.api.providerKeyStorage[provider] === 'session',
+  );
 
   const handleTest = async (provider: ApiProvider) => {
     setTestStates((prev) => ({
@@ -47,7 +51,7 @@ export function ApiProvidersSection() {
 
   return (
     <section className={cx(cardStyles(), 'p-5 space-y-4')}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <span aria-hidden="true" className="i-material-symbols-key h-5 w-5 text-teal-600" />
           <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -55,15 +59,32 @@ export function ApiProvidersSection() {
           </h2>
         </div>
 
-        <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
-          <input
-            checked={ai.api.enableWebSearch}
-            onChange={(e) => setEnableWebSearch(e.target.checked)}
-            type="checkbox"
-          />
-          {t('apiProviders.webSearchLabel')}
-        </label>
+        <div className="flex flex-wrap items-center gap-4">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
+            <input
+              checked={keepSessionOnly}
+              onChange={(e) => setAllProvidersKeyStorage(e.target.checked ? 'session' : 'local')}
+              type="checkbox"
+            />
+            {t('apiProviders.sessionOnlyCheckbox')}
+          </label>
+
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
+            <input
+              checked={ai.api.enableWebSearch}
+              onChange={(e) => setEnableWebSearch(e.target.checked)}
+              type="checkbox"
+            />
+            {t('apiProviders.webSearchLabel')}
+          </label>
+        </div>
       </div>
+
+      {!keepSessionOnly && (
+        <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+          {t('apiProviders.localWarning')}
+        </p>
+      )}
 
       <p className="text-[11px] text-slate-500 dark:text-slate-400">
         {t('apiProviders.webSearchGroundingNote')}
@@ -71,7 +92,6 @@ export function ApiProvidersSection() {
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {API_PROVIDERS.map((provider) => {
-          const storageMode = ai.api.providerKeyStorage[provider];
           const testState = testStates[provider];
           return (
             <div
@@ -83,7 +103,7 @@ export function ApiProvidersSection() {
                   {t(`apiProviders.providers.${provider}`)}
                 </h3>
                 <button
-                  className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1 px-2.5')}
+                  className={cx(buttonStyles({ variant: 'secondary' }), 'px-2.5 py-1 text-xs')}
                   disabled={testState?.testing}
                   onClick={() => void handleTest(provider)}
                   type="button"
@@ -107,32 +127,6 @@ export function ApiProvidersSection() {
                   type="password"
                   value={providerKeys[provider]}
                 />
-              </div>
-
-              <div className="space-y-1 text-[11px] text-slate-600 dark:text-slate-400">
-                <label className="flex cursor-pointer items-center gap-1.5">
-                  <input
-                    checked={storageMode === 'session'}
-                    name={`storage-${provider}`}
-                    onChange={() => setProviderKeyStorage(provider, 'session')}
-                    type="radio"
-                  />
-                  {t('apiProviders.keyStorageSession')}
-                </label>
-                <label className="flex cursor-pointer items-center gap-1.5">
-                  <input
-                    checked={storageMode === 'local'}
-                    name={`storage-${provider}`}
-                    onChange={() => setProviderKeyStorage(provider, 'local')}
-                    type="radio"
-                  />
-                  {t('apiProviders.keyStorageLocal')}
-                </label>
-                {storageMode === 'local' && (
-                  <p className="text-amber-700 dark:text-amber-300">
-                    {t('apiProviders.localWarning')}
-                  </p>
-                )}
               </div>
 
               {testState && !testState.testing && testState.message && (

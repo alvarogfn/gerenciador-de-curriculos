@@ -18,11 +18,11 @@ describe('SettingsPage', () => {
       { locale: 'pt' },
     );
 
-    await expect.element(page.getByText('Configurações de IA & Armazenamento')).toBeVisible();
+    await expect.element(page.getByRole('heading', { name: 'Configurações' })).toBeVisible();
     await expect.element(page.getByText('Diagnóstico WebGPU e Armazenamento')).toBeVisible();
     await expect.element(page.getByText('LLM (Geração & Edição)')).toBeVisible();
     await expect.element(page.getByText('Classificador & Ranqueamento')).toBeVisible();
     await expect.element(page.getByText(/Provedores de API/i)).toBeVisible();
-    await expect.element(page.getByText('Armazenamento e Pasta Local')).toBeVisible();
+    await expect.element(page.getByText('Armazenamento, Pasta Local & Backup')).toBeVisible();
   });
 });

@@ -9,7 +9,7 @@ export const settingsEn = {
     keyStorageSession: 'This session only (sessionStorage — recommended)',
     loadedModels: '{{count}} model(s) loaded dynamically.',
     localWarning:
-      'Storing keys in localStorage exposes credentials to third-party scripts (XSS). Prefer sessionStorage whenever possible.',
+      'Storing keys in localStorage exposes credentials to third-party scripts (XSS). Keep "Keep keys for this session only" checked whenever possible.',
     noKeyHint: 'Optional if configured via server environment variable.',
     providers: {
       anthropic: 'Anthropic Claude',
@@ -17,6 +17,7 @@ export const settingsEn = {
       openai: 'OpenAI ChatGPT',
       opencode: 'OpenCode',
     },
+    sessionOnlyCheckbox: 'Keep keys for this session only',
     testConnection: 'Test Connection (0 tokens)',
     testError: 'Failed to validate provider connection.',
     testSuccess: 'Connection verified! {{count}} model(s) available.',
@@ -40,9 +41,9 @@ export const settingsEn = {
     memory: 'Memory',
     mutualEvictionWarning:
       'Estimated combined VRAM ({{size}} MB) exceeds 3200 MB. The orchestrator will mutually dispose models before switching between LLM and Classifier.',
-    persistentStorageBtn: 'Request persistent storage',
+    persistentStorageBtn: 'Persistent storage',
     persistentStorageDenied: 'Persistent storage was not granted by the browser.',
-    persistentStorageGranted: 'Persistent storage enabled.',
+    persistentStorageGranted: 'Enabled in browser.',
     shaderF16: 'shader-f16',
     storageQuota: 'Disk quota',
     tier: 'Recommended tier',
@@ -61,17 +62,23 @@ export const settingsEn = {
     webgpuUnavailable: 'WebGPU unavailable',
   },
   download: {
+    bannerInitializing: 'Initializing local model ({{model}}) in WebGPU…',
     bannerLabel: 'Downloading local model ({{model}}): {{progress}}%',
     cancelBtn: 'Cancel',
     clearCacheBtn: 'Clear Cache',
-    downloadBtn: 'Download in Background',
+    downloadBtn: 'Download',
+    optionTags: {
+      cached: 'Downloaded',
+      inUse: 'In use',
+    },
     status: {
-      cached: 'Cached',
+      cached: 'Downloaded',
       cancelled: 'Cancelled',
       downloading: 'Downloading… {{progress}}%',
       error: 'Error',
       idle: 'Not loaded',
-      ready: 'Ready (WebGPU)',
+      initializing: 'Initializing WebGPU…',
+      ready: 'In use (WebGPU)',
     },
     tierGroups: {
       balanced: 'Balanced (0.5–2 GB)',
@@ -92,15 +99,16 @@ export const settingsEn = {
   localFolder: {
     connectBtn: 'Connect Local Folder',
     connected: 'Connected: {{folder}}',
-    description: 'Sync .typ and .pdf files directly to disk via File System Access API.',
+    description:
+      'Connect a local folder to sync .typ/.pdf files or export/import JSON library backups.',
     reconnectBtn: 'Reconnect Folder',
-    title: 'Storage & Local Folder',
+    title: 'Storage, Local Folder & Backup',
     unsupported: 'Your browser uses direct download mode.',
   },
   modelIdLabel: 'Model ID (editable or dynamic)',
   pageSubtitle:
-    'Manage encapsulated cloud providers, exclusive WebGPU switchers (zero WASM fallback), and local models up to 4 GB.',
+    'Cloud providers, local WebGPU inference (up to 4 GB), local folder, and backups in one place.',
   providerLabel: 'Provider',
   save: 'Save settings',
-  title: 'AI & Storage Settings',
+  title: 'Settings',
 } as const satisfies TranslationShape<typeof settingsPt>;

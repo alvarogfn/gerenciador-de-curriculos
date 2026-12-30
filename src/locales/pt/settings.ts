@@ -6,7 +6,7 @@ export const settingsPt = {
     keyStorageSession: 'Apenas nesta sessão (sessionStorage — recomendado)',
     loadedModels: '{{count}} modelo(s) carregados dinamicamente.',
     localWarning:
-      'Armazenar chaves no localStorage expõe a credencial a scripts de terceiros (XSS). Use sessionStorage sempre que possível.',
+      'Armazenar chaves no localStorage expõe a credencial a scripts de terceiros (XSS). Marque "Manter chave apenas para sessão" sempre que possível.',
     noKeyHint: 'Opcional se configurada via variável de ambiente no servidor.',
     providers: {
       anthropic: 'Anthropic Claude',
@@ -14,6 +14,7 @@ export const settingsPt = {
       openai: 'OpenAI ChatGPT',
       opencode: 'OpenCode',
     },
+    sessionOnlyCheckbox: 'Manter chave apenas para sessão',
     testConnection: 'Testar Conexão (0 tokens)',
     testError: 'Falha ao validar conexão com o provedor.',
     testSuccess: 'Conexão validada! {{count}} modelo(s) disponíveis.',
@@ -38,9 +39,9 @@ export const settingsPt = {
     memory: 'Memória',
     mutualEvictionWarning:
       'VRAM combinada estimada ({{size}} MB) excede 3200 MB. O orquestrador fará descarga mútua automática (dispose) antes de alternar entre LLM e Classificador.',
-    persistentStorageBtn: 'Solicitar armazenamento persistente',
+    persistentStorageBtn: 'Armazenamento persistente',
     persistentStorageDenied: 'Armazenamento persistente não concedido pelo navegador.',
-    persistentStorageGranted: 'Armazenamento persistente ativado.',
+    persistentStorageGranted: 'Ativado no navegador.',
     shaderF16: 'shader-f16',
     storageQuota: 'Quota de disco',
     tier: 'Perfil recomendado',
@@ -59,17 +60,23 @@ export const settingsPt = {
     webgpuUnavailable: 'WebGPU indisponível',
   },
   download: {
+    bannerInitializing: 'Inicializando modelo local ({{model}}) em WebGPU…',
     bannerLabel: 'Baixando modelo local ({{model}}): {{progress}}%',
     cancelBtn: 'Cancelar',
     clearCacheBtn: 'Limpar Cache',
-    downloadBtn: 'Baixar em Segundo Plano',
+    downloadBtn: 'Baixar',
+    optionTags: {
+      cached: 'Baixado',
+      inUse: 'Em uso',
+    },
     status: {
-      cached: 'Em cache',
+      cached: 'Baixado',
       cancelled: 'Cancelado',
       downloading: 'Baixando… {{progress}}%',
       error: 'Erro',
-      idle: 'Não carregado',
-      ready: 'Pronto (WebGPU)',
+      idle: 'Não baixado',
+      initializing: 'Inicializando WebGPU…',
+      ready: 'Em uso (WebGPU)',
     },
     tierGroups: {
       balanced: 'Equilibrado (0,5–2 GB)',
@@ -90,15 +97,16 @@ export const settingsPt = {
   localFolder: {
     connectBtn: 'Conectar Pasta Local',
     connected: 'Conectado: {{folder}}',
-    description: 'Sincronize arquivos .typ e .pdf diretamente no disco via File System Access API.',
+    description:
+      'Conecte uma pasta local para sincronizar arquivos .typ/.pdf ou exporte/importe backups JSON da biblioteca.',
     reconnectBtn: 'Reconectar Pasta',
-    title: 'Armazenamento e Pasta Local',
+    title: 'Armazenamento, Pasta Local & Backup',
     unsupported: 'Seu navegador usa modo de download direto.',
   },
   modelIdLabel: 'ID do modelo (editável ou dinâmico)',
   pageSubtitle:
-    'Gerencie provedores cloud encapsulados, switchers exclusivos WebGPU (zero fallback WASM) e modelos locais até 4 GB.',
+    'Provedores cloud, inferência local WebGPU (até 4 GB), pasta local e backups em um só lugar.',
   providerLabel: 'Provedor',
   save: 'Salvar configurações',
-  title: 'Configurações de IA & Armazenamento',
+  title: 'Configurações',
 } as const;

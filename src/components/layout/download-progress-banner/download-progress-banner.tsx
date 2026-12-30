@@ -17,16 +17,18 @@ export function DownloadProgressBanner() {
   const llm = useLocalModelDownload('llm');
   const classifier = useLocalModelDownload('classifier');
 
-  const active =
-    llm.status === 'downloading'
-      ? { cancel: llm.cancel, progress: llm.progressPercent, state: llm.state }
-      : classifier.status === 'downloading'
-        ? {
-            cancel: classifier.cancel,
-            progress: classifier.progressPercent,
-            state: classifier.state,
-          }
-        : null;
+  const isBusy = (status: string) => status === 'downloading' || status === 'initializing';
+
+  const active = isBusy(llm.status)
+    ? { cancel: llm.cancel, progress: llm.progressPercent, state: llm.state, status: llm.status }
+    : isBusy(classifier.status)
+      ? {
+          cancel: classifier.cancel,
+          progress: classifier.progressPercent,
+          state: classifier.state,
+          status: classifier.status,
+        }
+      : null;
 
   if (!active) {
     return null;
@@ -42,10 +44,12 @@ export function DownloadProgressBanner() {
           <div className="flex items-center gap-2 text-xs font-medium">
             <span aria-hidden="true" className="i-material-symbols-downloading h-4 w-4 shrink-0" />
             <span className="truncate">
-              {t('download.bannerLabel', {
-                model: active.state.modelId ?? '',
-                progress: active.progress,
-              })}
+              {active.status === 'initializing'
+                ? t('download.bannerInitializing', { model: active.state.modelId ?? '' })
+                : t('download.bannerLabel', {
+                    model: active.state.modelId ?? '',
+                    progress: active.progress,
+                  })}
             </span>
           </div>
           <div className={downloadProgressBarTrackStyles()}>
@@ -56,7 +60,7 @@ export function DownloadProgressBanner() {
           </div>
         </div>
         <button
-          className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1 px-2.5')}
+          className={cx(buttonStyles({ variant: 'secondary' }), 'px-2.5 py-1 text-xs')}
           onClick={active.cancel}
           type="button"
         >

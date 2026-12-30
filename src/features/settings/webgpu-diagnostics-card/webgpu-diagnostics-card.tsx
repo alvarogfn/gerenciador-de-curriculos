@@ -1,4 +1,3 @@
-import { buttonStyles } from '@/components/ui/button/styles';
 import { cardStyles } from '@/components/ui/card/styles';
 import { cx } from 'cva';
 import {
@@ -6,9 +5,10 @@ import {
   SAFE_COMBINED_VRAM_MB,
   type WebGpuDeviceProbe,
 } from 'libraries/local-ai';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSettingsStore } from '@/stores/settings-store';
+import { switchButtonStyles, switchThumbStyles } from '../local-model-selector-card/styles';
 import { diagnosticsBadgeStyles } from './styles';
 
 export interface WebgpuDiagnosticsCardProps {
@@ -23,7 +23,23 @@ function formatBytesToGb(bytes?: number): string {
 export function WebgpuDiagnosticsCard({ probe }: WebgpuDiagnosticsCardProps) {
   const { t } = useTranslation('settings');
   const ai = useSettingsStore((s) => s.ai);
+  const [persisted, setPersisted] = useState(false);
   const [persistMsg, setPersistMsg] = useState<null | string>(null);
+
+  useEffect(() => {
+    let active = true;
+    void navigator.storage
+      ?.persisted?.()
+      .then((value) => {
+        if (active) setPersisted(Boolean(value));
+      })
+      .catch(() => {
+        // ignore storage API errors
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const combinedVramMb = estimateCombinedVramMb(
     ai.local.enableLocalLlm,
@@ -33,9 +49,11 @@ export function WebgpuDiagnosticsCard({ probe }: WebgpuDiagnosticsCardProps) {
   );
   const exceedsSafeVram = combinedVramMb > SAFE_COMBINED_VRAM_MB;
 
-  const handleRequestPersist = async () => {
+  const handleTogglePersist = async () => {
+    if (persisted) return;
     try {
-      const granted = await navigator.storage?.persist?.();
+      const granted = Boolean(await navigator.storage?.persist?.());
+      setPersisted(granted);
       setPersistMsg(
         granted
           ? t('diagnostics.persistentStorageGranted')
@@ -110,17 +128,24 @@ export function WebgpuDiagnosticsCard({ probe }: WebgpuDiagnosticsCardProps) {
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-3 pt-1">
-        <button
-          className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1.5')}
-          onClick={handleRequestPersist}
-          type="button"
-        >
-          {t('diagnostics.persistentStorageBtn')}
-        </button>
-        {persistMsg && (
-          <span className="text-xs text-slate-600 dark:text-slate-300">{persistMsg}</span>
-        )}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 dark:border-slate-800">
+        <label className="inline-flex cursor-pointer items-center gap-2.5 text-xs font-medium text-slate-800 dark:text-slate-200">
+          <button
+            aria-checked={persisted}
+            aria-label={t('diagnostics.persistentStorageBtn')}
+            className={switchButtonStyles({ checked: persisted })}
+            disabled={persisted}
+            onClick={() => void handleTogglePersist()}
+            role="switch"
+            type="button"
+          >
+            <span className={switchThumbStyles({ checked: persisted })} />
+          </button>
+          <span>{t('diagnostics.persistentStorageBtn')}</span>
+        </label>
+        <span className="text-xs text-slate-500 dark:text-slate-400">
+          {persistMsg ?? (persisted ? t('diagnostics.persistentStorageGranted') : null)}
+        </span>
       </div>
     </section>
   );

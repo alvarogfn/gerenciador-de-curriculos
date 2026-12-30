@@ -23,16 +23,20 @@ describe('DownloadProgressBanner', () => {
       listener(
         kind === 'llm'
           ? {
+              cachedModelIds: [],
               error: null,
               loadedBytes: 42,
+              loadedModelId: null,
               modelId: 'onnx-community/gemma-3-270m-it-ONNX',
               progressPercent: 42,
               status: 'downloading',
               totalBytes: 100,
             }
           : {
+              cachedModelIds: [],
               error: null,
               loadedBytes: 0,
+              loadedModelId: null,
               modelId: null,
               progressPercent: 0,
               status: 'idle',
@@ -49,5 +53,39 @@ describe('DownloadProgressBanner', () => {
 
     await userEvent.click(page.getByRole('button', { name: 'Cancelar' }));
     expect(cancelDownload).toHaveBeenCalledWith('llm');
+  });
+
+  it('displays initializing message when download completes and WebGPU compiles', async () => {
+    const stub = createLocalAiStub();
+    stub.subscribeDownload = (kind, listener) => {
+      listener(
+        kind === 'classifier'
+          ? {
+              cachedModelIds: [],
+              error: null,
+              loadedBytes: 100,
+              loadedModelId: null,
+              modelId: 'Xenova/paraphrase-multilingual-MiniLM-L12-v2',
+              progressPercent: 100,
+              status: 'initializing',
+              totalBytes: 100,
+            }
+          : {
+              cachedModelIds: [],
+              error: null,
+              loadedBytes: 0,
+              loadedModelId: null,
+              modelId: null,
+              progressPercent: 0,
+              status: 'idle',
+              totalBytes: 0,
+            },
+      );
+      return () => {};
+    };
+    setLocalAiRuntimeForTesting(stub);
+
+    await render(<DownloadProgressBanner />, { locale: 'pt' });
+    await expect.element(page.getByText(/Inicializando modelo local/i)).toBeVisible();
   });
 });

@@ -30,4 +30,16 @@ describe('LocalModelSelectorCard', () => {
     await expect.element(page.getByText(/job-research/i)).toBeVisible();
     await expect.element(page.getByLabelText('Provedor')).toBeDisabled();
   });
+
+  it('displays Baixado badge and option tag for cached models', async () => {
+    setLocalAiRuntimeForTesting(
+      createLocalAiStub({ cachedModelIds: ['onnx-community/gemma-3-1b-it-ONNX'] }),
+    );
+    useSettingsStore.getState().setLocalLlmModel('onnx-community/gemma-3-1b-it-ONNX');
+    useSettingsStore.getState().setEnableLocalLlm(true);
+
+    await render(<LocalModelSelectorCard kind="llm" webgpuSupported />, { locale: 'pt' });
+    await expect.element(page.getByText('Baixado', { exact: true })).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'Baixar' })).toBeVisible();
+  });
 });

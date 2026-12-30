@@ -85,6 +85,7 @@ export interface SettingsState {
   focusedJobId: null | string;
   llmModel: string;
   providerKeys: Record<ApiProvider, string>;
+  setAllProvidersKeyStorage: (mode: ApiKeyStorageMode) => void;
   setApiClassifierModel: (modelId: string) => void;
   setApiClassifierProvider: (provider: ApiProvider) => void;
   setApiKey: (key: string) => void;
@@ -295,6 +296,26 @@ export const useSettingsStore = create<SettingsState>((set, get) => {
       }));
     },
     providerKeys: initialProviderKeys,
+    setAllProvidersKeyStorage: (mode) => {
+      const currentKeys = get().providerKeys;
+      for (const provider of API_PROVIDERS) {
+        persistProviderKey(provider, mode, currentKeys[provider]);
+      }
+      updateAi((curr) => ({
+        ...curr,
+        api: {
+          ...curr.api,
+          providerKeyStorage: {
+            anthropic: mode,
+            gemini: mode,
+            openai: mode,
+            opencode: mode,
+          },
+        },
+      }));
+      set({ apiKeyStorageMode: mode });
+      persistLegacy();
+    },
     setApiClassifierModel: (modelId) => {
       updateAi((curr) => ({ ...curr, api: { ...curr.api, classifierModelId: modelId } }));
     },
