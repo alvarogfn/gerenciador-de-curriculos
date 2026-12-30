@@ -19,6 +19,7 @@
     "test:browser": "vitest run",
     "test:visual": "vitest run --config vitest.visual.config.ts",
     "test:visual:update": "vitest run --config vitest.visual.config.ts --update",
+    "test:e2e": "playwright test",
     "check": "pnpm fmt:check && pnpm lint && pnpm typecheck && pnpm test:run && pnpm build"
   },
   "dependencies": {
@@ -62,6 +63,7 @@
     "@commitlint/config-conventional": "^21.3.0",
     "@commitlint/types": "^21.3.0",
     "@iconify-json/material-symbols": "^1.2.103",
+    "@playwright/test": "1.66.1",
     "@react-router/dev": "7.18.8",
     "@types/dompurify": "^3.2.0",
     "@types/node": "^22.0.0",
