@@ -8,7 +8,7 @@ import {
   UploadCloud,
 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import {
   deleteResume,
   importResumeFiles,
@@ -29,7 +29,6 @@ function getScoreBadgeClass(score: number): string {
 
 export function ResumeColumn({ resumes, matches, focusedJob }: ResumeColumnProps) {
   const navigate = useNavigate();
-  const location = useLocation();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [query, setQuery] = useState('');
   const [isDragging, setIsDragging] = useState(false);
@@ -195,9 +194,7 @@ export function ResumeColumn({ resumes, matches, focusedJob }: ResumeColumnProps
             return (
               <article
                 key={resume.id}
-                onClick={() =>
-                  navigate(`/resumes/${resume.id}`, { state: { backgroundLocation: location } })
-                }
+                onClick={() => navigate(`/resumes/${resume.id}`)}
                 className="card-surface group cursor-pointer p-3.5 transition-all hover:border-teal-400 hover:shadow-sm"
               >
                 <div className="flex items-start justify-between gap-2">

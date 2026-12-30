@@ -11,7 +11,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { Popover } from '@/components/ui/Popover';
 import { evaluateResumeJobMatch } from '@/services/opencode/classifier';
 import { deleteJob, updateJobStatus } from '@/services/storage/jobRepository';
@@ -34,7 +34,6 @@ const STATUS_OPTIONS = Object.keys(APPLICATION_STATUS_META) as ApplicationStatus
 
 export function JobColumn({ jobs, resumes, matches }: JobColumnProps) {
   const navigate = useNavigate();
-  const location = useLocation();
   const focusedJobId = useSettingsStore((s) => s.focusedJobId);
   const setFocusedJobId = useSettingsStore((s) => s.setFocusedJobId);
 
@@ -268,7 +267,7 @@ export function JobColumn({ jobs, resumes, matches }: JobColumnProps) {
                 key={job.id}
                 onClick={() => {
                   setFocusedJobId(job.id);
-                  navigate(`/jobs/${job.id}`, { state: { backgroundLocation: location } });
+                  navigate(`/jobs/${job.id}`);
                 }}
                 className={`card-surface group cursor-pointer p-3.5 transition-all hover:border-teal-400 hover:shadow-sm ${
                   isFocused ? 'ring-2 ring-teal-600/25 border-teal-500' : ''

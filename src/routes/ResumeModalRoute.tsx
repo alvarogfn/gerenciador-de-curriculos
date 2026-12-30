@@ -1,11 +1,18 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Columns2, Eye, Loader2, Save, Send, Sparkles, Code2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  Code2,
+  Columns2,
+  Eye,
+  Loader2,
+  Save,
+  Send,
+  Sparkles,
+} from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Group, Panel, Separator } from 'react-resizable-panels';
-import { useNavigate, useParams } from 'react-router';
-import { ModalRouteDialog } from '@/components/ui/ModalRouteDialog';
+import { Link, useParams } from 'react-router';
 import { db } from '@/db/database';
-import { CloneFromDraftDialog } from '@/features/resumes/CloneFromDraftDialog';
 import { InlineDiffController } from '@/features/typst-editor/InlineDiffController';
 import { exportPdfBlob, printPdfBytes } from '@/features/typst-editor/pdfExportActions';
 import { TypstCodeEditor } from '@/features/typst-editor/TypstCodeEditor';
@@ -21,12 +28,10 @@ export interface ResumeModalRouteProps {
   asModal?: boolean;
 }
 
-export function ResumeModalRoute({ asModal = true }: ResumeModalRouteProps) {
+export function ResumeModalRoute(_props: ResumeModalRouteProps) {
   const { resumeId } = useParams<{ resumeId: string }>();
-  const navigate = useNavigate();
 
   const resume = useLiveQuery(() => (resumeId ? db.resumes.get(resumeId) : undefined), [resumeId]);
-  const allResumes = useLiveQuery(() => db.resumes.toArray(), []) ?? [];
 
   const [title, setTitle] = useState('');
   const [code, setCode] = useState('');
@@ -37,7 +42,6 @@ export function ResumeModalRoute({ asModal = true }: ResumeModalRouteProps) {
   const [aiError, setAiError] = useState<string | null>(null);
   const [proposedCode, setProposedCode] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
-  const [cloneOpen, setCloneOpen] = useState(false);
   const [savedFeedback, setSavedFeedback] = useState(false);
 
   useEffect(() => {
@@ -49,14 +53,6 @@ export function ResumeModalRoute({ asModal = true }: ResumeModalRouteProps) {
 
   const { svgPages, diagnostics, isCompiling, durationMs, exportPdf } = useTypstCompiler(code);
   const accessibilityIssues = useMemo(() => lintTypstAccessibility(code), [code]);
-
-  const handleClose = () => {
-    if (asModal) {
-      navigate(-1);
-    } else {
-      navigate('/');
-    }
-  };
 
   const handleSave = async () => {
     if (!resumeId) return;
@@ -113,81 +109,27 @@ export function ResumeModalRoute({ asModal = true }: ResumeModalRouteProps) {
 
   if (!resume) {
     return (
-      <ModalRouteDialog open={true} onClose={handleClose} title="Currículo não encontrado" size="lg">
-        <div className="p-6 text-sm text-slate-600">
-          O currículo solicitado não foi encontrado.
+      <div className="mx-auto max-w-2xl p-6">
+        <div className="card-surface p-6 text-center space-y-3">
+          <h1 className="text-base font-semibold text-slate-900">Currículo não encontrado</h1>
+          <p className="text-sm text-slate-600">O currículo solicitado não foi encontrado.</p>
+          <Link to="/resumes" className="btn-primary inline-flex no-underline">
+            Voltar para Currículos
+          </Link>
         </div>
-      </ModalRouteDialog>
+      </div>
     );
   }
 
-  const headerActions = (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
-        <button
-          type="button"
-          onClick={() => setViewMode('editor')}
-          className={`rounded-md px-2 py-1 text-xs font-medium cursor-pointer inline-flex items-center gap-1 ${
-            viewMode === 'editor' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
-          }`}
-        >
-          <Code2 className="h-3.5 w-3.5" />
-          Editor
-        </button>
-        <button
-          type="button"
-          onClick={() => setViewMode('split')}
-          className={`rounded-md px-2 py-1 text-xs font-medium cursor-pointer inline-flex items-center gap-1 ${
-            viewMode === 'split' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
-          }`}
-        >
-          <Columns2 className="h-3.5 w-3.5" />
-          Split
-        </button>
-        <button
-          type="button"
-          onClick={() => setViewMode('preview')}
-          className={`rounded-md px-2 py-1 text-xs font-medium cursor-pointer inline-flex items-center gap-1 ${
-            viewMode === 'preview' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
-          }`}
-        >
-          <Eye className="h-3.5 w-3.5" />
-          Preview
-        </button>
-      </div>
-
-      <button
-        type="button"
-        className="btn-secondary text-xs py-1 px-2.5"
-        onClick={() => setCloneOpen(true)}
-      >
-        <Sparkles className="h-3.5 w-3.5 text-teal-700" />
-        Clonar Esboço
-      </button>
-
-      <button type="button" className="btn-primary text-xs py-1 px-2.5" onClick={handleSave}>
-        <Save className="h-3.5 w-3.5" />
-        {savedFeedback ? 'Salvo!' : 'Salvar'}
-      </button>
-    </div>
-  );
-
   const editorSection = (
     <div className="flex h-full flex-col overflow-hidden bg-white">
-      <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50/70 px-3 py-1.5">
-        <input
-          type="text"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          className="input-base py-1 text-xs font-medium max-w-sm"
-          aria-label="Nome do currículo"
-        />
-        {resume.isDraftOnly && (
-          <span className="badge-base bg-amber-50 text-amber-800 border border-amber-200">
+      {resume.isDraftOnly && (
+        <div className="flex items-center gap-2 border-b border-amber-200 bg-amber-50 px-3 py-1.5">
+          <span className="badge-base bg-white text-amber-800 border border-amber-200">
             Convertendo esboço ({resume.sourceFormat.toUpperCase()})
           </span>
-        )}
-      </div>
+        </div>
+      )}
 
       <div className="min-h-0 flex-1 overflow-hidden">
         {proposedCode !== null ? (
@@ -210,7 +152,7 @@ export function ResumeModalRoute({ asModal = true }: ResumeModalRouteProps) {
         )}
       </div>
 
-      {/* Inline AI surgical prompt (RF-6) */}
+      {/* Inline AI surgical prompt */}
       <form
         onSubmit={handleRunAiPrompt}
         className="border-t border-slate-200 bg-slate-50 px-3 py-2 space-y-1.5"
@@ -259,14 +201,70 @@ export function ResumeModalRoute({ asModal = true }: ResumeModalRouteProps) {
   );
 
   return (
-    <>
-      <ModalRouteDialog
-        open={true}
-        onClose={handleClose}
-        title={title || resume.title}
-        headerActions={headerActions}
-        size="full"
-      >
+    <div className="flex h-full flex-col overflow-hidden bg-[#F6F5F1]">
+      {/* Page Toolbar */}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+          <Link to="/resumes" className="btn-ghost p-1.5 shrink-0" aria-label="Voltar para currículos">
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            className="input-base py-1 text-sm font-medium max-w-md"
+            aria-label="Nome do currículo"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+            <button
+              type="button"
+              onClick={() => setViewMode('editor')}
+              className={`rounded-md px-2 py-1 text-xs font-medium cursor-pointer inline-flex items-center gap-1 ${
+                viewMode === 'editor' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-white'
+              }`}
+            >
+              <Code2 className="h-3.5 w-3.5" />
+              Editor
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('split')}
+              className={`rounded-md px-2 py-1 text-xs font-medium cursor-pointer inline-flex items-center gap-1 ${
+                viewMode === 'split' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-white'
+              }`}
+            >
+              <Columns2 className="h-3.5 w-3.5" />
+              Split
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('preview')}
+              className={`rounded-md px-2 py-1 text-xs font-medium cursor-pointer inline-flex items-center gap-1 ${
+                viewMode === 'preview' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-white'
+              }`}
+            >
+              <Eye className="h-3.5 w-3.5" />
+              Preview
+            </button>
+          </div>
+
+          <Link to="/resumes/create?mode=draft" className="btn-secondary text-xs py-1 px-2.5 no-underline">
+            <Sparkles className="h-3.5 w-3.5 text-teal-700" />
+            Clonar Esboço
+          </Link>
+
+          <button type="button" className="btn-primary text-xs py-1 px-2.5" onClick={handleSave}>
+            <Save className="h-3.5 w-3.5" />
+            {savedFeedback ? 'Salvo!' : 'Salvar'}
+          </button>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="min-h-0 flex-1 overflow-hidden">
         {viewMode === 'split' ? (
           <Group orientation="horizontal" className="h-full w-full">
             <Panel defaultSize={52} minSize={28} className="min-w-0 overflow-hidden">
@@ -282,14 +280,7 @@ export function ResumeModalRoute({ asModal = true }: ResumeModalRouteProps) {
         ) : (
           previewSection
         )}
-      </ModalRouteDialog>
-
-      <CloneFromDraftDialog
-        open={cloneOpen}
-        onClose={() => setCloneOpen(false)}
-        resumes={allResumes}
-        initialTemplateId={resume.id}
-      />
-    </>
+      </div>
+    </div>
   );
 }
