@@ -2,9 +2,22 @@ import { index, route, type RouteConfig } from '@react-router/dev/routes';
 
 export default [
   index('routes/home.tsx'),
-  route('resumes/:resumeId', 'routes/resume.tsx'),
-  route('jobs/:jobId', 'routes/job.tsx'),
-  route('jobs/:jobId/tailor', 'routes/tailor.tsx'),
+
+  route('resumes', 'routes/resumes.layout.tsx', [
+    index('routes/resumes.list.tsx'),
+    route('create', 'routes/resumes.create.tsx'),
+    route(':resumeId', 'routes/resume.tsx'),
+  ]),
+
+  route('jobs', 'routes/jobs.layout.tsx', [
+    index('routes/jobs.list.tsx'),
+    route('create', 'routes/jobs.create.tsx'),
+    route(':jobId', 'routes/job.tsx'),
+    route(':jobId/tailor', 'routes/tailor.tsx'),
+  ]),
+
+  route('matches', 'routes/matches.tsx'),
+
   route('api/opencode/*', 'routes/api.opencode.ts'),
   route('health', 'routes/health.ts'),
 ] satisfies RouteConfig;

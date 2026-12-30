@@ -14,7 +14,7 @@ import { useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { Popover } from '@/components/ui/Popover';
 import { evaluateResumeJobMatch } from '@/services/opencode/classifier';
-import { createJob, deleteJob, updateJobStatus } from '@/services/storage/jobRepository';
+import { deleteJob, updateJobStatus } from '@/services/storage/jobRepository';
 import { useSettingsStore } from '@/stores/settingsStore';
 import {
   APPLICATION_STATUS_META,
@@ -38,19 +38,10 @@ export function JobColumn({ jobs, resumes, matches }: JobColumnProps) {
   const focusedJobId = useSettingsStore((s) => s.focusedJobId);
   const setFocusedJobId = useSettingsStore((s) => s.setFocusedJobId);
 
-  const [showForm, setShowForm] = useState(false);
   const [statusFilter, setStatusFilter] = useState<ApplicationStatus | 'all'>('all');
   const [query, setQuery] = useState('');
   const [analyzingJobId, setAnalyzingJobId] = useState<string | null>(null);
   const [analyzeError, setAnalyzeError] = useState<string | null>(null);
-
-  // Form state (RF-2)
-  const [title, setTitle] = useState('');
-  const [company, setCompany] = useState('');
-  const [locationText, setLocationText] = useState('');
-  const [url, setUrl] = useState('');
-  const [description, setDescription] = useState('');
-  const [status, setStatus] = useState<ApplicationStatus>('saved');
 
   const bestMatchByJob = useMemo(() => {
     const map = new Map<string, MatchEvaluation>();
@@ -94,27 +85,6 @@ export function JobColumn({ jobs, resumes, matches }: JobColumnProps) {
     });
   }, [jobs, statusFilter, query]);
 
-  const handleCreateJob = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!title.trim() || !company.trim() || !description.trim()) return;
-    const created = await createJob({
-      title,
-      company,
-      location: locationText,
-      url,
-      description,
-      status,
-    });
-    setFocusedJobId(created.id);
-    setTitle('');
-    setCompany('');
-    setLocationText('');
-    setUrl('');
-    setDescription('');
-    setStatus('saved');
-    setShowForm(false);
-  };
-
   const handleAnalyzeJob = async (job: JobPosting) => {
     if (resumes.length === 0) {
       setAnalyzeError('Envie ao menos um currículo na coluna esquerda para analisar a aderência.');
@@ -147,10 +117,10 @@ export function JobColumn({ jobs, resumes, matches }: JobColumnProps) {
           <button
             type="button"
             className="btn-primary text-xs py-1 px-2.5"
-            onClick={() => setShowForm((v) => !v)}
+            onClick={() => navigate('/jobs/create')}
           >
             <Plus className="h-3.5 w-3.5" />
-            {showForm ? 'Fechar formulário' : 'Nova Vaga'}
+            Nova Vaga
           </button>
         </div>
 
@@ -270,76 +240,6 @@ export function JobColumn({ jobs, resumes, matches }: JobColumnProps) {
               Limpar filtros
             </button>
           </div>
-        )}
-
-        {showForm && (
-          <form onSubmit={handleCreateJob} className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2.5">
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <input
-                type="text"
-                required
-                className="input-base text-xs py-1.5"
-                placeholder="Título da vaga (ex: Engenheiro Front-end Sênior)"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-              />
-              <input
-                type="text"
-                required
-                className="input-base text-xs py-1.5"
-                placeholder="Empresa"
-                value={company}
-                onChange={(e) => setCompany(e.target.value)}
-              />
-            </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-              <input
-                type="text"
-                className="input-base text-xs py-1.5"
-                placeholder="Localização / Remoto"
-                value={locationText}
-                onChange={(e) => setLocationText(e.target.value)}
-              />
-              <input
-                type="url"
-                className="input-base text-xs py-1.5"
-                placeholder="Link da vaga (https://...)"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-              />
-              <select
-                className="input-base text-xs py-1.5"
-                value={status}
-                onChange={(e) => setStatus(e.target.value as ApplicationStatus)}
-              >
-                {STATUS_OPTIONS.map((st) => (
-                  <option key={st} value={st}>
-                    {APPLICATION_STATUS_META[st].label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <textarea
-              required
-              rows={3}
-              className="input-base text-xs"
-              placeholder="Cole a descrição completa da vaga e requisitos…"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-            />
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                className="btn-secondary text-xs py-1 px-2.5"
-                onClick={() => setShowForm(false)}
-              >
-                Cancelar
-              </button>
-              <button type="submit" className="btn-primary text-xs py-1 px-3">
-                Salvar Vaga
-              </button>
-            </div>
-          </form>
         )}
 
         {analyzeError && (

@@ -10,13 +10,10 @@ import {
 import { useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import {
-  createResumeFromTemplate,
   deleteResume,
   importResumeFiles,
 } from '@/services/storage/resumeRepository';
-import { STARTER_TEMPLATES } from '@/services/typst/templates/accessibleStarter';
 import type { JobPosting, MatchEvaluation, ResumeDocument } from '@/types/domain';
-import { CloneFromDraftDialog } from '../resumes/CloneFromDraftDialog';
 
 export interface ResumeColumnProps {
   resumes: ResumeDocument[];
@@ -38,7 +35,6 @@ export function ResumeColumn({ resumes, matches, focusedJob }: ResumeColumnProps
   const [isDragging, setIsDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
-  const [cloneOpen, setCloneOpen] = useState(false);
 
   const matchByResumeId = useMemo(() => {
     const map = new Map<string, MatchEvaluation>();
@@ -83,15 +79,6 @@ export function ResumeColumn({ resumes, matches, focusedJob }: ResumeColumnProps
     }
   };
 
-  const handleNewStarter = async () => {
-    const created = await createResumeFromTemplate({
-      title: `Novo Currículo ${resumes.length + 1}`,
-      typstCode: STARTER_TEMPLATES[0].code,
-      tags: ['typst'],
-    });
-    navigate(`/resumes/${created.id}`, { state: { backgroundLocation: location } });
-  };
-
   return (
     <section className="flex h-full flex-col bg-[#F6F5F1] overflow-hidden" aria-label="Currículos">
       <div className="border-b border-slate-200 bg-white px-4 py-3 space-y-2.5">
@@ -114,12 +101,16 @@ export function ResumeColumn({ resumes, matches, focusedJob }: ResumeColumnProps
             <button
               type="button"
               className="btn-secondary text-xs py-1 px-2.5"
-              onClick={() => setCloneOpen(true)}
+              onClick={() => navigate('/resumes/create?mode=draft')}
             >
               <Sparkles className="h-3.5 w-3.5 text-teal-700" />
               Montar de Esboço
             </button>
-            <button type="button" className="btn-primary text-xs py-1 px-2.5" onClick={handleNewStarter}>
+            <button
+              type="button"
+              className="btn-primary text-xs py-1 px-2.5"
+              onClick={() => navigate('/resumes/create')}
+            >
               <Plus className="h-3.5 w-3.5" />
               Novo
             </button>
@@ -288,8 +279,6 @@ export function ResumeColumn({ resumes, matches, focusedJob }: ResumeColumnProps
           })
         )}
       </div>
-
-      <CloneFromDraftDialog open={cloneOpen} onClose={() => setCloneOpen(false)} resumes={resumes} />
     </section>
   );
 }

@@ -1,14 +1,18 @@
 import {
+  Briefcase,
   Download,
   FileCode2,
+  FileText,
   FolderCheck,
   FolderOpen,
   FolderSync,
+  LayoutDashboard,
+  Network,
   Settings,
   Upload,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, NavLink } from 'react-router';
 import { exportLibraryJson, importLibraryJson } from '@/services/storage/jobRepository';
 import {
   connectLocalFolder,
@@ -73,7 +77,7 @@ export function AppHeader() {
   return (
     <>
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 py-2.5 backdrop-blur-sm">
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-4">
           <Link to="/" className="flex items-center gap-2.5 text-slate-900 no-underline">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-700 text-white shadow-sm">
               <FileCode2 className="h-4.5 w-4.5" />
@@ -85,6 +89,31 @@ export function AppHeader() {
               </div>
             </div>
           </Link>
+
+          <nav aria-label="Navegação principal" className="flex items-center gap-1">
+            {[
+              { to: '/', label: 'Início', icon: LayoutDashboard, end: true },
+              { to: '/resumes', label: 'Currículos', icon: FileText, end: false },
+              { to: '/jobs', label: 'Vagas', icon: Briefcase, end: false },
+              { to: '/matches', label: 'Aderência', icon: Network, end: false },
+            ].map(({ to, label, icon: Icon, end }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                className={({ isActive }) =>
+                  `inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors no-underline ${
+                    isActive
+                      ? 'bg-teal-50 text-teal-800 border border-teal-200/80'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-transparent'
+                  }`
+                }
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {label}
+              </NavLink>
+            ))}
+          </nav>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
