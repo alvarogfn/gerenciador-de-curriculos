@@ -52,29 +52,84 @@ const MatchResponseSchema = z.object({
 
 const MatchJsonSchema = zodToPortableJsonSchema(MatchResponseSchema);
 
+export type MatchEvaluationMode = 'both' | 'classifier' | 'llm';
+
+interface MatchBreakdown {
+  domainMatch: number;
+  experienceMatch: number;
+  seniorityMatch: number;
+  skillsMatch: number;
+}
+
+function computeStrictWeightedScore(breakdown: MatchBreakdown, llmScorePercent: number): number {
+  const weighted =
+    breakdown.skillsMatch * 0.4 +
+    breakdown.experienceMatch * 0.25 +
+    breakdown.domainMatch * 0.25 +
+    breakdown.seniorityMatch * 0.1;
+  const boundedLlm = Math.max(0, Math.min(100, llmScorePercent));
+  let score = Math.round(weighted * 0.85 + boundedLlm * 0.15);
+
+  if (breakdown.domainMatch <= 20 && breakdown.skillsMatch <= 25) {
+    score = Math.min(score, Math.round(weighted), 18);
+  } else if (breakdown.domainMatch <= 30) {
+    score = Math.min(score, 35);
+  }
+
+  return Math.max(0, Math.min(100, score));
+}
+
+function getClassifierLabel(): string {
+  const { ai } = useSettingsStore.getState();
+  return ai.local.enableLocalClassifier
+    ? `webgpu:${ai.local.classifierModelId}`
+    : `${ai.api.classifierProvider}:${ai.api.classifierModelId || ai.api.llmModelId}`;
+}
+
+function getLlmLabel(): string {
+  const { ai } = useSettingsStore.getState();
+  return ai.local.enableLocalLlm
+    ? `webgpu:${ai.local.llmModelId}`
+    : `${ai.api.llmProvider}:${ai.api.llmModelId}`;
+}
+
+async function runClassifierScore(job: JobPosting, resumeText: string): Promise<number> {
+  const result = await routeClassify({
+    labels: [
+      {
+        description: `Candidato da mesma profissão/área e com formação e requisitos técnicos obrigatórios compatíveis com: ${job.title} @ ${job.company}. ${job.description.slice(0, 1800)}`,
+        id: 'strong',
+        label: 'Aderência direta na mesma profissão e requisitos obrigatórios',
+      },
+      {
+        description: `Candidato de área correlata com aderência parcial aos requisitos técnicos de ${job.title}.`,
+        id: 'partial',
+        label: 'Aderência parcial ou área correlata',
+      },
+      {
+        description:
+          'Profissão/área diferente, falta formação obrigatória ou compatibilidade apenas superficial (ex.: mesma cidade, idioma ou soft skills genéricas).',
+        id: 'unrelated',
+        label: 'Sem aderência / profissão diferente',
+      },
+    ],
+    multiLabel: false,
+    text: resumeText.slice(0, 4000),
+  });
+
+  const strongScore = result.scores.find((s) => s.id === 'strong')?.score ?? 0;
+  const partialScore = result.scores.find((s) => s.id === 'partial')?.score ?? 0;
+  const unrelatedScore = result.scores.find((s) => s.id === 'unrelated')?.score ?? 0;
+
+  if (!Number.isFinite(strongScore)) return 0;
+
+  const rawPercent = (strongScore * 100 + partialScore * 35) * (1 - unrelatedScore * 0.6);
+  return Math.max(0, Math.min(100, Math.round(rawPercent)));
+}
+
 async function tryClassifierScore(job: JobPosting, resumeText: string): Promise<null | number> {
   try {
-    const result = await routeClassify({
-      labels: [
-        {
-          description: `${job.title} @ ${job.company}. ${job.description.slice(0, 2000)}`,
-          id: 'match',
-          label: 'Strong match for this job posting',
-        },
-        {
-          description: 'Weak or unrelated fit for this job posting.',
-          id: 'mismatch',
-          label: 'Poor match for this job posting',
-        },
-      ],
-      multiLabel: true,
-      text: resumeText.slice(0, 4000),
-    });
-    const matchEntry = result.scores.find((s) => s.id === 'match');
-    if (matchEntry && Number.isFinite(matchEntry.score)) {
-      return Math.max(0, Math.min(100, Math.round(matchEntry.score * 100)));
-    }
-    return null;
+    return await runClassifierScore(job, resumeText);
   } catch {
     return null;
   }
@@ -83,6 +138,7 @@ async function tryClassifierScore(job: JobPosting, resumeText: string): Promise<
 export interface EvaluateMatchOptions {
   forceRefresh?: boolean;
   locale?: 'en' | 'pt';
+  mode?: MatchEvaluationMode;
   overrideResumeText?: string;
   persistToDb?: boolean;
 }
@@ -103,13 +159,14 @@ export async function evaluateResumeJobMatchDetailed(
     );
   }
 
+  const mode: MatchEvaluationMode = options.mode ?? 'both';
   const resumeText = (
     options.overrideResumeText ??
     (resume.plainTextCache || resume.typstCode)
   ).trim();
   const executionSig = buildMatchExecutionSignature();
   const contentHash = await computeContentHash(
-    `${job.id}::${job.description}::${resumeText}::${executionSig}`,
+    `${job.id}::${job.description}::${resumeText}::${executionSig}::mode:${mode}`,
   );
   const matchId = `${job.id}::${resume.id}`;
 
@@ -120,17 +177,57 @@ export async function evaluateResumeJobMatchDetailed(
     }
   }
 
+  const now = Date.now();
+  const classifierLabel = getClassifierLabel();
+  const llmLabel = getLlmLabel();
+
+  if (mode === 'classifier') {
+    const scorePercent = await runClassifierScore(job, resumeText);
+    const evaluation: MatchEvaluation = {
+      breakdown: {
+        domainMatch: 0,
+        experienceMatch: 0,
+        seniorityMatch: 0,
+        skillsMatch: 0,
+      },
+      evaluatedAt: now,
+      id: matchId,
+      jobId: job.id,
+      matchedKeywords: [],
+      missingKeywords: [],
+      modelUsed: `classifier:${classifierLabel}`,
+      resumeContentHash: contentHash,
+      resumeId: resume.id,
+      scorePercent,
+      suggestions: [],
+    };
+
+    if (options.persistToDb !== false) {
+      await db.matches.put(evaluation);
+    }
+
+    return { evaluation };
+  }
+
   const masterProfile = await db.masterProfile.get('default');
   const useMaster = hasMasterProfileContent(masterProfile);
   const masterContext = useMaster && masterProfile ? formatMasterResumeForAI(masterProfile) : '';
 
-  const settings = useSettingsStore.getState();
-  const decisionScore = await tryClassifierScore(job, resumeText);
+  const decisionScore = mode === 'both' ? await tryClassifierScore(job, resumeText) : null;
   const outputLanguage = options.locale === 'en' ? 'inglês (en-US)' : 'português (pt-BR)';
 
   const systemPrompt = [
-    'Você é um especialista sênior em recrutamento técnico e otimização de currículos para ATS.',
-    'Analise a aderência entre o currículo e a vaga e responda EXCLUSIVAMENTE em JSON válido (sem markdown extra).',
+    'Você é um motor rigoroso de triagem e ranqueamento competitivo de ATS (como Gupy, Indeed, Mindsight e Monday).',
+    'Avalie a aderência ABSOLUTA do currículo à vaga comparando com candidatos reais do mercado para esta função específica.',
+    'NÃO avalie de forma relativa a outros currículos do usuário: se a vaga for de outra área/profissão, a nota deve tender a 0%.',
+    'Rubrica obrigatória e rígida de pontuação (scorePercent):',
+    '- 0% a 15%: profissão/área não relacionada ou ausência de formação obrigatória. Coincidência de cidade, idioma ou soft skills genéricas NÃO conta.',
+    '- 16% a 39%: área adjacente ou faltam a maioria dos requisitos técnicos/obrigatórios da vaga.',
+    '- 40% a 59%: aderência parcial, com lacunas relevantes em requisitos obrigatórios frente a outros candidatos.',
+    '- 60% a 79%: boa aderência, atende a maior parte dos requisitos centrais e competiria bem na triagem.',
+    '- 80% a 100%: aderência forte/excepcional em domínio, stack, experiência prática e senioridade.',
+    'O scorePercent DEVE ser coerente com a média ponderada do breakdown (skillsMatch 40%, experienceMatch 25%, domainMatch 25%, seniorityMatch 10%).',
+    'Analise e responda EXCLUSIVAMENTE em JSON válido (sem markdown extra).',
     'NÃO escreva texto corrido longo; estruture pontos fortes e lacunas em itens objetivos.',
     `Escreva os valores textuais (verdictSummary, title, evidence, rationale, suggestedPrompt) em ${outputLanguage}, mantendo as chaves JSON exatamente como especificadas.`,
     useMaster
@@ -193,15 +290,25 @@ export async function evaluateResumeJobMatchDetailed(
     parsed = MatchResponseSchema.parse(extractJsonFromText(fixRes.text));
   }
 
-  const finalScore = decisionScore !== null ? decisionScore : Math.round(parsed.scorePercent);
-  const now = Date.now();
-  const llmLabel = settings.ai.local.enableLocalLlm
-    ? `webgpu:${settings.ai.local.llmModelId}`
-    : `${settings.ai.api.llmProvider}:${settings.ai.api.llmModelId}`;
+  const breakdown: MatchBreakdown = {
+    domainMatch: Math.round(parsed.breakdown.domainMatch),
+    experienceMatch: Math.round(parsed.breakdown.experienceMatch),
+    seniorityMatch: Math.round(parsed.breakdown.seniorityMatch),
+    skillsMatch: Math.round(parsed.breakdown.skillsMatch),
+  };
+
+  const strictLlmScore = computeStrictWeightedScore(breakdown, parsed.scorePercent);
+  const finalScore =
+    mode === 'both' && decisionScore !== null
+      ? strictLlmScore < 35
+        ? strictLlmScore
+        : Math.round(strictLlmScore * 0.8 + decisionScore * 0.2)
+      : strictLlmScore;
+
   const modelUsed =
-    decisionScore !== null
-      ? `${settings.ai.local.enableLocalClassifier ? `webgpu:${settings.ai.local.classifierModelId}` : settings.ai.api.classifierProvider} + ${llmLabel}`
-      : llmLabel;
+    mode === 'both' && decisionScore !== null
+      ? `both:${classifierLabel} + ${llmLabel}`
+      : `llm:${llmLabel}`;
 
   const suggestions = parsed.suggestions.map((s, idx) => ({
     ...s,
@@ -209,12 +316,7 @@ export async function evaluateResumeJobMatchDetailed(
   }));
 
   const evaluation: MatchEvaluation = {
-    breakdown: {
-      domainMatch: Math.round(parsed.breakdown.domainMatch),
-      experienceMatch: Math.round(parsed.breakdown.experienceMatch),
-      seniorityMatch: Math.round(parsed.breakdown.seniorityMatch),
-      skillsMatch: Math.round(parsed.breakdown.skillsMatch),
-    },
+    breakdown,
     evaluatedAt: now,
     id: matchId,
     jobId: job.id,

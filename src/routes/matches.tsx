@@ -18,7 +18,7 @@ import { Link, useNavigate } from 'react-router';
 import { BipartiteGraph, type BipartiteEdge, type BipartiteNode } from 'libraries/bipartite-graph';
 import { AppHeader } from '@/components/layout/app-header/app-header';
 import { ClientOnly } from '@/components/ui/client-only/client-only';
-import { evaluateResumeJobMatch } from '@/services/opencode/classifier';
+import { evaluateResumeJobMatch, type MatchEvaluationMode } from '@/services/opencode/classifier';
 import { useJobs, useMatches, useResumes } from '@/services/storage/hooks';
 import { isJobFrozen } from '@/services/storage/job-repository';
 import type { MatchEvaluation } from '@/types/domain';
@@ -92,7 +92,7 @@ function MatchesContent() {
     [visibleMatches],
   );
 
-  const handleEvaluateMissing = async () => {
+  const handleEvaluateMissing = async (mode: MatchEvaluationMode = 'classifier') => {
     if (resumes.length === 0 || jobs.length === 0) return;
     setError(null);
     setIsEvaluatingAll(true);
@@ -103,7 +103,7 @@ function MatchesContent() {
         for (const resume of resumes) {
           const id = `${job.id}::${resume.id}`;
           if (!matchById.has(id)) {
-            tasks.push(evaluateResumeJobMatch(job, resume));
+            tasks.push(evaluateResumeJobMatch(job, resume, { mode }));
           }
         }
       }
@@ -115,7 +115,7 @@ function MatchesContent() {
     }
   };
 
-  const handleRecalculateActive = async () => {
+  const handleRecalculateActive = async (mode: MatchEvaluationMode) => {
     if (!activeMatch) return;
     const job = jobById.get(activeMatch.jobId);
     const resume = resumeById.get(activeMatch.resumeId);
@@ -123,7 +123,7 @@ function MatchesContent() {
     setError(null);
     setIsRecalculating(true);
     try {
-      await evaluateResumeJobMatch(job, resume, { forceRefresh: true });
+      await evaluateResumeJobMatch(job, resume, { forceRefresh: true, mode });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao recalcular aderência.');
     } finally {
@@ -138,6 +138,16 @@ function MatchesContent() {
   const activeResume = activeMatch ? resumeById.get(activeMatch.resumeId) : undefined;
   const activeJob = activeMatch ? jobById.get(activeMatch.jobId) : undefined;
   const activeJobFrozen = isJobFrozen(activeJob);
+  const activeIsClassifierOnly = Boolean(activeMatch?.modelUsed.startsWith('classifier:'));
+  const activeModeLabel = !activeMatch
+    ? ''
+    : activeMatch.modelUsed.startsWith('classifier:')
+      ? 'Classificador'
+      : activeMatch.modelUsed.startsWith('llm:')
+        ? 'LLM'
+        : activeMatch.modelUsed.startsWith('both:')
+          ? 'Classificador + LLM'
+          : 'Avaliação';
 
   return (
     <div className="page-container p-4 sm:p-6 space-y-5">
@@ -182,24 +192,40 @@ function MatchesContent() {
           )}
 
           {missingPairsCount > 0 && (
-            <button
-              className={cx(buttonStyles({ variant: 'primary' }), 'text-xs py-1.5 px-3')}
-              disabled={isEvaluatingAll}
-              onClick={handleEvaluateMissing}
-              type="button"
-            >
-              {isEvaluatingAll ? (
-                <>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                className={cx(buttonStyles({ variant: 'primary' }), 'text-xs py-1.5 px-3')}
+                disabled={isEvaluatingAll}
+                onClick={() => void handleEvaluateMissing('classifier')}
+                title="Avalia usando somente o modelo de classificação (rápido e previsível)"
+                type="button"
+              >
+                {isEvaluatingAll ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  Avaliando…
-                </>
-              ) : (
-                <>
+                ) : (
                   <Sparkles className="h-3.5 w-3.5" />
-                  Avaliar {missingPairsCount} par(es)
-                </>
-              )}
-            </button>
+                )}
+                Classificar aderência ({missingPairsCount})
+              </button>
+              <button
+                className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1.5 px-2.5')}
+                disabled={isEvaluatingAll}
+                onClick={() => void handleEvaluateMissing('llm')}
+                title="Gera relatório detalhado usando somente o modelo LLM"
+                type="button"
+              >
+                Gerar relatório (LLM)
+              </button>
+              <button
+                className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1.5 px-2.5')}
+                disabled={isEvaluatingAll}
+                onClick={() => void handleEvaluateMissing('both')}
+                title="Executa classificador e LLM juntos"
+                type="button"
+              >
+                Avaliar ambos
+              </button>
+            </div>
           )}
         </div>
       </div>
@@ -281,12 +307,28 @@ function MatchesContent() {
             ) : (
               <>
                 <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
-                  <div className="min-w-0">
+                  <div className="min-w-0 space-y-1">
                     <div className="truncate text-sm font-semibold text-slate-900">
                       {activeResume.title}
                     </div>
                     <div className="truncate text-xs text-slate-500">
                       ↔ {activeJob.title} ({activeJob.company})
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                      <span
+                        className={cx(
+                          badgeStyles(),
+                          'border border-slate-200 bg-slate-50 text-[10px] font-medium text-slate-700',
+                        )}
+                      >
+                        {activeModeLabel}
+                      </span>
+                      <span
+                        className="max-w-44 truncate font-mono text-[10px] text-slate-400"
+                        title={activeMatch.modelUsed}
+                      >
+                        {activeMatch.modelUsed}
+                      </span>
                     </div>
                   </div>
                   <span
@@ -298,31 +340,38 @@ function MatchesContent() {
                   </span>
                 </div>
 
-                {/* Breakdown bars */}
-                <div className="space-y-2">
-                  {[
-                    { label: 'Skills', val: activeMatch.breakdown.skillsMatch },
-                    { label: 'Experiência', val: activeMatch.breakdown.experienceMatch },
-                    { label: 'Senioridade', val: activeMatch.breakdown.seniorityMatch },
-                    { label: 'Domínio', val: activeMatch.breakdown.domainMatch },
-                  ].map((item) => (
-                    <div className="space-y-0.5" key={item.label}>
-                      <div className="flex justify-between text-xs text-slate-600">
-                        <span>{item.label}</span>
-                        <strong className="text-slate-900">{item.val}%</strong>
+                {activeIsClassifierOnly ? (
+                  <p className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900">
+                    Avaliação feita apenas pelo <strong>classificador</strong> (aderência absoluta à
+                    vaga). Clique em <strong>Relatório (LLM)</strong> abaixo para gerar breakdown,
+                    palavras-chave e sugestões no estilo Gupy/Indeed/Mindsight/Monday.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {[
+                      { label: 'Skills', val: activeMatch.breakdown.skillsMatch },
+                      { label: 'Experiência', val: activeMatch.breakdown.experienceMatch },
+                      { label: 'Senioridade', val: activeMatch.breakdown.seniorityMatch },
+                      { label: 'Domínio', val: activeMatch.breakdown.domainMatch },
+                    ].map((item) => (
+                      <div className="space-y-0.5" key={item.label}>
+                        <div className="flex justify-between text-xs text-slate-600">
+                          <span>{item.label}</span>
+                          <strong className="text-slate-900">{item.val}%</strong>
+                        </div>
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                          <div
+                            className="h-full rounded-full transition-all"
+                            style={{
+                              backgroundColor: scoreColor(item.val),
+                              width: `${item.val}%`,
+                            }}
+                          />
+                        </div>
                       </div>
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                        <div
-                          className="h-full rounded-full transition-all"
-                          style={{
-                            backgroundColor: scoreColor(item.val),
-                            width: `${item.val}%`,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )}
 
                 {activeMatch.matchedKeywords.length > 0 && (
                   <div>
@@ -396,15 +445,15 @@ function MatchesContent() {
                   </div>
                 )}
 
-                <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+                <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-3">
                   <button
                     className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1.5 px-2.5')}
                     disabled={isRecalculating || activeJobFrozen}
-                    onClick={handleRecalculateActive}
+                    onClick={() => void handleRecalculateActive('classifier')}
                     title={
                       activeJobFrozen
                         ? 'Desvincule o currículo na vaga para recalcular'
-                        : 'Recalcular aderência'
+                        : 'Classificar usando somente o classificador'
                     }
                     type="button"
                   >
@@ -413,7 +462,33 @@ function MatchesContent() {
                     ) : (
                       <RefreshCw className="h-3.5 w-3.5" />
                     )}
-                    Recalcular
+                    Classificar
+                  </button>
+                  <button
+                    className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1.5 px-2.5')}
+                    disabled={isRecalculating || activeJobFrozen}
+                    onClick={() => void handleRecalculateActive('llm')}
+                    title={
+                      activeJobFrozen
+                        ? 'Desvincule o currículo na vaga para recalcular'
+                        : 'Gerar relatório usando somente o LLM'
+                    }
+                    type="button"
+                  >
+                    Relatório (LLM)
+                  </button>
+                  <button
+                    className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1.5 px-2.5')}
+                    disabled={isRecalculating || activeJobFrozen}
+                    onClick={() => void handleRecalculateActive('both')}
+                    title={
+                      activeJobFrozen
+                        ? 'Desvincule o currículo na vaga para recalcular'
+                        : 'Executar classificador e LLM juntos'
+                    }
+                    type="button"
+                  >
+                    Ambos
                   </button>
 
                   <Link
