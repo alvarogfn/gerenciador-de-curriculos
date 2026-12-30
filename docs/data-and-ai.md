@@ -24,16 +24,16 @@ função `upgrade()` explícita.
 
 ### Regras de repositório (`src/services/storage/`)
 
-- Toda leitura/escrita passa pelos repositórios (`resumeRepository.ts`,
-  `jobRepository.ts`, `snapshotRepository.ts`) e utilitários dedicados
-  (`fileExtractors.ts`, `localFolderSync.ts`, `masterResumeExport.ts`).
+- Toda leitura/escrita passa pelos repositórios (`resume-repository.ts`,
+  `job-repository.ts`, `snapshot-repository.ts`), hooks (`hooks.ts`) e
+  utilitários dedicados (`local-folder-sync.ts`, `master-resume-export.ts`).
 - **Listagens nunca carregam `binaryAssets`:** busque metadados em `resumes` e
   carregue blobs sob demanda apenas na visualização ou exportação.
 - **Vagas congeladas:** quando `job.appliedResumeId` está definido, mutações de
   reclassificação e desvinculação são bloqueadas por padrão; qualquer alteração
   exige confirmação explícita via `ConfirmDialog`.
-- **Snapshots de segurança:** toda edição por IA (`surgicalEditor.ts`) e toda
-  restauração de versão (`VersionHistoryPanel.tsx`) cria snapshot automático
+- **Snapshots de segurança:** toda edição por IA (`surgical-editor.ts`) e toda
+  restauração de versão (`version-history-panel.tsx`) cria snapshot automático
   antes de gravar a nova versão.
 
 ## 2. Camada de IA (`src/services/opencode/`)
@@ -46,16 +46,16 @@ Toda chamada à OpenCode API passa obrigatoriamente por `transport.ts` →
   regras de negócio.
 - **Validação estrita com Zod:** toda resposta JSON da IA entra como `unknown` e
   é validada por schema Zod antes de chegar à UI ou ao Dexie.
-- **Aterramento no Currículo Mestre:** `classifier.ts` e `surgicalEditor.ts`
+- **Aterramento no Currículo Mestre:** `classifier.ts` e `surgical-editor.ts`
   usam `masterProfile` (`id: 'default'`) como fonte factual de verdade para
   evitar invenção de experiências.
 - **Separação por caso de uso:**
   - `classifier.ts` — aderência %, geração de `ReviewRun` estruturado, cache por
     SHA-256 e bloqueio automático para vagas congeladas (`appliedResumeId`).
-  - `surgicalEditor.ts` — edição pontual consciente da seleção + snapshot
+  - `surgical-editor.ts` — edição pontual consciente da seleção + snapshot
     automático pré-edição.
-  - `templateTransfer.ts` — adaptação de esboços para o layout Typst escolhido.
-  - `jobResearch.ts` — pesquisa web estruturada (empresa, Glassdoor, LinkedIn e
+  - `template-transfer.ts` — adaptação de esboços para o layout Typst escolhido.
+  - `job-research.ts` — pesquisa web estruturada (empresa, Glassdoor, LinkedIn e
     entrevista).
 
 ## 3. Motor Typst, Editor e Acessibilidade (`libraries/typst` + `libraries/code-editor` + `src/features/typst-editor/`)
@@ -65,12 +65,13 @@ Toda chamada à OpenCode API passa obrigatoriamente por `transport.ts` →
 - **Proteção contra race condition:** cada compilação recebe um `compileId`
   monotônico; resultados com `compileId` obsoleto são descartados.
 - **Segurança de preview:** todo SVG retornado pelo compilador passa por
-  `DOMPurify` dentro de `TypstPreviewPane` antes de ser injetado no DOM.
+  `sanitizeSvg` (`src/utils/sanitize.ts`) dentro de `TypstPreviewPane` antes de
+  ser injetado no DOM.
 - **Acessibilidade de PDF:** manter compatibilidade com Tagged PDF (Typst >=
   0.14) e integrar o linter estático (`lintTypstAccessibility`) ao editor.
 - **Editor e diff:** CodeMirror 6 e `@codemirror/merge` ficam encapsulados em
-  `libraries/code-editor`; os adaptadores de domínio (`TypstCodeEditor.tsx`,
-  `InlineDiffController.tsx` e `VersionHistoryPanel.tsx`) permanecem em
+  `libraries/code-editor`; os adaptadores de domínio (`typst-code-editor/`,
+  `inline-diff-controller/` e `version-history-panel/`) permanecem em
   `src/features/typst-editor/`.
 - **Extração de documentos:** `.pdf`, `.docx`, `.md`, `.txt` e `.typ` ficam
   isolados em `libraries/document-extractor`.

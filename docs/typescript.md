@@ -24,11 +24,11 @@ Com `verbatimModuleSyntax: true`, tipos sempre usam `import type` /
 
 ```ts
 // ✗ mistura tipo com import de valor
-import { Resume, saveResume } from 'services/storage/resumeRepository';
+import { Resume, saveResume } from '@/services/storage/resume-repository';
 
 // ✓
-import type { Resume } from 'db/database';
-import { saveResume } from 'services/storage/resumeRepository';
+import type { Resume } from '@/db/database';
+import { saveResume } from '@/services/storage/resume-repository';
 ```
 
 Import relativo fica dentro da própria pasta; ao atravessar diretórios, prefira

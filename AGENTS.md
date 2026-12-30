@@ -34,8 +34,8 @@ Bibliotecas internas (`src/libraries/<lib>/`, importar **somente** via `'librari
 
 ## Regras inegociáveis
 
-- **Nomenclatura e componentes:** 100% `kebab-case` em `src/` (`unicorn/filename-case`). Uma subpasta por componente (`<nome>/<nome>.tsx`, `<nome>.spec.tsx` obrigatória, `styles.ts` com `cva`/`cx` quando houver variantes visuais).
-- **TypeScript:** `strict: true`, **zero `any`**, `import type` obrigatório. Dados externos entram como `unknown` e são validados com **Zod** (ou type guards como `isSupportedLocale`).
+- **Nomenclatura e componentes:** 100% `kebab-case` em `src/` (`unicorn/filename-case`). Uma subpasta por componente (`<nome>/<nome>.tsx`, `<nome>.spec.tsx` obrigatória, `styles.ts` com `cva`/`cx` quando houver variantes visuais). O `uno.config.ts` inclui `src/**/styles.ts` em `content.pipeline.include`.
+- **TypeScript e lint:** `strict: true`, **zero `any`**, `import type` obrigatório, ordenação alfabética (`perfectionist/*`) como erro. `react-perf/jsx-no-new-function-as-prop` é desligada globalmente para botões/formulários e imposta como `'error'` em `src/libraries/*/react/**`. Dados externos entram como `unknown` e são validados com **Zod** (ou type guards como `isSupportedLocale`).
 - **SSR:** APIs exclusivas do navegador (`window`, `document`, `indexedDB`, `Worker`, `localStorage`, `sessionStorage`) só dentro de `ClientOnly`, `useEffect` ou handlers.
 - **Encapsulamento:** não importe `@myriaddreamin/*`, `@codemirror/*`, `codemirror-lang-typst/*`, `pdfjs-dist` ou `mammoth` fora de sua biblioteca dona. Não importe `dompurify` fora de `src/utils/sanitize.ts`. Não importe `@/db/*` em `routes/`, `features/` ou `components/` (use `src/services/storage/hooks.ts`). Floating UI fica restrito a `src/components/ui/{modal-route-dialog,confirm-dialog,popover}/`.
 - **Segurança:** sanitize SVG/HTML via `sanitizeSvg`/`sanitizeHtml` (`@/utils/sanitize`) antes de injetar no DOM. Nunca commite chaves `oc_sk_*` ou `.env`.

@@ -2,9 +2,9 @@
 
 ## UnoCSS (`presetWind4`) e modo escuro
 
-- Configurado em `uno.config.ts` com `presetWind4({ dark: 'class', preflights: { reset: true } })`.
+- Configurado em `uno.config.ts` com `presetWind4({ dark: 'class', preflights: { reset: true } })` e `content.pipeline.include` incluindo `'src/**/styles.ts'` (essencial para que variantes em arquivos `.ts` sejam emitidas no CSS de produção).
 - Tokens semânticos de superfície definidos no tema (`surface-page`, `surface-preview` e variantes `dark`).
-- Utilitários compartilhados de baixo nível (ex.: `ui-focus`) ficam em `shortcuts`.
+- Utilitários compartilhados de baixo nível (`ui-focus`, `input-base`) ficam em `shortcuts`.
 - Prefira `rem` e tokens semânticos em `kebab-case`. Nunca monte nomes de classes dinamicamente.
 - Toda superfície, texto e borda deve suportar modo claro e escuro coerentemente.
 
@@ -45,7 +45,7 @@ import { buttonStyles } from './styles';
 <button className={cx(buttonStyles({ size, variant }), className)} />;
 ```
 
-Os primitivos base vivem em `src/components/ui/{button,badge,card}/`. Ao concluir a migração dos consumidores legados, shortcuts antigos de UI (`btn-*`, `card-surface`, `badge-base`) devem ser removidos do `uno.config.ts`, mantendo apenas utilitários de baixo nível como `ui-focus`.
+Os primitivos base vivem em `src/components/ui/{button,badge,card}/`. Todos os shortcuts legados de UI (`btn-*`, `card-surface`, `badge-base`) foram removidos do `uno.config.ts`; bibliotecas em `src/libraries/` usam utilitários standalone para manter o DAG limpo.
 
 ## Ícones
 

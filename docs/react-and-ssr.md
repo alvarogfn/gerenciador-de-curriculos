@@ -12,8 +12,8 @@ depende fortemente de APIs exclusivas do navegador (Dexie/IndexedDB, CodeMirror
   inicialização desprotegida de stores.
 - Qualquer subárvore dependente de navegador (editor Typst, diff inline, preview
   SVG, grafo bipartido, leituras de Dexie no mount) deve ficar envolvida por
-  `src/components/ui/ClientOnly.tsx` ou inicializada apenas em `useEffect`,
-  event handlers ou `clientLoader`/`clientAction`.
+  `src/components/ui/client-only/client-only.tsx` ou inicializada apenas em
+  `useEffect`, event handlers ou `clientLoader`/`clientAction`.
 
 ## Encapsulamento de bibliotecas de UI
 
@@ -21,7 +21,7 @@ Não reimplemente manualmente comportamentos já cobertos pelas bibliotecas da
 stack:
 
 - **Overlays, modais e popovers (`@floating-ui/react`):** usar exclusivamente
-  `ModalRouteDialog.tsx`, `ConfirmDialog.tsx` e `Popover.tsx` em
+  `modal-route-dialog/`, `confirm-dialog/` e `popover/` em
   `src/components/ui/`. Proibido usar Floating UI cru em rotas ou features e
   proibido criar modais com listeners globais manuais.
 - **Painéis redimensionáveis:** usar `react-resizable-panels` v4 (como no

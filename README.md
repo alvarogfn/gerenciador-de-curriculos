@@ -1,26 +1,30 @@
-# CurriculoTypst
+# Gerenciador de Currículos
 
-Gestor _local-first_ de currículos em **Typst** e acompanhamento de vagas com análise de aderência via **OpenCode**, rodando 100% no navegador.
+Gestor _local-first_ de currículos em **Typst** e acompanhamento de vagas com análise de aderência via **OpenCode**, rodando em **React Router v7 (SSR em Node.js)** com persistência no navegador (IndexedDB / Dexie v4).
 
-🔗 **Website (GitHub Pages):** https://alvarogfn.github.io/gerenciador-de-curriculos/
+🔗 **Produção (Railway):** https://gerenciador-de-curriculos-production.up.railway.app
 
 ## Principais Funcionalidades
 
-- **Biblioteca local de currículos (RF-1):** upload múltiplo de `.typ`, `.pdf`, `.docx`, `.md` e `.txt` com extração de texto client-side (`pdfjs-dist` com worker local e `mammoth`).
-- **Gestão de vagas (RF-2):** cadastro, filtros por status de candidatura (popover Floating UI) e notas.
-- **Classificador de aderência (RF-3, RF-10, RF-12):** percentual de match, palavras-chave presentes/ausentes e sugestões acionáveis via OpenCode (Decision Models + Chat Completions validado com Zod e cache SHA-256).
-- **Editor Typst + Preview PDF/UA-1 (RF-4, RF-8):** CodeMirror 6 (`codemirror-lang-typst/lezer`), compilação Typst WASM isolada em Web Worker, linter estático de acessibilidade (7 regras PDF/UA-1), preview SVG sanitizado com `DOMPurify`, impressão e exportação de PDF.
-- **Clonagem de esboço e edição pontual com IA (RF-5, RF-6):** transferência de conteúdo para um modelo Typst preservando o layout e revisão de alterações inline com `@codemirror/merge` (`unifiedMergeView`).
-- **Pesquisa sobre a empresa (RF-9):** dossiê estruturado (Glassdoor, LinkedIn, cultura e entrevista) com fontes clicáveis via OpenCode Web Search.
-- **Estúdio sob medida em 3 colunas (RF-11, RF-13):** vaga | editor Typst + prompt IA | preview + reavaliação de match e ação **Compilar e Salvar** (Dexie + pasta local via File System Access API quando suportada + download `curriculo-<vaga>.pdf`).
+- **Biblioteca local de currículos:** upload múltiplo de `.typ`, `.pdf`, `.docx`, `.md` e `.txt` com extração client-side (`pdfjs-dist` e `mammoth`).
+- **Currículo Mestre:** formulário estruturado usado como fonte factual para aterrar a IA e exportar em `.md`, `.pdf` e `.typ`.
+- **Gestão de vagas e congelamento:** cadastro, filtro por status, vinculação de currículo enviado (estado congelado com confirmação) e histórico de avaliações estruturadas.
+- **Classificador de aderência e revisão:** score %, palavras-chave presentes/ausentes e sugestões acionáveis via OpenCode (validado com Zod e cache SHA-256).
+- **Editor Typst + Preview:** CodeMirror 6 (`codemirror-lang-typst/lezer`), compilação Typst WASM isolada em Web Worker, linter de acessibilidade, preview SVG sanitizado (`@/utils/sanitize`), impressão e exportação de PDF.
+- **Edição pontual com IA e snapshots:** transferência de esboços para o layout escolhido, revisão inline com `@codemirror/merge` e histórico leve de versões reversíveis.
+- **Pesquisa sobre a empresa:** dossiê estruturado (Glassdoor, LinkedIn e entrevista) via OpenCode Web Search.
+- **Estúdio sob medida em 3 colunas:** vaga | editor Typst + prompt IA | preview + reavaliação de match e ação **Compilar e Salvar**.
+- **Grafo de aderência (`/matches`):** visualização bipartida SVG interativa currículo ↔ vaga.
+- **Internacionalização (`pt`/`en`):** detecção automática no SSR (`Cookie` → `Accept-Language` → `"pt"`) sem prefixo de rota, com troca instantânea no header.
 - **Backup portátil:** exportação e importação JSON de toda a biblioteca local.
 
 ## Stack Tecnológica
 
-- **UI & Roteamento:** React 19, TypeScript strict, Vite, UnoCSS (`presetWind4`), `react-router` v7 (`HashRouter` + `backgroundLocation`), `react-resizable-panels` v4, Floating UI.
+- **UI & Roteamento:** React 19, TypeScript strict, React Router v7 (SSR em Node.js), Vite, UnoCSS (`presetWind4`, `dark: 'class'`, `@iconify-json/material-symbols`), `cva`/`cx` (`cva@1.0.0-beta.12`), `react-resizable-panels` v4, Floating UI.
 - **Persistência:** Dexie v4 (IndexedDB) + File System Access API (com fallback para download de Blob).
 - **Editor & Compilação:** CodeMirror 6, `@codemirror/merge`, `@myriaddreamin/typst.ts@0.8.0-rc4` em Web Worker.
-- **Extração & Segurança:** `pdfjs-dist`, `mammoth`, `DOMPurify`, `Zod`.
+- **Qualidade & Testes:** `oxlint` (`eslint-plugin-perfectionist`, `react-perf`, `jsx-a11y`, `unicorn`), `oxfmt`, `commitlint`, `lefthook`, Vitest Browser Mode (Chromium real).
+- **Deploy:** Docker multi-stage no Railway (`sleepApplication: true`, healthcheck em `/health`, proxy anti-CORS em `/api/opencode/*`).
 
 ## Rodando Localmente
 
@@ -29,15 +33,18 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-O servidor local do Vite inclui o proxy anti-CORS `/__opencode` → `https://opencode.ai`.
-
-### Outros Comandos
+### Verificação
 
 ```bash
-pnpm exec tsc --noEmit   # Type-check
-pnpm test                # Testes unitários (Vitest)
-pnpm lint                # ESLint
-pnpm build               # Build de produção
+pnpm fmt:check      # Verifica formatação (oxfmt)
+pnpm lint           # Lint e regras de arquitetura (oxlint)
+pnpm typecheck      # react-router typegen + tsc multi-alvo
+pnpm test:run       # Testes unitários e de componentes (Chromium real)
+pnpm test:visual    # Snapshots visuais isolados (toMatchScreenshot)
+pnpm build          # Build de produção (client + SSR)
+pnpm check          # Executa fmt:check, lint, typecheck, test:run e build
 ```
 
-> **Nota sobre IA no GitHub Pages:** como o GitHub Pages é hospedagem estática pura e a API pública da OpenCode omite cabeçalhos CORS nas respostas efetivas, os recursos locais (editor Typst, compilação WASM, PDF, upload, IndexedDB e backup) funcionam diretamente no site. Para usar IA/pesquisa web no GitHub Pages, configure o modo `custom-proxy` nas Configurações apontando para um micro-proxy _stateless_ próprio.
+## Documentação
+
+Consulte [AGENTS.md](AGENTS.md) e o índice técnico em `docs/` para regras de arquitetura, fronteiras de módulo (`src/libraries/`), estilização, i18n, SSR e testes.
