@@ -117,14 +117,17 @@ export default defineConfig({
                 message: "Importe render exclusivamente de '@/test/tools'.",
                 name: 'vitest-browser-react',
               },
+            ],
+            patterns: [
+              ...DEEP_LIBRARY_IMPORT_PATTERNS,
+              ...ENCAPSULATED_EXTERNAL_PATTERNS,
               {
-                importNames: ['describe', 'expect', 'it', 'test', 'beforeEach', 'afterEach'],
+                allowImportNames: ['vi'],
+                group: ['vitest'],
                 message:
                   "Importe primitivos de teste de '@/test/tools'; use 'vitest' apenas para 'vi'.",
-                name: 'vitest',
               },
             ],
-            patterns: [...DEEP_LIBRARY_IMPORT_PATTERNS, ...ENCAPSULATED_EXTERNAL_PATTERNS],
           },
         ],
       },

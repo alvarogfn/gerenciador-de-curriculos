@@ -1,7 +1,7 @@
 import { createInstance, type i18n } from 'i18next';
 import type { ReactNode } from 'react';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
-import { afterEach, beforeEach, describe, expect, it, test } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import {
   render as browserRender,
@@ -38,4 +38,16 @@ async function render(
   return browserRender(ui, { ...options, wrapper: Wrapper });
 }
 
-export { afterEach, beforeEach, describe, expect, it, page, render, test, userEvent };
+export {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  page,
+  render,
+  test,
+  userEvent,
+};
