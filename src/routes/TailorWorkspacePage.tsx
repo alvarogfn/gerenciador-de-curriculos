@@ -1,4 +1,3 @@
-import { useLiveQuery } from 'dexie-react-hooks';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -11,7 +10,6 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { Group, Panel, Separator } from 'react-resizable-panels';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
-import { db } from '@/db/database';
 import { compileAndSaveTailoredResume } from '@/features/tailor/compileAndSave';
 import { ReevaluateMatchBar } from '@/features/tailor/ReevaluateMatchBar';
 import { TailorPromptBar } from '@/features/tailor/TailorPromptBar';
@@ -27,6 +25,7 @@ import { TypstCodeEditor } from '@/features/typst-editor/TypstCodeEditor';
 import { VersionHistoryPanel } from '@/features/typst-editor/VersionHistoryPanel';
 import { applySurgicalTypstEdit } from '@/services/opencode/surgicalEditor';
 import { buildTypstFromPlainText } from 'libraries/document-extractor';
+import { useJob, useMatchesByJob, useResumes } from '@/services/storage/hooks';
 import { createSnapshot } from '@/services/storage/snapshotRepository';
 import { STARTER_TEMPLATES } from '@/services/typst/templates/accessibleStarter';
 import type { MatchEvaluation, ResumeDocument, ResumeSnapshot } from '@/types/domain';
@@ -36,15 +35,9 @@ export function TailorWorkspacePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  const job = useLiveQuery(() => (jobId ? db.jobs.get(jobId) : undefined), [jobId]);
-  const resumes =
-    useLiveQuery(
-      async () => (await db.resumes.toArray()).sort((a, b) => b.updatedAt - a.updatedAt),
-      [],
-    ) ?? [];
-  const cachedMatches =
-    useLiveQuery(() => (jobId ? db.matches.where('jobId').equals(jobId).toArray() : []), [jobId]) ??
-    [];
+  const job = useJob(jobId);
+  const resumes = useResumes();
+  const cachedMatches = useMatchesByJob(jobId);
 
   const baseResumeId = searchParams.get('baseResumeId') ?? resumes[0]?.id ?? '';
   const baseResume: ResumeDocument | undefined =

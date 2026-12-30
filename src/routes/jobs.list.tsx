@@ -1,22 +1,13 @@
-import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '@/db/database';
 import { JobColumn } from '@/features/dashboard/JobColumn';
+import { useJobs, useMatches, useResumes } from '@/services/storage/hooks';
 
 export default function JobsListRoute() {
-  const jobs =
-    useLiveQuery(
-      async () => (await db.jobs.toArray()).sort((a, b) => b.updatedAt - a.updatedAt),
-      [],
-    ) ?? [];
-  const resumes =
-    useLiveQuery(
-      async () => (await db.resumes.toArray()).sort((a, b) => b.updatedAt - a.updatedAt),
-      [],
-    ) ?? [];
-  const matches = useLiveQuery(() => db.matches.toArray(), []) ?? [];
+  const jobs = useJobs();
+  const resumes = useResumes();
+  const matches = useMatches();
 
   return (
-    <div className="page-container flex h-full flex-col overflow-hidden">
+    <div className="page-container h-full">
       <JobColumn jobs={jobs} resumes={resumes} matches={matches} variant="page" />
     </div>
   );

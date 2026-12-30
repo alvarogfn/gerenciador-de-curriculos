@@ -1,9 +1,8 @@
-import { useLiveQuery } from 'dexie-react-hooks';
 import { ArrowLeft, ExternalLink, Wand2 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { db } from '@/db/database';
 import { JobMatchRanking } from '@/features/jobs/JobMatchRanking';
 import { JobResearchPanel } from '@/features/jobs/JobResearchPanel';
+import { useJob, useMatchesByJob, useResearchReport, useResumes } from '@/services/storage/hooks';
 import { updateJobStatus } from '@/services/storage/jobRepository';
 import { APPLICATION_STATUS_META, type ApplicationStatus } from '@/types/domain';
 
@@ -17,14 +16,10 @@ export function JobModalRoute(_props: JobModalRouteProps) {
   const { jobId } = useParams<{ jobId: string }>();
   const navigate = useNavigate();
 
-  const job = useLiveQuery(() => (jobId ? db.jobs.get(jobId) : undefined), [jobId]);
-  const resumes =
-    useLiveQuery(
-      async () => (await db.resumes.toArray()).sort((a, b) => b.updatedAt - a.updatedAt),
-      [],
-    ) ?? [];
-  const matches = useLiveQuery(() => (jobId ? db.matches.where('jobId').equals(jobId).toArray() : []), [jobId]) ?? [];
-  const report = useLiveQuery(() => (jobId ? db.researchReports.get(jobId) : undefined), [jobId]);
+  const job = useJob(jobId);
+  const resumes = useResumes();
+  const matches = useMatchesByJob(jobId);
+  const report = useResearchReport(jobId);
 
   if (!job) {
     return (
@@ -51,7 +46,11 @@ export function JobModalRoute(_props: JobModalRouteProps) {
       {/* Page Header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
-          <Link to="/jobs" className="btn-ghost p-1.5 mt-0.5 shrink-0" aria-label="Voltar para vagas">
+          <Link
+            to="/jobs"
+            className="btn-ghost p-1.5 mt-0.5 shrink-0"
+            aria-label="Voltar para vagas"
+          >
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div className="min-w-0">

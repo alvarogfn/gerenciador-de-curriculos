@@ -1,20 +1,7 @@
-import { useLiveQuery } from 'dexie-react-hooks';
-import {
-  Camera,
-  Clock,
-  GitCompare,
-  History,
-  RotateCcw,
-  Sparkles,
-  Trash2,
-  X,
-} from 'lucide-react';
+import { Camera, Clock, GitCompare, History, RotateCcw, Sparkles, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
-import { db } from '@/db/database';
-import {
-  createSnapshot,
-  deleteSnapshot,
-} from '@/services/storage/snapshotRepository';
+import { useSnapshots } from '@/services/storage/hooks';
+import { createSnapshot, deleteSnapshot } from '@/services/storage/snapshotRepository';
 import type { ResumeSnapshot, SnapshotSource } from '@/types/domain';
 
 export interface VersionHistoryPanelProps {
@@ -55,11 +42,7 @@ export function VersionHistoryPanel({
   const [label, setLabel] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const snapshots =
-    useLiveQuery(async () => {
-      const all = await db.snapshots.where('resumeId').equals(resumeId).toArray();
-      return all.sort((a, b) => b.createdAt - a.createdAt);
-    }, [resumeId]) ?? [];
+  const snapshots = useSnapshots(resumeId);
 
   const handleSaveSnapshot = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -109,11 +92,7 @@ export function VersionHistoryPanel({
           value={label}
           onChange={(e) => setLabel(e.target.value)}
         />
-        <button
-          type="submit"
-          className="btn-primary w-full py-1.5 text-xs"
-          disabled={saving}
-        >
+        <button type="submit" className="btn-primary w-full py-1.5 text-xs" disabled={saving}>
           <Camera className="h-3.5 w-3.5" />
           {saving ? 'Salvando…' : 'Salvar Snapshot Agora'}
         </button>

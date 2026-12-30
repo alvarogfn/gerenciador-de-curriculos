@@ -1,4 +1,4 @@
-import { db } from '@/db/database';
+import { attachPdfAssetToResume } from '@/services/storage/hooks';
 import { downloadBlob, writeFileToConnectedFolder } from '@/services/storage/localFolderSync';
 import {
   buildTailoredFileBaseName,
@@ -46,13 +46,7 @@ export async function compileAndSaveTailoredResume(params: {
   });
 
   const pdfAssetId = `asset-${resume.id}`;
-  await db.binaryAssets.put({
-    id: pdfAssetId,
-    mimeType: 'application/pdf',
-    blob: pdfBlob,
-    updatedAt: Date.now(),
-  });
-  await db.resumes.update(resume.id, { pdfAssetId });
+  await attachPdfAssetToResume(resume.id, pdfAssetId, pdfBlob);
 
   // Attempt direct write to connected OS directory (Chromium FSA API)
   let savedToLocalFolder: boolean;

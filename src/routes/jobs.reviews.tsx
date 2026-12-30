@@ -1,4 +1,3 @@
-import { useLiveQuery } from 'dexie-react-hooks';
 import {
   ArrowLeft,
   ArrowRight,
@@ -13,8 +12,8 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { db } from '@/db/database';
 import { evaluateResumeJobMatchDetailed } from '@/services/opencode/classifier';
+import { useJob, useResume, useReviewRuns } from '@/services/storage/hooks';
 
 function scoreBadgeClass(score: number): string {
   if (score >= 80) {
@@ -32,18 +31,9 @@ export default function JobResumeReviewsRoute() {
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const job = useLiveQuery(() => (jobId ? db.jobs.get(jobId) : undefined), [jobId]);
-  const resume = useLiveQuery(() => (resumeId ? db.resumes.get(resumeId) : undefined), [resumeId]);
-  const runs = useLiveQuery(
-    async () => {
-      if (!jobId || !resumeId) return [];
-      const all = await db.reviewRuns.toArray();
-      return all
-        .filter((r) => r.jobId === jobId && r.resumeId === resumeId)
-        .sort((a, b) => b.evaluatedAt - a.evaluatedAt);
-    },
-    [jobId, resumeId],
-  );
+  const job = useJob(jobId);
+  const resume = useResume(resumeId);
+  const runs = useReviewRuns(jobId, resumeId);
 
   const handleRunNewReview = async () => {
     if (!job || !resume) return;

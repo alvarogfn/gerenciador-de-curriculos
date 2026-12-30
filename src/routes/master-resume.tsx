@@ -1,4 +1,3 @@
-import { useLiveQuery } from 'dexie-react-hooks';
 import {
   BookOpen,
   Briefcase,
@@ -22,7 +21,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { ClientOnly } from '@/components/ui/ClientOnly';
-import { db } from '@/db/database';
+import { saveMasterProfile, useMasterProfile } from '@/services/storage/hooks';
 import { downloadBlob } from '@/services/storage/localFolderSync';
 import {
   buildMarkdownFromMasterResume,
@@ -48,7 +47,7 @@ function arrayToLines(items: string[]): string {
 
 function MasterResumeContent() {
   const navigate = useNavigate();
-  const stored = useLiveQuery(() => db.masterProfile.get('default'), []);
+  const stored = useMasterProfile();
   const [profile, setProfile] = useState<MasterResumeProfile>(createEmptyMasterProfile);
   const [hydrated, setHydrated] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -89,7 +88,7 @@ function MasterResumeContent() {
         id: 'default',
         updatedAt: Date.now(),
       };
-      await db.masterProfile.put(next);
+      await saveMasterProfile(next);
       setProfile(next);
       showMsg('ok', 'Currículo mestre salvo com sucesso.');
     } catch (err) {
@@ -132,7 +131,7 @@ function MasterResumeContent() {
     setFeedback(null);
     try {
       const next: MasterResumeProfile = { ...profile, id: 'default', updatedAt: Date.now() };
-      await db.masterProfile.put(next);
+      await saveMasterProfile(next);
       const typstCode = buildTypstFromMasterResume(next);
       const title = next.fullName.trim()
         ? `Currículo Mestre — ${next.fullName.trim()}`

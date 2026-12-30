@@ -1,4 +1,3 @@
-import { useLiveQuery } from 'dexie-react-hooks';
 import {
   Briefcase,
   FileBarChart2,
@@ -15,15 +14,15 @@ import { Link, useNavigate } from 'react-router';
 import { BipartiteGraph, type BipartiteEdge, type BipartiteNode } from 'libraries/bipartite-graph';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { ClientOnly } from '@/components/ui/ClientOnly';
-import { db } from '@/db/database';
 import { evaluateResumeJobMatch } from '@/services/opencode/classifier';
+import { useJobs, useMatches, useResumes } from '@/services/storage/hooks';
 import { isJobFrozen } from '@/services/storage/jobRepository';
 import type { MatchEvaluation } from '@/types/domain';
 
 function scoreColor(score: number): string {
-  if (score >= 80) return '#059669'; // emerald-600
-  if (score >= 60) return '#d97706'; // amber-600
-  return '#e11d48'; // rose-600
+  if (score >= 80) return '#059669';
+  if (score >= 60) return '#d97706';
+  return '#e11d48';
 }
 
 function scoreBadgeClass(score: number): string {
@@ -34,17 +33,9 @@ function scoreBadgeClass(score: number): string {
 
 function MatchesContent() {
   const navigate = useNavigate();
-  const resumes =
-    useLiveQuery(
-      async () => (await db.resumes.toArray()).sort((a, b) => b.updatedAt - a.updatedAt),
-      [],
-    ) ?? [];
-  const jobs =
-    useLiveQuery(
-      async () => (await db.jobs.toArray()).sort((a, b) => b.updatedAt - a.updatedAt),
-      [],
-    ) ?? [];
-  const matches = useLiveQuery(() => db.matches.toArray(), []) ?? [];
+  const resumes = useResumes();
+  const jobs = useJobs();
+  const matches = useMatches();
 
   const [minScore, setMinScore] = useState(0);
   const [selectedResumeId, setSelectedResumeId] = useState<string | null>(null);

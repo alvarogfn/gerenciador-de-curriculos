@@ -31,8 +31,31 @@ export default defineConfig({
   ignorePatterns: ['build/**', 'dist/**', '.react-router/**', 'coverage/**', 'docs/**'],
   overrides: [
     {
+      files: [
+        'src/routes/**/*.{ts,tsx}',
+        'src/features/**/*.{ts,tsx}',
+        'src/components/**/*.{ts,tsx}',
+      ],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              ...DEEP_LIBRARY_IMPORT_PATTERNS,
+              ...ENCAPSULATED_EXTERNAL_PATTERNS,
+              {
+                group: ['@/db/*', '@/db'],
+                message:
+                  'Componentes e rotas não acessam Dexie diretamente. Use hooks/repositórios em src/services/storage/.',
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
       files: ['src/**/*.ts', 'src/**/*.tsx'],
-      excludeFiles: ['src/libraries/**'],
+      excludeFiles: ['src/libraries/**', 'src/routes/**', 'src/features/**', 'src/components/**'],
       rules: {
         'no-restricted-imports': [
           'error',

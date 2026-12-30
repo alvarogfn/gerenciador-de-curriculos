@@ -1,9 +1,8 @@
-import { useLiveQuery } from 'dexie-react-hooks';
 import { ArrowLeft, FileCode2, Loader2, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { db } from '@/db/database';
 import { transferDraftIntoTemplate } from '@/services/opencode/templateTransfer';
+import { useResumes } from '@/services/storage/hooks';
 import { createResumeFromTemplate } from '@/services/storage/resumeRepository';
 import { STARTER_TEMPLATES } from '@/services/typst/templates/accessibleStarter';
 
@@ -12,7 +11,7 @@ export default function ResumesCreateRoute() {
   const [searchParams] = useSearchParams();
   const initialMode = searchParams.get('mode') === 'draft' ? 'draft' : 'template';
 
-  const resumes = useLiveQuery(() => db.resumes.toArray(), []) ?? [];
+  const resumes = useResumes();
   const typstResumes = resumes.filter((r) => r.typstCode.trim().length > 0);
   const draftResumes = resumes.filter((r) => r.plainTextCache.trim().length > 0);
 
@@ -143,7 +142,10 @@ export default function ResumesCreateRoute() {
       <form onSubmit={handleSubmit} className="card-surface p-5 space-y-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="resume-create-title" className="block text-xs font-medium text-slate-700 mb-1">
+            <label
+              htmlFor="resume-create-title"
+              className="block text-xs font-medium text-slate-700 mb-1"
+            >
               Título do currículo
             </label>
             <input
@@ -156,7 +158,10 @@ export default function ResumesCreateRoute() {
             />
           </div>
           <div>
-            <label htmlFor="resume-create-tags" className="block text-xs font-medium text-slate-700 mb-1">
+            <label
+              htmlFor="resume-create-tags"
+              className="block text-xs font-medium text-slate-700 mb-1"
+            >
               Tags (separadas por vírgula)
             </label>
             <input
@@ -171,7 +176,10 @@ export default function ResumesCreateRoute() {
         </div>
 
         <div>
-          <label htmlFor="resume-create-template" className="block text-xs font-medium text-slate-700 mb-1">
+          <label
+            htmlFor="resume-create-template"
+            className="block text-xs font-medium text-slate-700 mb-1"
+          >
             Modelo / Design Base
           </label>
           <select
@@ -202,7 +210,10 @@ export default function ResumesCreateRoute() {
         {mode === 'draft' && (
           <div className="space-y-3 border-t border-slate-100 pt-4">
             <div>
-              <label htmlFor="resume-create-draft" className="block text-xs font-medium text-slate-700 mb-1">
+              <label
+                htmlFor="resume-create-draft"
+                className="block text-xs font-medium text-slate-700 mb-1"
+              >
                 Esboço importado (opcional)
               </label>
               <select
@@ -220,7 +231,10 @@ export default function ResumesCreateRoute() {
               </select>
             </div>
             <div>
-              <label htmlFor="resume-create-text" className="block text-xs font-medium text-slate-700 mb-1">
+              <label
+                htmlFor="resume-create-text"
+                className="block text-xs font-medium text-slate-700 mb-1"
+              >
                 Ou cole o conteúdo do esboço
               </label>
               <textarea
@@ -253,7 +267,11 @@ export default function ResumesCreateRoute() {
               </>
             ) : (
               <>
-                {mode === 'draft' ? <Sparkles className="h-4 w-4" /> : <FileCode2 className="h-4 w-4" />}
+                {mode === 'draft' ? (
+                  <Sparkles className="h-4 w-4" />
+                ) : (
+                  <FileCode2 className="h-4 w-4" />
+                )}
                 {mode === 'draft' ? 'Gerar Currículo' : 'Criar e Editar'}
               </>
             )}

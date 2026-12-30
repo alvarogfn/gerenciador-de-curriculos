@@ -1,4 +1,3 @@
-import { useLiveQuery } from 'dexie-react-hooks';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -13,7 +12,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { db } from '@/db/database';
+import { useJob, useResume, useReviewRun } from '@/services/storage/hooks';
 
 function scoreColor(score: number): string {
   if (score >= 80) return '#059669';
@@ -63,9 +62,9 @@ export default function JobResumeReviewDetailRoute() {
   const { jobId, resumeId, reviewId } = useParams();
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const job = useLiveQuery(() => (jobId ? db.jobs.get(jobId) : undefined), [jobId]);
-  const resume = useLiveQuery(() => (resumeId ? db.resumes.get(resumeId) : undefined), [resumeId]);
-  const run = useLiveQuery(() => (reviewId ? db.reviewRuns.get(reviewId) : undefined), [reviewId]);
+  const job = useJob(jobId);
+  const resume = useResume(resumeId);
+  const run = useReviewRun(reviewId);
 
   const handleCopyPrompt = async (id: string, prompt: string) => {
     try {

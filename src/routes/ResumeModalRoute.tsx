@@ -1,4 +1,3 @@
-import { useLiveQuery } from 'dexie-react-hooks';
 import {
   ArrowLeft,
   Camera,
@@ -15,7 +14,6 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { Group, Panel, Separator } from 'react-resizable-panels';
 import { Link, useParams } from 'react-router';
-import { db } from '@/db/database';
 import {
   getTypstEngine,
   lintTypstAccessibility,
@@ -28,6 +26,7 @@ import { TypstCodeEditor } from '@/features/typst-editor/TypstCodeEditor';
 import { VersionHistoryPanel } from '@/features/typst-editor/VersionHistoryPanel';
 import { applySurgicalTypstEdit } from '@/services/opencode/surgicalEditor';
 import { buildTypstFromPlainText } from 'libraries/document-extractor';
+import { useBinaryAsset, useResume } from '@/services/storage/hooks';
 import { updateResumeTypstCode } from '@/services/storage/resumeRepository';
 import { createSnapshot } from '@/services/storage/snapshotRepository';
 import { STARTER_TEMPLATES } from '@/services/typst/templates/accessibleStarter';
@@ -40,11 +39,8 @@ export interface ResumeModalRouteProps {
 export function ResumeModalRoute(_props: ResumeModalRouteProps) {
   const { resumeId } = useParams<{ resumeId: string }>();
 
-  const resume = useLiveQuery(() => (resumeId ? db.resumes.get(resumeId) : undefined), [resumeId]);
-  const pdfAsset = useLiveQuery(
-    () => (resume?.pdfAssetId ? db.binaryAssets.get(resume.pdfAssetId) : undefined),
-    [resume?.pdfAssetId],
-  );
+  const resume = useResume(resumeId);
+  const pdfAsset = useBinaryAsset(resume?.pdfAssetId);
 
   const [title, setTitle] = useState('');
   const [code, setCode] = useState('');
