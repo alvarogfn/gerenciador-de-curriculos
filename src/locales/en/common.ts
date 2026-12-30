@@ -24,6 +24,13 @@ export const commonEn = {
     unexpectedDetails: 'An error occurred while loading this page.',
     unexpectedTitle: 'Unexpected error',
   },
+  footer: {
+    githubLabel: 'Open source on GitHub',
+    license: 'MIT License',
+    linkedinLabel: 'LinkedIn',
+    madeBy: 'Made by',
+    openSource: 'Open source',
+  },
   header: {
     backup: 'Backup',
     backupExported: 'Backup exported.',

@@ -21,6 +21,13 @@ export const commonPt = {
     unexpectedDetails: 'Ocorreu um erro ao carregar esta página.',
     unexpectedTitle: 'Erro inesperado',
   },
+  footer: {
+    githubLabel: 'Código aberto no GitHub',
+    license: 'Licença MIT',
+    linkedinLabel: 'LinkedIn',
+    madeBy: 'Feito por',
+    openSource: 'Open source',
+  },
   header: {
     backup: 'Backup',
     backupExported: 'Backup exportado.',

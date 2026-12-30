@@ -15,6 +15,7 @@ import {
   type LinksFunction,
   type MetaFunction,
 } from 'react-router';
+import { AppFooter } from '@/components/layout/app-footer/app-footer';
 import { DownloadProgressBanner } from '@/components/layout/download-progress-banner/download-progress-banner';
 import { ClientOnly } from '@/components/ui/client-only/client-only';
 import { DEFAULT_LOCALE, isSupportedLocale } from '@/i18n/locale';
@@ -75,12 +76,15 @@ export function Layout({ children }: { readonly children: ReactNode }): ReactNod
 
 export default function App(): ReactNode {
   return (
-    <>
-      <Outlet />
+    <div className="flex min-h-screen flex-col">
+      <div className="flex flex-1 flex-col">
+        <Outlet />
+      </div>
+      <AppFooter />
       <ClientOnly>
         <DownloadProgressBanner />
       </ClientOnly>
-    </>
+    </div>
   );
 }
 
