@@ -4,9 +4,10 @@ import {
   createLinkedAbortController,
   registerCloudLlmController,
 } from '@/services/ai/cloud-abort-registry';
+import { routeGenerate } from '@/services/ai/hybrid-router';
 import { useSettingsStore } from '@/stores/settings-store';
 import type { JobPosting, JobResearchReport } from '@/types/domain';
-import { extractJsonFromText, opencodeChatCompletion, opencodeFetch } from './transport';
+import { extractJsonFromText, opencodeFetch } from './transport';
 
 const WebSearchItemSchema = z.object({
   content: z.string().optional().default(''),
@@ -143,14 +144,15 @@ export async function researchJobPosting(
         .join('\n\n'),
     ].join('\n');
 
-    const raw = await opencodeChatCompletion({
-      model: settings.llmModel,
-      system,
-      temperature: 0.2,
-      user,
+    const response = await routeGenerate({
+      messages: [
+        { content: system, role: 'system' },
+        { content: user, role: 'user' },
+      ],
+      signal: controller.signal,
     });
 
-    const parsed = ResearchReportContentSchema.parse(extractJsonFromText(raw));
+    const parsed = ResearchReportContentSchema.parse(extractJsonFromText(response.text));
 
     const report: JobResearchReport = {
       id: job.id,

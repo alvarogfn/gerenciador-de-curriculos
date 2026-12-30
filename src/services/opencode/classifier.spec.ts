@@ -3,10 +3,15 @@ import { describe, expect, it } from '@/test/tools';
 import type { JobPosting, ResumeDocument } from '@/types/domain';
 import { evaluateResumeJobMatchDetailed } from './classifier';
 
-vi.mock('./transport', () => ({
-  extractJsonFromText: (text: string) => JSON.parse(text),
-  opencodeChatCompletion: vi.fn().mockResolvedValue(
-    JSON.stringify({
+vi.mock('@/services/ai/hybrid-router', () => ({
+  buildMatchExecutionSignature: () => 'webgpu::local-webgpu::test-cls',
+  routeClassify: vi.fn().mockRejectedValue(new Error('Classifier mocked off')),
+  routeGenerate: vi.fn().mockResolvedValue({
+    backend: 'webgpu',
+    latencyMs: 5,
+    modelId: 'test-llm',
+    provider: 'local-webgpu',
+    text: JSON.stringify({
       breakdown: {
         domainMatch: 80,
         experienceMatch: 85,
@@ -26,8 +31,7 @@ vi.mock('./transport', () => ({
       suggestions: [],
       verdictSummary: 'Boa aderência técnica.',
     }),
-  ),
-  opencodeFetch: vi.fn().mockRejectedValue(new Error('Decision endpoint mocked off')),
+  }),
 }));
 
 const sampleResume: ResumeDocument = {
@@ -63,7 +67,7 @@ describe('evaluateResumeJobMatchDetailed', () => {
     );
   });
 
-  it('validates AI JSON response with Zod and stores ReviewRun', async () => {
+  it('routes evaluation through hybrid-router and stores ReviewRun', async () => {
     const openJob: JobPosting = {
       company: 'Acme',
       createdAt: 1,

@@ -1,10 +1,9 @@
 import { db } from '@/db/database';
+import { routeGenerate } from '@/services/ai/hybrid-router';
 import {
   formatMasterResumeForAI,
   hasMasterProfileContent,
 } from '@/services/storage/master-resume-export';
-import { useSettingsStore } from '@/stores/settings-store';
-import { opencodeChatCompletion } from './transport';
 
 export const TYPST_ACCESSIBILITY_PROMPT_RULES = [
   '1. Inclua #set document(title: "...", author: "...") no topo.',
@@ -30,15 +29,15 @@ export function extractPreamble(templateTypst: string): string {
 }
 
 /**
- * RF-5: Reads a raw resume draft (PDF/DOCX/MD/TXT extracted text) and generates
- * a new Typst document preserving the design/preamble of a selected template resume.
+ * RF-5: Reads a raw resume draft and generates a new Typst document preserving
+ * the design/preamble of a selected template resume.
+ * Routes strictly through HybridAIRouter (`routeGenerate`).
  */
 export async function transferDraftIntoTemplate(params: {
   draftText: string;
   targetTitle?: string;
   templateTypstCode: string;
 }): Promise<string> {
-  const settings = useSettingsStore.getState();
   const preamble = extractPreamble(params.templateTypstCode);
   const masterProfile = await db.masterProfile.get('default');
   const masterContext =
@@ -71,12 +70,12 @@ export async function transferDraftIntoTemplate(params: {
     params.draftText,
   ].join('\n');
 
-  const raw = await opencodeChatCompletion({
-    model: settings.codingModel,
-    system,
-    temperature: 0.2,
-    user,
+  const result = await routeGenerate({
+    messages: [
+      { content: system, role: 'system' },
+      { content: user, role: 'user' },
+    ],
   });
 
-  return extractTypstCodeBlock(raw);
+  return extractTypstCodeBlock(result.text);
 }

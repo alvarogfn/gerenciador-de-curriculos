@@ -1,14 +1,19 @@
 import { z } from 'zod';
+import { zodToPortableJsonSchema } from 'libraries/ai-gateway';
 import { db } from '@/db/database';
+import {
+  buildMatchExecutionSignature,
+  routeClassify,
+  routeGenerate,
+} from '@/services/ai/hybrid-router';
 import {
   formatMasterResumeForAI,
   hasMasterProfileContent,
 } from '@/services/storage/master-resume-export';
-import { buildMatchExecutionSignature } from '@/services/ai/hybrid-router';
 import { computeContentHash } from '@/services/storage/resume-repository';
 import { useSettingsStore } from '@/stores/settings-store';
 import type { JobPosting, MatchEvaluation, ResumeDocument, ReviewRun } from '@/types/domain';
-import { extractJsonFromText, opencodeChatCompletion, opencodeFetch } from './transport';
+import { extractJsonFromText } from './transport';
 
 const StrengthSchema = z.object({
   category: z
@@ -45,34 +50,29 @@ const MatchResponseSchema = z.object({
   verdictSummary: z.string().optional().default(''),
 });
 
-async function tryDecisionModelScore(
-  job: JobPosting,
-  resumeText: string,
-  decisionModel: string,
-): Promise<null | number> {
+const MatchJsonSchema = zodToPortableJsonSchema(MatchResponseSchema);
+
+async function tryClassifierScore(job: JobPosting, resumeText: string): Promise<null | number> {
   try {
-    const res = await opencodeFetch('/inference/systemone/v1/systemone', {
-      body: JSON.stringify({
-        model: decisionModel,
-        questions: {
-          aderencia: {
-            question:
-              'Qual o nível de aderência técnica e de experiência do currículo para esta vaga (0 a 100)?',
-            type: 'score',
-          },
+    const result = await routeClassify({
+      labels: [
+        {
+          description: `${job.title} @ ${job.company}. ${job.description.slice(0, 2000)}`,
+          id: 'match',
+          label: 'Strong match for this job posting',
         },
-        state: `VAGA: ${job.title} @ ${job.company}\n${job.description.slice(0, 4000)}\n\nCURRICULO:\n${resumeText.slice(0, 6000)}`,
-      }),
-      method: 'POST',
+        {
+          description: 'Weak or unrelated fit for this job posting.',
+          id: 'mismatch',
+          label: 'Poor match for this job posting',
+        },
+      ],
+      multiLabel: true,
+      text: resumeText.slice(0, 4000),
     });
-    const data = (await res.json()) as Record<string, unknown>;
-    const rawScore =
-      (data as { answers?: { aderencia?: { score?: number } | number } }).answers?.aderencia ??
-      (data as { score?: number }).score;
-    const value = typeof rawScore === 'number' ? rawScore : rawScore?.score;
-    if (typeof value === 'number' && Number.isFinite(value)) {
-      const normalized = value <= 1 ? value * 100 : value;
-      return Math.max(0, Math.min(100, Math.round(normalized)));
+    const matchEntry = result.scores.find((s) => s.id === 'match');
+    if (matchEntry && Number.isFinite(matchEntry.score)) {
+      return Math.max(0, Math.min(100, Math.round(matchEntry.score * 100)));
     }
     return null;
   } catch {
@@ -125,7 +125,7 @@ export async function evaluateResumeJobMatchDetailed(
   const masterContext = useMaster && masterProfile ? formatMasterResumeForAI(masterProfile) : '';
 
   const settings = useSettingsStore.getState();
-  const decisionScore = await tryDecisionModelScore(job, resumeText, settings.decisionModel);
+  const decisionScore = await tryClassifierScore(job, resumeText);
   const outputLanguage = options.locale === 'en' ? 'inglês (en-US)' : 'português (pt-BR)';
 
   const systemPrompt = [
@@ -165,31 +165,43 @@ export async function evaluateResumeJobMatchDetailed(
     .filter(Boolean)
     .join('\n');
 
-  let raw = await opencodeChatCompletion({
-    model: settings.llmModel,
-    system: systemPrompt,
-    temperature: 0.1,
-    user: userPrompt,
+  const initialRes = await routeGenerate({
+    jsonSchema: MatchJsonSchema,
+    messages: [
+      { content: systemPrompt, role: 'system' },
+      { content: userPrompt, role: 'user' },
+    ],
+    schemaName: 'match_evaluation',
   });
 
   let parsed: z.infer<typeof MatchResponseSchema>;
   try {
-    parsed = MatchResponseSchema.parse(extractJsonFromText(raw));
+    parsed = MatchResponseSchema.parse(extractJsonFromText(initialRes.text));
   } catch {
-    raw = await opencodeChatCompletion({
-      model: settings.llmModel,
-      system:
-        'Corrija o texto a seguir para retornar APENAS JSON válido seguindo exatamente o schema solicitado.',
-      temperature: 0,
-      user: raw,
+    const fixRes = await routeGenerate({
+      jsonSchema: MatchJsonSchema,
+      messages: [
+        {
+          content:
+            'Corrija o texto a seguir para retornar APENAS JSON válido seguindo exatamente o schema solicitado.',
+          role: 'system',
+        },
+        { content: initialRes.text, role: 'user' },
+      ],
+      schemaName: 'match_evaluation',
     });
-    parsed = MatchResponseSchema.parse(extractJsonFromText(raw));
+    parsed = MatchResponseSchema.parse(extractJsonFromText(fixRes.text));
   }
 
   const finalScore = decisionScore !== null ? decisionScore : Math.round(parsed.scorePercent);
   const now = Date.now();
+  const llmLabel = settings.ai.local.enableLocalLlm
+    ? `webgpu:${settings.ai.local.llmModelId}`
+    : `${settings.ai.api.llmProvider}:${settings.ai.api.llmModelId}`;
   const modelUsed =
-    decisionScore !== null ? `${settings.decisionModel} + ${settings.llmModel}` : settings.llmModel;
+    decisionScore !== null
+      ? `${settings.ai.local.enableLocalClassifier ? `webgpu:${settings.ai.local.classifierModelId}` : settings.ai.api.classifierProvider} + ${llmLabel}`
+      : llmLabel;
 
   const suggestions = parsed.suggestions.map((s, idx) => ({
     ...s,
