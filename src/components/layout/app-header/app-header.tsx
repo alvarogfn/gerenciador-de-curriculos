@@ -28,13 +28,11 @@ import {
 } from '@/services/storage/local-folder-sync';
 import { useSettingsStore } from '@/stores/settings-store';
 import { LanguageSwitcher } from '../language-switcher/language-switcher';
-import { SettingsDialog } from '../settings-dialog/settings-dialog';
 import { ThemeToggle } from '../theme-toggle/theme-toggle';
 
 export function AppHeader() {
   const { t } = useTranslation('common');
   const apiKey = useSettingsStore((s) => s.apiKey);
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [folderStatus, setFolderStatus] = useState<FolderStatus>({
     folderName: null,
     permission: 'none',
@@ -205,16 +203,15 @@ export function AppHeader() {
               type="file"
             />
 
-            <button
-              className={`${buttonStyles({ variant: 'secondary' })} text-xs py-1.5 ${
+            <Link
+              className={`${buttonStyles({ variant: 'secondary' })} text-xs py-1.5 no-underline ${
                 apiKey ? 'border-teal-300 bg-teal-50/60 text-teal-900' : ''
               }`}
-              onClick={() => setSettingsOpen(true)}
-              type="button"
+              to="/settings"
             >
               <Settings className="h-3.5 w-3.5" />
-              {apiKey ? t('header.opencodeConnected') : t('header.configureOpencode')}
-            </button>
+              {t('nav.settings')}
+            </Link>
 
             {backupMsg && (
               <span
@@ -229,8 +226,6 @@ export function AppHeader() {
           </div>
         </div>
       </header>
-
-      <SettingsDialog onClose={() => setSettingsOpen(false)} open={settingsOpen} />
     </>
   );
 }

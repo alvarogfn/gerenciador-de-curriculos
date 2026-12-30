@@ -15,6 +15,8 @@ import {
   type LinksFunction,
   type MetaFunction,
 } from 'react-router';
+import { DownloadProgressBanner } from '@/components/layout/download-progress-banner/download-progress-banner';
+import { ClientOnly } from '@/components/ui/client-only/client-only';
 import { DEFAULT_LOCALE, isSupportedLocale } from '@/i18n/locale';
 import { i18nextMiddleware } from '@/i18n/middleware';
 
@@ -72,7 +74,14 @@ export function Layout({ children }: { readonly children: ReactNode }): ReactNod
 }
 
 export default function App(): ReactNode {
-  return <Outlet />;
+  return (
+    <>
+      <Outlet />
+      <ClientOnly>
+        <DownloadProgressBanner />
+      </ClientOnly>
+    </>
+  );
 }
 
 export function ErrorBoundary({ error }: { readonly error: unknown }): ReactNode {

@@ -60,6 +60,7 @@ export const commonPt = {
     master: 'Mestre',
     matches: 'Aderência',
     resumes: 'Currículos',
+    settings: 'Configurações',
   },
   theme: {
     dark: 'Escuro',

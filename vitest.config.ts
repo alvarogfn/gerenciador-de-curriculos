@@ -15,9 +15,15 @@ export default defineConfig({
       '@codemirror/state',
       '@codemirror/view',
       'codemirror-lang-typst/lezer',
+      'react',
+      'react-dom',
+      'react-router',
     ],
   },
   plugins: [UnoCSS(), react(), tsconfigPaths()],
+  resolve: {
+    dedupe: ['react', 'react-dom'],
+  },
   test: {
     browser: {
       enabled: true,

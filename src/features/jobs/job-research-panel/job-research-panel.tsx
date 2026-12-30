@@ -4,6 +4,7 @@ import { cx } from 'cva';
 import { ExternalLink, Globe, Loader2, Search } from 'lucide-react';
 import { useState } from 'react';
 import { checkWebSearchProvider, researchJobPosting } from '@/services/opencode/job-research';
+import { useSettingsStore } from '@/stores/settings-store';
 import type { JobPosting, JobResearchReport } from '@/types/domain';
 
 export interface JobResearchPanelProps {
@@ -12,6 +13,7 @@ export interface JobResearchPanelProps {
 }
 
 export function JobResearchPanel({ job, report }: JobResearchPanelProps) {
+  const enableLocalLlm = useSettingsStore((s) => s.ai.local.enableLocalLlm);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<null | string>(null);
   const [costHint, setCostHint] = useState<null | string>(null);
@@ -54,7 +56,7 @@ export function JobResearchPanel({ job, report }: JobResearchPanelProps) {
 
         <button
           className={cx(buttonStyles({ variant: 'secondary' }), 'text-xs py-1 px-2.5')}
-          disabled={loading}
+          disabled={loading || enableLocalLlm}
           onClick={handleResearch}
           type="button"
         >
@@ -71,6 +73,16 @@ export function JobResearchPanel({ job, report }: JobResearchPanelProps) {
           )}
         </button>
       </div>
+
+      {enableLocalLlm && (
+        <p
+          className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+          role="note"
+        >
+          Pesquisa web indisponível enquanto &quot;Habilitar LLM local&quot; estiver ativado.
+          Desative o LLM local em <strong>Configurações</strong> para pesquisar a empresa.
+        </p>
+      )}
 
       {costHint && (
         <p className="text-xs text-teal-800 bg-teal-50 border border-teal-200 rounded-lg px-3 py-1.5">

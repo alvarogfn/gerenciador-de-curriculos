@@ -63,6 +63,7 @@ export const commonEn = {
     master: 'Master',
     matches: 'Matches',
     resumes: 'Resumes',
+    settings: 'Settings',
   },
   theme: {
     dark: 'Dark',
