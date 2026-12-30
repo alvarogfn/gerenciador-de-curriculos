@@ -17,6 +17,7 @@ import type {
 } from './types';
 
 interface PendingRpc {
+  kind: LocalModelKind;
   reject: (err: Error) => void;
   resolve: (value: Record<string, unknown>) => void;
 }
@@ -109,10 +110,20 @@ export class LocalAiOrchestrator implements ILocalAiRuntime {
     worker.addEventListener('message', (event: MessageEvent<Record<string, unknown>>) => {
       const data = event.data;
       if (data.type === 'progress') {
+        const modelId = typeof data.modelId === 'string' ? data.modelId : null;
+        if (modelId && this.cachedModelIds.has(modelId)) {
+          this.setDownloadState(kind, {
+            error: null,
+            modelId,
+            progressPercent: 100,
+            status: 'initializing',
+          });
+          return;
+        }
         this.setDownloadState(kind, {
           error: null,
           loadedBytes: typeof data.loadedBytes === 'number' ? data.loadedBytes : 0,
-          modelId: typeof data.modelId === 'string' ? data.modelId : null,
+          modelId,
           progressPercent: typeof data.progressPercent === 'number' ? data.progressPercent : 0,
           status: 'downloading',
           totalBytes: typeof data.totalBytes === 'number' ? data.totalBytes : 0,
@@ -152,6 +163,12 @@ export class LocalAiOrchestrator implements ILocalAiRuntime {
         error: message,
         status: 'error',
       });
+      for (const [pendingId, rpc] of this.pending.entries()) {
+        if (rpc.kind === kind) {
+          this.pending.delete(pendingId);
+          rpc.reject(new Error(message));
+        }
+      }
       this.workers[kind]?.terminate();
       delete this.workers[kind];
     });
@@ -167,7 +184,7 @@ export class LocalAiOrchestrator implements ILocalAiRuntime {
     const worker = this.ensureWorker(kind);
     const id = createReqId();
     return new Promise((resolve, reject) => {
-      this.pending.set(id, { reject, resolve });
+      this.pending.set(id, { kind, reject, resolve });
       worker.postMessage({ ...payload, id });
     });
   }

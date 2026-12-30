@@ -44,7 +44,10 @@ env.allowLocalModels = false;
 
 let activeGenerator: null | TextGeneratorLike = null;
 let activeModelId: null | string = null;
+let loadingPromise: null | Promise<TextGeneratorLike> = null;
+let loadingModelId: null | string = null;
 let downloadController: AbortController | null = null;
+let taskQueue: Promise<void> = Promise.resolve();
 
 function post(msg: Record<string, unknown>): void {
   self.postMessage(msg);
@@ -62,19 +65,14 @@ async function disposeActive(): Promise<void> {
   activeModelId = null;
 }
 
-async function loadGenerator(
+async function doLoadGenerator(
   modelId: string,
   requestedDtype?: LocalDtype,
 ): Promise<TextGeneratorLike> {
-  if (activeGenerator && activeModelId === modelId) {
-    return activeGenerator;
-  }
-
   await disposeActive();
   const entry = getLocalModelById('llm', modelId);
   const dtype = entry ? resolveSafeDtype(entry, requestedDtype) : (requestedDtype ?? 'q4');
 
-  downloadController?.abort();
   const controller = new AbortController();
   downloadController = controller;
 
@@ -146,6 +144,31 @@ async function loadGenerator(
   }
 }
 
+async function loadGenerator(
+  modelId: string,
+  requestedDtype?: LocalDtype,
+): Promise<TextGeneratorLike> {
+  if (activeGenerator && activeModelId === modelId) {
+    return activeGenerator;
+  }
+  if (loadingPromise && loadingModelId === modelId) {
+    return loadingPromise;
+  }
+
+  loadingModelId = modelId;
+  const promise = doLoadGenerator(modelId, requestedDtype);
+  loadingPromise = promise;
+
+  try {
+    return await promise;
+  } finally {
+    if (loadingPromise === promise) {
+      loadingPromise = null;
+      loadingModelId = null;
+    }
+  }
+}
+
 function extractGeneratedText(result: Array<{ generated_text?: unknown }>): string {
   const first = result[0]?.generated_text;
   if (typeof first === 'string') return first;
@@ -156,80 +179,89 @@ function extractGeneratedText(result: Array<{ generated_text?: unknown }>): stri
   return '';
 }
 
+async function handleRequest(req: WorkerRequest): Promise<void> {
+  if (req.type === 'dispose') {
+    await disposeActive();
+    post({ id: req.id, type: 'disposed' });
+    return;
+  }
+
+  if (req.type === 'clear-cache') {
+    if (!req.modelId || activeModelId === req.modelId) {
+      await disposeActive();
+    }
+    if (req.modelId) {
+      await ModelRegistry.clear_cache(req.modelId);
+    } else if (typeof caches !== 'undefined') {
+      await caches.delete('transformers-cache');
+    }
+    post({ id: req.id, type: 'cache-cleared' });
+    return;
+  }
+
+  if (req.type === 'download') {
+    await loadGenerator(req.modelId, req.dtype);
+    post({ id: req.id, modelId: req.modelId, type: 'ready' });
+    return;
+  }
+
+  if (req.type === 'generate') {
+    const startedAt = Date.now();
+    const generator = await loadGenerator(req.modelId);
+    const maxTokens = Math.min(req.maxOutputTokens ?? 512, 768);
+    const options: Record<string, unknown> = {
+      do_sample: false,
+      max_new_tokens: maxTokens,
+      return_full_text: false,
+    };
+
+    if (req.jsonSchema && generator.tokenizer) {
+      try {
+        const ProcessorCtor = StructuredOutputProcessor as unknown as new (
+          tokenizer: unknown,
+          config: Record<string, unknown>,
+        ) => unknown;
+        const processor = new ProcessorCtor(generator.tokenizer, {
+          enable_thinking: Boolean(req.enableThinking),
+          json_schema: req.jsonSchema,
+          type: 'json_schema',
+        });
+        options.logits_processor = [processor];
+      } catch {
+        // Proceed without grammar processor if model tokenizer is incompatible
+      }
+    }
+
+    const promptInput = req.messages.map((m) => ({
+      content: m.content,
+      role: m.role,
+    }));
+    const output = await generator(promptInput, options);
+    const text = extractGeneratedText(output);
+
+    post({
+      id: req.id,
+      latencyMs: Date.now() - startedAt,
+      modelId: req.modelId,
+      text,
+      type: 'generate-result',
+    });
+  }
+}
+
 self.addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
   const req = event.data;
 
-  void (async () => {
+  if (req.type === 'cancel') {
+    downloadController?.abort();
+    downloadController = null;
+    post({ id: req.id, type: 'cancelled' });
+    return;
+  }
+
+  taskQueue = taskQueue.then(async () => {
     try {
-      if (req.type === 'cancel') {
-        downloadController?.abort();
-        downloadController = null;
-        post({ id: req.id, type: 'cancelled' });
-        return;
-      }
-
-      if (req.type === 'dispose') {
-        await disposeActive();
-        post({ id: req.id, type: 'disposed' });
-        return;
-      }
-
-      if (req.type === 'clear-cache') {
-        if (!req.modelId || activeModelId === req.modelId) {
-          await disposeActive();
-        }
-        if (req.modelId) {
-          await ModelRegistry.clear_cache(req.modelId);
-        } else if (typeof caches !== 'undefined') {
-          await caches.delete('transformers-cache');
-        }
-        post({ id: req.id, type: 'cache-cleared' });
-        return;
-      }
-
-      if (req.type === 'download') {
-        await loadGenerator(req.modelId, req.dtype);
-        post({ id: req.id, modelId: req.modelId, type: 'ready' });
-        return;
-      }
-
-      if (req.type === 'generate') {
-        const startedAt = Date.now();
-        const generator = await loadGenerator(req.modelId);
-        const options: Record<string, unknown> = {
-          do_sample: false,
-          max_new_tokens: req.maxOutputTokens ?? 1024,
-          return_full_text: false,
-        };
-
-        if (req.jsonSchema && generator.tokenizer) {
-          const ProcessorCtor = StructuredOutputProcessor as unknown as new (
-            tokenizer: unknown,
-            config: Record<string, unknown>,
-          ) => unknown;
-          const processor = new ProcessorCtor(generator.tokenizer, {
-            enable_thinking: Boolean(req.enableThinking),
-            json_schema: req.jsonSchema,
-            type: 'json_schema',
-          });
-          options.logits_processor = [processor];
-        }
-
-        const promptInput = req.messages.map((m) => ({
-          content: m.content,
-          role: m.role,
-        }));
-        const output = await generator(promptInput, options);
-        const text = extractGeneratedText(output);
-
-        post({
-          id: req.id,
-          latencyMs: Date.now() - startedAt,
-          modelId: req.modelId,
-          text,
-          type: 'generate-result',
-        });
-      }
+      await handleRequest(req);
     } catch (err) {
       const isAbort = err instanceof Error && err.name === 'AbortError';
       if (isAbort) {
@@ -239,5 +271,5 @@ self.addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
       const message = err instanceof Error ? err.message : 'Erro no worker LLM WebGPU.';
       post({ error: message, id: req.id, type: 'error' });
     }
-  })();
+  });
 });

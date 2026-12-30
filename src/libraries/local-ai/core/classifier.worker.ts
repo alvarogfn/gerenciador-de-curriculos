@@ -42,7 +42,10 @@ env.allowLocalModels = false;
 
 let activePipe: ClassifierPipeLike | null = null;
 let activeModelId: null | string = null;
+let loadingPromise: null | Promise<ClassifierPipeLike> = null;
+let loadingModelId: null | string = null;
 let downloadController: AbortController | null = null;
+let taskQueue: Promise<void> = Promise.resolve();
 
 function post(msg: Record<string, unknown>): void {
   self.postMessage(msg);
@@ -86,17 +89,15 @@ function toVector(raw: unknown, matryoshkaDim?: number): number[] {
   return l2Normalize(sliced);
 }
 
-async function loadPipe(modelId: string, requestedDtype?: LocalDtype): Promise<ClassifierPipeLike> {
-  if (activePipe && activeModelId === modelId) {
-    return activePipe;
-  }
-
+async function doLoadPipe(
+  modelId: string,
+  requestedDtype?: LocalDtype,
+): Promise<ClassifierPipeLike> {
   await disposeActive();
   const entry = getLocalModelById('classifier', modelId);
   const dtype = entry ? resolveSafeDtype(entry, requestedDtype) : (requestedDtype ?? 'q8');
   const task = entry?.strategy === 'cross-encoder' ? 'text-classification' : 'feature-extraction';
 
-  downloadController?.abort();
   const controller = new AbortController();
   downloadController = controller;
 
@@ -168,103 +169,150 @@ async function loadPipe(modelId: string, requestedDtype?: LocalDtype): Promise<C
   }
 }
 
+async function loadPipe(modelId: string, requestedDtype?: LocalDtype): Promise<ClassifierPipeLike> {
+  if (activePipe && activeModelId === modelId) {
+    return activePipe;
+  }
+  if (loadingPromise && loadingModelId === modelId) {
+    return loadingPromise;
+  }
+
+  loadingModelId = modelId;
+  const promise = doLoadPipe(modelId, requestedDtype);
+  loadingPromise = promise;
+
+  try {
+    return await promise;
+  } finally {
+    if (loadingPromise === promise) {
+      loadingPromise = null;
+      loadingModelId = null;
+    }
+  }
+}
+
+async function classifySequentialCrossEncoder(
+  pipe: ClassifierPipeLike,
+  text: string,
+  labels: readonly LocalClassificationLabel[],
+  index: number,
+  acc: LocalClassificationScore[],
+): Promise<LocalClassificationScore[]> {
+  const label = labels[index];
+  if (!label) return acc;
+  const pair = {
+    text,
+    text_pair: `${label.label} ${label.description ?? ''}`.trim(),
+  };
+  const raw = (await pipe(pair, { topk: 1 })) as Array<{ score?: number }>;
+  const score = typeof raw[0]?.score === 'number' ? raw[0].score : 0;
+  acc.push({
+    id: label.id,
+    label: label.label,
+    score: Math.max(0, Math.min(1, score)),
+  });
+  return classifySequentialCrossEncoder(pipe, text, labels, index + 1, acc);
+}
+
+async function embedLabelsSequential(
+  pipe: ClassifierPipeLike,
+  prefix: string,
+  labels: readonly LocalClassificationLabel[],
+  matryoshkaDim: number | undefined,
+  textVec: readonly number[],
+  index: number,
+  acc: LocalClassificationScore[],
+): Promise<LocalClassificationScore[]> {
+  const label = labels[index];
+  if (!label) return acc;
+  const labelText = `${prefix}${label.label}${label.description ? `: ${label.description}` : ''}`;
+  const labelTensor = await pipe(labelText, { normalize: true, pooling: 'mean' });
+  acc.push({
+    id: label.id,
+    label: label.label,
+    score: cosineSimilarity(textVec, toVector(labelTensor, matryoshkaDim)),
+  });
+  return embedLabelsSequential(pipe, prefix, labels, matryoshkaDim, textVec, index + 1, acc);
+}
+
+async function handleRequest(req: WorkerRequest): Promise<void> {
+  if (req.type === 'dispose') {
+    await disposeActive();
+    post({ id: req.id, type: 'disposed' });
+    return;
+  }
+
+  if (req.type === 'clear-cache') {
+    if (!req.modelId || activeModelId === req.modelId) {
+      await disposeActive();
+    }
+    if (req.modelId) {
+      await ModelRegistry.clear_cache(req.modelId);
+    } else if (typeof caches !== 'undefined') {
+      await caches.delete('transformers-cache');
+    }
+    post({ id: req.id, type: 'cache-cleared' });
+    return;
+  }
+
+  if (req.type === 'download') {
+    await loadPipe(req.modelId, req.dtype);
+    post({ id: req.id, modelId: req.modelId, type: 'ready' });
+    return;
+  }
+
+  if (req.type === 'classify') {
+    const startedAt = Date.now();
+    const entry = getLocalModelById('classifier', req.modelId);
+    const pipe = await loadPipe(req.modelId);
+    const prefix = entry?.queryPrefix ?? '';
+    const textInput = `${prefix}${req.text}`;
+
+    let scores: LocalClassificationScore[];
+    if (entry?.strategy === 'cross-encoder') {
+      scores = await classifySequentialCrossEncoder(pipe, req.text, req.labels, 0, []);
+    } else {
+      const textTensor = await pipe(textInput, { normalize: true, pooling: 'mean' });
+      const textVec = toVector(textTensor, req.matryoshkaDim);
+      scores = await embedLabelsSequential(
+        pipe,
+        prefix,
+        req.labels,
+        req.matryoshkaDim,
+        textVec,
+        0,
+        [],
+      );
+    }
+
+    const sorted = scores.toSorted((a, b) => b.score - a.score);
+    const limited = req.topK && req.topK > 0 ? sorted.slice(0, req.topK) : sorted;
+    const topLabel: LocalClassificationScore = limited[0] ?? { id: '', label: '', score: 0 };
+
+    post({
+      id: req.id,
+      latencyMs: Date.now() - startedAt,
+      modelId: req.modelId,
+      scores: limited,
+      topLabel,
+      type: 'classify-result',
+    });
+  }
+}
+
 self.addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
   const req = event.data;
 
-  void (async () => {
+  if (req.type === 'cancel') {
+    downloadController?.abort();
+    downloadController = null;
+    post({ id: req.id, type: 'cancelled' });
+    return;
+  }
+
+  taskQueue = taskQueue.then(async () => {
     try {
-      if (req.type === 'cancel') {
-        downloadController?.abort();
-        downloadController = null;
-        post({ id: req.id, type: 'cancelled' });
-        return;
-      }
-
-      if (req.type === 'dispose') {
-        await disposeActive();
-        post({ id: req.id, type: 'disposed' });
-        return;
-      }
-
-      if (req.type === 'clear-cache') {
-        if (!req.modelId || activeModelId === req.modelId) {
-          await disposeActive();
-        }
-        if (req.modelId) {
-          await ModelRegistry.clear_cache(req.modelId);
-        } else if (typeof caches !== 'undefined') {
-          await caches.delete('transformers-cache');
-        }
-        post({ id: req.id, type: 'cache-cleared' });
-        return;
-      }
-
-      if (req.type === 'download') {
-        await loadPipe(req.modelId, req.dtype);
-        post({ id: req.id, modelId: req.modelId, type: 'ready' });
-        return;
-      }
-
-      if (req.type === 'classify') {
-        const startedAt = Date.now();
-        const entry = getLocalModelById('classifier', req.modelId);
-        const pipe = await loadPipe(req.modelId);
-        const prefix = entry?.queryPrefix ?? '';
-        const textInput = `${prefix}${req.text}`;
-
-        const scores: LocalClassificationScore[] = [];
-        if (entry?.strategy === 'cross-encoder') {
-          const outputs = await Promise.all(
-            req.labels.map(async (label) => {
-              const pair = {
-                text: req.text,
-                text_pair: `${label.label} ${label.description ?? ''}`.trim(),
-              };
-              const raw = (await pipe(pair, { topk: 1 })) as Array<{ score?: number }>;
-              const score = typeof raw[0]?.score === 'number' ? raw[0].score : 0;
-              return {
-                id: label.id,
-                label: label.label,
-                score: Math.max(0, Math.min(1, score)),
-              };
-            }),
-          );
-          scores.push(...outputs);
-        } else {
-          const textTensor = await pipe(textInput, { normalize: true, pooling: 'mean' });
-          const textVec = toVector(textTensor, req.matryoshkaDim);
-          const labelVectors = await Promise.all(
-            req.labels.map(async (label) => {
-              const labelText = `${prefix}${label.label}${label.description ? `: ${label.description}` : ''}`;
-              const labelTensor = await pipe(labelText, { normalize: true, pooling: 'mean' });
-              return {
-                label,
-                vec: toVector(labelTensor, req.matryoshkaDim),
-              };
-            }),
-          );
-          for (const item of labelVectors) {
-            scores.push({
-              id: item.label.id,
-              label: item.label.label,
-              score: cosineSimilarity(textVec, item.vec),
-            });
-          }
-        }
-
-        const sorted = scores.toSorted((a, b) => b.score - a.score);
-        const limited = req.topK && req.topK > 0 ? sorted.slice(0, req.topK) : sorted;
-        const topLabel: LocalClassificationScore = limited[0] ?? { id: '', label: '', score: 0 };
-
-        post({
-          id: req.id,
-          latencyMs: Date.now() - startedAt,
-          modelId: req.modelId,
-          scores: limited,
-          topLabel,
-          type: 'classify-result',
-        });
-      }
+      await handleRequest(req);
     } catch (err) {
       const isAbort = err instanceof Error && err.name === 'AbortError';
       if (isAbort) {
@@ -274,5 +322,5 @@ self.addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
       const message = err instanceof Error ? err.message : 'Erro no worker Classificador WebGPU.';
       post({ error: message, id: req.id, type: 'error' });
     }
-  })();
+  });
 });
