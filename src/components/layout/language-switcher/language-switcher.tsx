@@ -26,9 +26,12 @@ function LanguageSwitcher(): ReactNode {
   return (
     <fieldset
       aria-label={t('language.label')}
-      className="m-0 inline-flex items-center gap-0.5 rounded-lg border border-slate-200 bg-slate-50 p-0.5 dark:border-slate-700 dark:bg-slate-800"
+      className="m-0 inline-flex shrink-0 items-center gap-0.5 rounded-lg border border-slate-200 bg-slate-50 p-0.5 dark:border-slate-700 dark:bg-slate-800"
     >
-      <Globe aria-hidden="true" className="mx-1 h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
+      <Globe
+        aria-hidden="true"
+        className="mx-1 h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-slate-400"
+      />
       {SUPPORTED_LOCALES.map((loc) => {
         const active = loc === currentLocale;
         return (

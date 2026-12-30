@@ -1,6 +1,11 @@
 import { defineConfig, presetIcons, presetWind4 } from 'unocss';
 
 export default defineConfig({
+  content: {
+    pipeline: {
+      include: [/\.(vue|svelte|[jt]sx|mdx?|astro|elm|php|phtml|html)($|\?)/, 'src/**/styles.ts'],
+    },
+  },
   presets: [
     presetWind4({
       dark: 'class',
