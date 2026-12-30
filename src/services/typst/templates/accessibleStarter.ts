@@ -1,110 +1,202 @@
-export const ACCESSIBLE_STARTER_PT = `#set document(
-  title: "Currículo — Engenheiro de Software Sênior",
-  author: "Nome Completo",
+export const DEFAULT_RESUME_TEMPLATE = `// Currículo em Typst — tema padrão
+// Compatível com Typst 0.12+ (Web App ou CLI)
+
+#set document(
+  title: "Currículo - Seu Nome",
+  author: "Seu Nome",
 )
-#set text(
-  lang: "pt",
-  size: 10pt,
-)
+
 #set page(
   paper: "a4",
-  margin: (x: 1.8cm, y: 1.6cm),
+  margin: (x: 19mm, y: 17.5mm),
 )
 
-#show heading.where(level: 1): set text(size: 18pt, weight: "bold")
-#show heading.where(level: 2): it => [
-  #v(8pt)
-  #text(size: 11.5pt, weight: "bold", fill: rgb("#0f766e"))[#upper(it.body)]
-  #v(-4pt)
-  #pdf.artifact(line(length: 100%, stroke: 0.7pt + rgb("#0f766e")))
-  #v(3pt)
-]
-#show heading.where(level: 3): set text(size: 10.5pt, weight: "bold")
-
-= Nome Completo
-*Engenheiro de Software Full-Stack | TypeScript, React & Node.js*
-
-São Paulo, SP · Email: nome\\@exemplo.com · LinkedIn: linkedin.com/in/seuperfil · GitHub: github.com/seuperfil
-
-== Resumo Profissional
-Engenheiro de software com experiência em sistemas distribuídos, aplicações web local-first e arquitetura front-end de alta performance. Foco em entregas mensuráveis, qualidade de código e acessibilidade.
-
-== Experiência Profissional
-
-=== Engenheiro de Software Sênior — Empresa Exemplo
-_Janeiro de 2023 – Atual · Remoto_
-- Liderou a migração do produto principal para React 19 e TypeScript strict, reduzindo erros em produção em 38%.
-- Projetou pipeline de compilação assíncrona em Web Workers, diminuindo o tempo de resposta da UI em 65%.
-- Mentorou 4 desenvolvedores em boas práticas de testes automatizados e acessibilidade WCAG.
-
-=== Desenvolvedor Full-Stack — Startup Alfa
-_Março de 2020 – Dezembro de 2022 · São Paulo, SP_
-- Construiu APIs REST e serviços de fila processando mais de 2 milhões de eventos por dia.
-- Implementou design system acessível reutilizado por 3 times de produto.
-
-== Formação Acadêmica
-- *Bacharelado em Ciência da Computação* — Universidade Exemplo (2016 – 2020)
-
-== Competências Técnicas
-- *Linguagens:* TypeScript, JavaScript, Python, SQL, Rust
-- *Front-end:* React, Vite, UnoCSS, CodeMirror, Acessibilidade (WCAG / PDF/UA)
-- *Back-end & Dados:* Node.js, PostgreSQL, IndexedDB, Docker, CI/CD
-`;
-
-export const ACCESSIBLE_MINIMAL_EN = `#set document(
-  title: "Resume — Software Engineer",
-  author: "Your Name",
-)
 #set text(
-  lang: "en",
-  size: 10pt,
-)
-#set page(
-  paper: "us-letter",
-  margin: (x: 0.7in, y: 0.65in),
+  font: ("Times New Roman", "Liberation Serif", "Libertinus Serif"),
+  size: 11pt,
+  fill: black,
+  lang: "pt",
+  region: "BR",
 )
 
-#show heading.where(level: 1): set text(size: 18pt, weight: "bold")
-#show heading.where(level: 2): it => [
-  #v(7pt)
-  #text(size: 11pt, weight: "bold", fill: rgb("#1e293b"))[#upper(it.body)]
-  #v(-4pt)
-  #pdf.artifact(line(length: 100%, stroke: 0.6pt + rgb("#94a3b8")))
-  #v(3pt)
+// Zera o espaçamento implícito entre parágrafos para evitar acúmulo
+// de espaços entre blocos, listas e títulos.
+#set par(
+  justify: false,
+  leading: 0.68em,
+  spacing: 0pt,
+)
+
+// --- Helpers de Layout ---
+
+#let section(title) = block(
+  above: 11.5pt,
+  below: 6.5pt,
+  sticky: true,
+  breakable: false,
+  width: 100%,
+)[
+  #stack(
+    dir: ttb,
+    spacing: 2.2pt,
+    text(size: 13pt, weight: "bold", title),
+    line(length: 100%, stroke: 0.6pt + black),
+  )
 ]
-#show heading.where(level: 3): set text(size: 10.5pt, weight: "bold")
 
-= Your Name
-Email: you\\@example.com · Location: Remote · GitHub: github.com/you · LinkedIn: linkedin.com/in/you
+#let entry(
+  title,
+  date: none,
+  subtitle: none,
+  subtitle-right: none,
+  subtitle-italic: false,
+  bullets: (),
+) = block(
+  above: 0pt,
+  below: 10pt,
+  width: 100%,
+)[
+  #grid(
+    columns: (12.1pt, 1fr),
+    column-gutter: 0pt,
+    [•],
+    [
+      // Linha 1: Título + Data
+      #grid(
+        columns: (1fr, auto),
+        column-gutter: 8pt,
+        text(weight: "bold", title),
+        if date != none { align(right, emph(date)) },
+      )
+      // Linha 2: Tecnologias / Curso + Link / Localização
+      #if subtitle != none or subtitle-right != none {
+        v(2.3pt, weak: true)
+        grid(
+          columns: (1fr, auto),
+          column-gutter: 8pt,
+          if subtitle != none {
+            if subtitle-italic { emph(subtitle) } else { subtitle }
+          },
+          if subtitle-right != none {
+            align(
+              right,
+              if subtitle-italic { emph(subtitle-right) } else { subtitle-right },
+            )
+          },
+        )
+      }
+      // Sub-bullets com recuo (4.4pt + 11pt)
+      #if bullets.len() > 0 {
+        v(7.3pt, weak: true)
+        pad(left: 4.4pt)[
+          #grid(
+            columns: (11pt, 1fr),
+            row-gutter: 2.5pt,
+            ..bullets.map(b => ([•], b)).flatten()
+          )
+        ]
+      }
+    ],
+  )
+]
 
-== Summary
-Product-minded software engineer focused on reliable web applications, developer tooling, and accessible user experiences.
+#let skill(label, items) = block(
+  above: 0pt,
+  below: 2pt,
+  width: 100%,
+)[*#label:* #items]
 
-== Experience
+// --- Cabeçalho ---
 
-=== Senior Software Engineer — Example Corp
-_2022 – Present_
-- Delivered a local-first document workspace used by 15k monthly active users with 99.9% uptime.
-- Reduced bundle size by 42% through code splitting and Web Worker offloading.
+#align(center)[
+  #text(size: 26pt)[Seu Nome]
+  #v(14pt, weak: true)
+  #text(size: 10pt)[
+    #link("mailto:seu-email@exemplo.com")[seu-email\\@exemplo.com] | +55 (00) 00000-0000 | #link("https://linkedin.com/in/seu-perfil")[linkedin.com/in/seu-perfil] | #link("https://github.com/seu-usuario")[github.com/seu-usuario] | #link("https://seusite.com")[seusite.com]
+  ]
+  #v(6.5pt, weak: true)
+  #text(size: 10pt)[Cidade - UF, País | Remoto]
+]
 
-== Education
-- *B.S. in Computer Science* — State University (2015 – 2019)
+// --- Resumo Profissional ---
 
-== Skills
-- TypeScript, React, Node.js, PostgreSQL, Testing, Accessibility
+#section[Resumo Profissional]
+
+#block(below: 11.5pt)[
+  Escreva um resumo conciso sobre sua formação, experiência e principais áreas de atuação.
+]
+
+// --- Experiência ---
+
+#section[Experiência]
+
+#entry(
+  [Cargo, Empresa],
+  date: [Mês Ano - Atual],
+  subtitle: [Tecnologia 1, Tecnologia 2, Tecnologia 3],
+  bullets: (
+    [Descreva uma entrega ou impacto relevante de forma objetiva.],
+    [Adicione resultados mensuráveis sempre que possível.],
+  ),
+)
+
+// --- Formação Acadêmica ---
+
+#section[Formação Acadêmica]
+
+#entry(
+  [Nome da Instituição],
+  date: [Mês Ano - Mês Ano],
+  subtitle: [Nome do Curso],
+  subtitle-right: [Cidade - UF],
+  subtitle-italic: true,
+)
+
+// --- Projetos ---
+
+#section[Projetos]
+
+#entry(
+  [Nome do Projeto],
+  subtitle: [Stack principal],
+  subtitle-right: link("https://github.com/seu-usuario/projeto")[GitHub],
+  bullets: (
+    [Resumo curto do problema resolvido e da sua contribuição.],
+  ),
+)
+
+// --- Artigos Selecionados ---
+
+#section[Artigos Selecionados]
+
+#block(above: 0pt, below: 11.5pt)[
+  #grid(
+    columns: (12.1pt, 1fr),
+    row-gutter: 4.5pt,
+    [•], link("https://seusite.com/artigo")[Título do artigo],
+  )
+]
+
+// --- Habilidades ---
+
+#section[Habilidades]
+
+#skill[Categoria][Item 1, Item 2, Item 3]
+
+// --- Informação Adicional ---
+
+#section[Informação Adicional]
+
+#block(above: 0pt, below: 0pt)[
+  Idiomas: Idioma (Nível)
+]
 `;
 
 export const STARTER_TEMPLATES = [
   {
-    id: 'starter-pt',
-    name: 'Profissional PT-BR (Acessível)',
-    description: 'Layout limpo A4 em português com hierarquia PDF/UA-1 e seções ATS.',
-    code: ACCESSIBLE_STARTER_PT,
-  },
-  {
-    id: 'starter-en',
-    name: 'Minimalist US Letter (EN)',
-    description: 'Classic English resume optimized for ATS parsing and Tagged PDF.',
-    code: ACCESSIBLE_MINIMAL_EN,
+    id: 'default-theme',
+    name: 'Clássico Serif (Padrão)',
+    description: 'Layout A4 em serif com helpers section, entry e skill.',
+    code: DEFAULT_RESUME_TEMPLATE,
   },
 ] as const;

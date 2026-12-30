@@ -1,14 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { lintTypstAccessibility } from '@/services/typst/accessibilityLinter';
-import {
-  ACCESSIBLE_MINIMAL_EN,
-  ACCESSIBLE_STARTER_PT,
-} from '@/services/typst/templates/accessibleStarter';
+import { DEFAULT_RESUME_TEMPLATE } from '@/services/typst/templates/accessibleStarter';
 
 describe('lintTypstAccessibility', () => {
-  it('passes starter templates with zero issues', () => {
-    expect(lintTypstAccessibility(ACCESSIBLE_STARTER_PT)).toEqual([]);
-    expect(lintTypstAccessibility(ACCESSIBLE_MINIMAL_EN)).toEqual([]);
+  it('passes starter template with zero issues', () => {
+    expect(lintTypstAccessibility(DEFAULT_RESUME_TEMPLATE)).toEqual([]);
   });
 
   it('detects missing #set document metadata and lang', () => {
