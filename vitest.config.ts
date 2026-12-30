@@ -31,6 +31,7 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html'],
     },
+    exclude: ['src/test/visual/**'],
     include: ['src/**/*.spec.{ts,tsx}'],
     setupFiles: ['src/test/setup.ts'],
   },

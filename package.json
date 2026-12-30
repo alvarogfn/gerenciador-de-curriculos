@@ -17,8 +17,8 @@
     "test:run": "vitest run",
     "test:cov": "vitest run --coverage",
     "test:browser": "vitest run",
-    "test:visual": "vitest run src/test/visual/pages.spec.tsx",
-    "test:visual:update": "vitest run src/test/visual/pages.spec.tsx --update",
+    "test:visual": "vitest run --config vitest.visual.config.ts",
+    "test:visual:update": "vitest run --config vitest.visual.config.ts --update",
     "check": "pnpm fmt:check && pnpm lint && pnpm typecheck && pnpm test:run && pnpm build"
   },
   "dependencies": {
