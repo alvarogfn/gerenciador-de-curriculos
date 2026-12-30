@@ -4,3 +4,5 @@ minimumReleaseAgeExclude:
 allowBuilds:
   esbuild: true
   lefthook: true
+  onnxruntime-node: false
+  protobufjs: false

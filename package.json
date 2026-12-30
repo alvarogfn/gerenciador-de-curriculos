@@ -32,6 +32,8 @@
     "@codemirror/view": "^6.40.0",
     "@floating-ui/react": "^0.27.20",
     "@floating-ui/react-dom": "^2.1.10",
+    "@huggingface/transformers": "^4.4.0",
+    "@huggingface/transformers-structured-output": "^4.4.0",
     "@myriaddreamin/typst-ts-renderer": "0.8.0-rc4",
     "@myriaddreamin/typst-ts-web-compiler": "0.8.0-rc4",
     "@myriaddreamin/typst.ts": "0.8.0-rc4",

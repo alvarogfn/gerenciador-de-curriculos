@@ -15,7 +15,10 @@ export default defineConfig({
       '@myriaddreamin/typst-ts-web-compiler',
       '@myriaddreamin/typst-ts-renderer',
       '@myriaddreamin/typst.ts',
+      'onnxruntime-node',
+      'sharp',
     ],
+    include: ['@huggingface/transformers'],
   },
   plugins: [UnoCSS(), wasm(), !isVitest && reactRouter()].filter(Boolean),
   resolve: {

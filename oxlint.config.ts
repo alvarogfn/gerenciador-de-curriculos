@@ -14,6 +14,10 @@ const ENCAPSULATED_EXTERNAL_PATTERNS = [
     message: "Importe extratores de documento exclusivamente via 'libraries/document-extractor'.",
   },
   {
+    group: ['@huggingface/transformers', '@huggingface/transformers*'],
+    message: "Importe APIs Transformers.js exclusivamente via 'libraries/local-ai'.",
+  },
+  {
     group: ['dompurify'],
     message: "Importe sanitizeHtml/sanitizeSvg exclusivamente via '@/utils/sanitize'.",
   },
