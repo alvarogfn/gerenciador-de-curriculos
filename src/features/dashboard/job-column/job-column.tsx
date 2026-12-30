@@ -310,7 +310,8 @@ export function JobColumn({ jobs, matches, resumes, variant = 'column' }: JobCol
               <article
                 className={cx(
                   cardStyles(),
-                  'group flex h-full flex-col justify-between p-3.5 transition-all hover:border-teal-400 hover:shadow-sm',
+                  'group flex flex-col justify-between p-3.5 transition-all hover:border-teal-400 hover:shadow-sm',
+                  isPage && 'h-full',
                 )}
                 key={job.id}
               >
