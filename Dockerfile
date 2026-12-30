@@ -1,6 +1,8 @@
 FROM node:22-slim AS builder
 WORKDIR /app
 
+ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
+
 RUN npm install -g pnpm@12.21.0
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
@@ -14,6 +16,7 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 ENV PORT=3000
+ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 
 RUN npm install -g pnpm@12.21.0
 

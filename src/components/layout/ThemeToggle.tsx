@@ -1,5 +1,6 @@
 import { Moon, Sun } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 
 const THEME_STORAGE_KEY = 'curriculo-typst:theme';
 
@@ -10,7 +11,8 @@ function getInitialDark(): boolean {
   return false;
 }
 
-export function ThemeToggle() {
+export function ThemeToggle(): ReactNode {
+  const { t } = useTranslation('common');
   const [isDark, setIsDark] = useState<boolean>(getInitialDark);
 
   useEffect(() => {
@@ -32,26 +34,28 @@ export function ThemeToggle() {
     return () => media.removeEventListener('change', syncFromSystem);
   }, []);
 
-  const toggle = () => {
-    const next = !isDark;
-    setIsDark(next);
-    document.documentElement.classList.toggle('dark', next);
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, next ? 'dark' : 'light');
-    } catch {
-      // ignore storage errors
-    }
-  };
+  const toggle = useCallback(() => {
+    setIsDark((prev) => {
+      const next = !prev;
+      document.documentElement.classList.toggle('dark', next);
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, next ? 'dark' : 'light');
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
 
   return (
     <button
-      type="button"
-      role="switch"
       aria-checked={isDark}
-      aria-label={isDark ? 'Alternar para modo claro' : 'Alternar para modo escuro'}
-      title={isDark ? 'Modo escuro (clique para claro)' : 'Modo claro (clique para escuro)'}
-      onClick={toggle}
+      aria-label={isDark ? t('theme.toLight') : t('theme.toDark')}
       className="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border border-slate-300 bg-slate-200/80 p-0.5 transition-colors duration-200 hover:border-teal-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 dark:border-slate-600 dark:bg-slate-700"
+      onClick={toggle}
+      role="switch"
+      title={isDark ? t('theme.toLight') : t('theme.toDark')}
+      type="button"
     >
       <span
         className={`flex h-5.5 w-5.5 items-center justify-center rounded-full bg-white text-amber-500 shadow-sm transition-transform duration-200 dark:bg-slate-900 dark:text-teal-300 ${

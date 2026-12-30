@@ -3,3 +3,4 @@ minimumReleaseAgeExclude:
   - vite@8.4.6
 allowBuilds:
   esbuild: true
+  lefthook: true

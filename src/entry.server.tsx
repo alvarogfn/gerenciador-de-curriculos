@@ -1,26 +1,33 @@
 import { PassThrough } from 'node:stream';
 import { createReadableStreamFromReadable } from '@react-router/node';
 import { renderToPipeableStream } from 'react-dom/server';
+import { I18nextProvider } from 'react-i18next';
 import { ServerRouter, type EntryContext } from 'react-router';
+import { detectRequestLocale } from '@/i18n/locale';
+import { createServerI18nInstance } from '@/i18n/middleware';
 
 const ABORT_DELAY = 5_000;
 const NO_INDEX_HEADER = 'noindex, nofollow, noarchive, nosnippet, noimageindex';
 
-export default function handleRequest(
+export default async function handleRequest(
   request: Request,
   responseStatusCode: number,
   responseHeaders: Headers,
   routerContext: EntryContext,
-) {
-  // Block indexing on every SSR HTML response
+): Promise<Response> {
   responseHeaders.set('X-Robots-Tag', NO_INDEX_HEADER);
   responseHeaders.set('Content-Type', 'text/html');
+
+  const locale = detectRequestLocale(request);
+  const i18nInstance = await createServerI18nInstance(locale);
 
   return new Promise((resolve, reject) => {
     let shellRendered = false;
 
     const { pipe, abort } = renderToPipeableStream(
-      <ServerRouter context={routerContext} url={request.url} />,
+      <I18nextProvider i18n={i18nInstance}>
+        <ServerRouter context={routerContext} url={request.url} />
+      </I18nextProvider>,
       {
         onShellReady() {
           shellRendered = true;

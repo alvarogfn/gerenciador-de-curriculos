@@ -83,6 +83,7 @@ export interface EvaluateMatchOptions {
   overrideResumeText?: string;
   forceRefresh?: boolean;
   persistToDb?: boolean;
+  locale?: 'pt' | 'en';
 }
 
 export interface EvaluateMatchWithRunResult {
@@ -101,7 +102,10 @@ export async function evaluateResumeJobMatchDetailed(
     );
   }
 
-  const resumeText = (options.overrideResumeText ?? (resume.plainTextCache || resume.typstCode)).trim();
+  const resumeText = (
+    options.overrideResumeText ??
+    (resume.plainTextCache || resume.typstCode)
+  ).trim();
   const contentHash = await computeContentHash(`${job.id}::${job.description}::${resumeText}`);
   const matchId = `${job.id}::${resume.id}`;
 
@@ -118,11 +122,13 @@ export async function evaluateResumeJobMatchDetailed(
 
   const settings = useSettingsStore.getState();
   const decisionScore = await tryDecisionModelScore(job, resumeText, settings.decisionModel);
+  const outputLanguage = options.locale === 'en' ? 'inglês (en-US)' : 'português (pt-BR)';
 
   const systemPrompt = [
     'Você é um especialista sênior em recrutamento técnico e otimização de currículos para ATS.',
     'Analise a aderência entre o currículo e a vaga e responda EXCLUSIVAMENTE em JSON válido (sem markdown extra).',
     'NÃO escreva texto corrido longo; estruture pontos fortes e lacunas em itens objetivos.',
+    `Escreva os valores textuais (verdictSummary, title, evidence, rationale, suggestedPrompt) em ${outputLanguage}, mantendo as chaves JSON exatamente como especificadas.`,
     useMaster
       ? 'Use o Currículo Mestre como FONTE DA VERDADE. Não sugira adicionar experiências, datas ou habilidades que não existam no Currículo Mestre.'
       : '',
@@ -136,7 +142,7 @@ export async function evaluateResumeJobMatchDetailed(
     '  "missingKeywords": string[],',
     '  "suggestions": [{ "category": "keyword"|"experience"|"metrics"|"structure"|"accessibility", "severity": "high"|"medium"|"low", "title": string, "rationale": string, "suggestedPrompt": string }]',
     '}',
-    'Cada suggestedPrompt deve ser uma instrução prática em português para editar o currículo em Typst.',
+    `Cada suggestedPrompt deve ser uma instrução prática em ${outputLanguage} para editar o currículo em Typst.`,
   ]
     .filter(Boolean)
     .join('\n');
@@ -148,7 +154,9 @@ export async function evaluateResumeJobMatchDetailed(
     '',
     `## Currículo avaliado: ${resume.title}`,
     resumeText,
-    masterContext ? `\n## Currículo Mestre (Fonte da Verdade — não alucinar fora disto):\n${masterContext}` : '',
+    masterContext
+      ? `\n## Currículo Mestre (Fonte da Verdade — não alucinar fora disto):\n${masterContext}`
+      : '',
   ]
     .filter(Boolean)
     .join('\n');

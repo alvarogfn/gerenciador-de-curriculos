@@ -1,0 +1,73 @@
+import type { commonPt } from '../pt/common';
+import type { TranslationShape } from '../shape';
+
+export const commonEn = {
+  brand: {
+    title: 'CurriculoTypst',
+    subtitle: 'Typst resumes & job tracking',
+    pageTitle: 'Resume Manager',
+    description: 'Typst resume manager and job tracking with AI match analysis via OpenCode.',
+  },
+  nav: {
+    label: 'Main navigation',
+    home: 'Home',
+    master: 'Master',
+    resumes: 'Resumes',
+    jobs: 'Jobs',
+    matches: 'Matches',
+  },
+  header: {
+    connectFolder: 'Connect Folder',
+    reconnectFolder: 'Reconnect Folder',
+    folderTitle: 'Connect a local folder to save .typ and .pdf directly to disk',
+    downloadMode: 'Download Mode',
+    downloadModeTitle: 'Save via direct browser download',
+    backup: 'Backup',
+    backupTitle: 'Export library JSON backup',
+    restore: 'Restore',
+    restoreTitle: 'Import JSON backup',
+    backupExported: 'Backup exported.',
+    backupImported: 'Imported: {{resumes}} resume(s), {{jobs}} job(s).',
+    backupImportError: 'Error importing backup.',
+    opencodeConnected: 'OpenCode connected',
+    configureOpencode: 'Configure OpenCode',
+  },
+  theme: {
+    toLight: 'Switch to light mode',
+    toDark: 'Switch to dark mode',
+    light: 'Light',
+    dark: 'Dark',
+  },
+  language: {
+    label: 'Language',
+    switchTo: 'Change interface language',
+    pt: 'Português',
+    en: 'English',
+    ptShort: 'PT',
+    enShort: 'EN',
+  },
+  actions: {
+    cancel: 'Cancel',
+    close: 'Close window',
+    confirm: 'Confirm',
+    delete: 'Delete',
+    edit: 'Edit',
+    save: 'Save',
+    saved: 'Saved!',
+    search: 'Search',
+    backHome: 'Back to home',
+  },
+  errors: {
+    unexpectedTitle: 'Unexpected error',
+    unexpectedDetails: 'An error occurred while loading this page.',
+    notFoundTitle: 'Page not found',
+  },
+  loading: {
+    resumes: 'Loading resumes…',
+    jobs: 'Loading jobs…',
+    matches: 'Loading match graph…',
+    masterResume: 'Loading master resume…',
+    editor: 'Loading resume editor…',
+    tailor: 'Loading tailor studio…',
+  },
+} as const satisfies TranslationShape<typeof commonPt>;
